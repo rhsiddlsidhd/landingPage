@@ -48,7 +48,7 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 | `src/data/` | 빌드된 정적 JSON | `scripts/`가 생성한다. 손으로 고치지 않는다(ADR-0004) |
 | `data/raw/` | 원본 데이터(ILO WP140 xlsx) | 출처와 라이선스를 지킨다(ADR-0014) |
 | `data/mapping/` | 한국어 직업명, 별칭, ISCO-08 매핑 표 | ADR-0012 |
-| `scripts/` | 원본과 매핑 표를 정적 JSON으로 바꾸는 스크립트 | |
+| `scripts/` | 원본과 매핑 표를 정적 JSON으로 바꾸는 스크립트, 번들 예산 검사 | 예산 수치는 `bundle-budget.json`(ADR-0015) |
 | `public/fallback/` | 3D 대체 정지 이미지 | 저사양 등급과 reduced-motion이 함께 쓴다(ADR-0006, 0007) |
 
 ## 구현 원칙
@@ -60,6 +60,7 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 - 이미지는 WebP/AVIF로 쓰고 width/height를 명시한다.
 - 폰트는 `font-display: swap`과 서브셋을 적용한다.
 - 첫 화면 아래의 리소스는 lazy load한다(ADR-0005).
+- PR은 번들 예산(`npm run budget`)과 모바일 Lighthouse CI(`npm run lhci`)를 통과해야 한다(ADR-0011, 0015).
 - 3D는 `<Canvas frameloop="demand">`로 두고, GSAP `onUpdate`에서 `invalidate()`로 렌더를 요청한다. 파티클 morph는 vertex shader에서 보간한다(ADR-0002).
 
 ### 모션

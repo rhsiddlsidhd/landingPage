@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "budget": "node scripts/check-bundle-budget.mjs",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -22,6 +24,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.17.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
