@@ -10,6 +10,12 @@ body:
       placeholder: "2.3"
     validations:
       required: true
+  - type: input
+    id: features
+    attributes:
+      label: 기능 ID
+      description: 이 작업이 맡는 기능 ID. 인프라나 공통 작업이면 비운다.
+      placeholder: "F-15, F-16"
   - type: textarea
     id: outcome
     attributes:
