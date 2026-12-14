@@ -1,0 +1,5 @@
+{
+  "$comment": "gzip KB. ADR-0015. firstLoad: JS a route's HTML loads before any interaction. lazyChunk: any other chunk, such as the 3D scene or the compare tool.",
+  "firstLoadKB": 220,
+  "lazyChunkKB": 300
+}

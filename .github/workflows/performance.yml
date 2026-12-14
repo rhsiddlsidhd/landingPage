@@ -1,0 +1,32 @@
+name: performance
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  budget-and-lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Bundle budget (ADR-0015)
+        run: npm run budget
+      - name: Lighthouse CI, mobile (ADR-0011)
+        run: npm run lhci
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          include-hidden-files: true
+          if-no-files-found: ignore
