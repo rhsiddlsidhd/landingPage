@@ -2,6 +2,7 @@
   "name": "landing-page",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +11,8 @@
     "budget": "node scripts/check-bundle-budget.mjs",
     "lhci": "lhci autorun",
     "typecheck": "next typegen && tsc --noEmit",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\""
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
