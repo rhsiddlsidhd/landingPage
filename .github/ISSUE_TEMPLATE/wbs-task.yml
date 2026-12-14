@@ -1,0 +1,37 @@
+name: WBS 작업
+description: PR 하나로 끝나는 WBS 작업. 부모 결과물 이슈의 Sub-issue로 단다.
+title: "[WBS N.N] "
+labels: ["wbs:task"]
+body:
+  - type: input
+    id: wbs-id
+    attributes:
+      label: WBS ID
+      placeholder: "2.3"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 기대 결과
+      description: 이 작업이 끝나면 무엇이 만들어지는가
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      description: 확인할 수 있는 조건만 적는다
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: refs
+    attributes:
+      label: 근거
+      description: ADR과 리스크 ID만 적는다. 기획 문서 본문은 옮기지 않는다.
+      placeholder: "ADR-0019, R-T05"
+  - type: markdown
+    attributes:
+      value: 선행 작업은 본문에 쓰지 않고 Relationships의 "blocked by"로 연결한다.
