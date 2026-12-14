@@ -9,3 +9,4 @@
 /next-env.d.ts
 /package-lock.json
 *.tsbuildinfo
+/src/app/fonts/pretendard/
