@@ -30,7 +30,7 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 
 ## 설계 결정
 
-설계 결정은 `docs/decisions/`에 MADR 형식(`NNNN-title-with-dashes.md`)으로 기록한다. 구현 전에 관련 ADR을 읽는다. 결정을 바꿀 때는 기존 파일을 고치지 않고 새 ADR을 만든 뒤, 기존 ADR의 `status`를 `superseded by ADR-NNNN`으로 바꾼다.
+설계 결정은 `docs/decisions/`에 MADR 형식(`NNNN-title-with-dashes.md`)으로 기록한다. 새 ADR은 `docs/decisions/template.md`를 복사해 쓴다. 구현 전에 `docs/architecture.md`와 관련 ADR을 읽는다. 결정을 바꿀 때는 기존 파일을 고치지 않고 새 ADR을 만든 뒤, 기존 ADR의 `status`를 `superseded by ADR-NNNN`으로 바꾼다.
 
 ## 디렉토리 구조
 
@@ -38,16 +38,16 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 
 | 경로 | 담는 것 | 규칙 |
 |---|---|---|
-| `src/app/` | 라우트, layout, 메타데이터, OG 이미지 | 라우팅 파일만 둔다. 비교 결과는 전용 경로로 만든다(ADR-0013) |
+| `src/app/` | 라우트, layout, 메타데이터, OG 이미지 | 라우팅 파일만 둔다. 비교 결과는 `/vs/[pair]`로 만든다(ADR-0013, 0016) |
 | `src/sections/` | 스토리 섹션 6개(Hero, 위협, 반전, 핵심 개념, 비교, 공유와 출처) | 기본은 Server Component. 본문 텍스트는 HTML로 렌더링한다(ADR-0008) |
 | `src/features/compare/` | 비교 도구(검색, 초성 검색, 업무 블록 결과, 공유) | Client Component. 화면에 가까워질 때 불러온다(ADR-0005, 0010) |
 | `src/three/` | R3F 장면, 파티클, 블록, 품질 등급 | `'use client'`. `shaders/`에 GLSL을 둔다(ADR-0002, 0006) |
 | `src/motion/` | GSAP 설정, ScrollTrigger, reduced-motion 처리 | `useGSAP`로 정리를 보장한다(ADR-0003, 0007) |
 | `src/components/ui/` | 버튼 같은 공통 UI | 섹션이나 기능에 종속되지 않는 것만 둔다 |
 | `src/lib/` | 공통 함수(한글 초성 추출 등) | React에 의존하지 않는다 |
-| `src/data/` | 빌드된 정적 JSON | `scripts/`가 생성한다. 손으로 고치지 않는다(ADR-0004) |
+| `src/data/` | 빌드된 정적 JSON(색인, 직업별 상세) | `scripts/`가 생성한다. 손으로 고치지 않는다(ADR-0004, 0017) |
 | `data/raw/` | 원본 데이터(ILO WP140 xlsx) | 출처와 라이선스를 지킨다(ADR-0014) |
-| `data/mapping/` | 한국어 직업명, 별칭, ISCO-08 매핑 표 | ADR-0012 |
+| `data/mapping/` | 한국어 직업명, 별칭, slug, ISCO-08 매핑 표 | slug는 한 번 정하면 바꾸지 않는다(ADR-0012, 0016) |
 | `scripts/` | 원본과 매핑 표를 정적 JSON으로 바꾸는 스크립트, 번들 예산 검사 | 예산 수치는 `bundle-budget.json`(ADR-0015) |
 | `public/fallback/` | 3D 대체 정지 이미지 | 저사양 등급과 reduced-motion이 함께 쓴다(ADR-0006, 0007) |
 
@@ -103,6 +103,16 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 - 결과는 "대체 확률"이 아니라 "AI 영향도"로 표현한다.
 - 실존 정치인, 정당, 특정 집단을 겨냥하거나 비하하지 않는다.
 
-## 저장소 밖의 문서
+## 문서 위치
 
-기획 문서(목표, 방문자, 카피 톤, 레퍼런스, 위험 요소)는 `planning/`의 별도 private 저장소에 있다. 이 폴더는 `.gitignore`로 제외한다. `planning/`의 내용을 이 저장소에 커밋하지 않는다.
+문서는 누가 쓰는지, 언제 바뀌는지, 공개해도 되는지로 나눈다.
+
+| 위치 | 담는 문서 | 기준 |
+|---|---|---|
+| `docs/decisions/` | ADR과 ADR 템플릿 | 코드가 따라야 하는 결정. accepted ADR은 고치지 않고 새 ADR로 대체한다 |
+| `docs/architecture.md` | 라우트, 데이터 흐름, Server와 Client 경계, 외부 서비스 | 코드와 같은 PR에서 고친다 |
+| `AGENTS.md` | 지켜야 할 규칙 | 짧게 쓰고 설명은 위 문서로 링크한다 |
+| `planning/` | 목표, 방문자, 카피, 레퍼런스, WBS, 리스크 대장과 각 템플릿 | 코드와 따로 바뀌는 관리 문서. 별도 private 저장소다 |
+
+- `planning/`은 `.gitignore`로 제외한다. `planning/`의 내용을 이 저장소에 커밋하지 않는다.
+- 리스크 대응이 기술 결정으로 이어지면 그 결정은 ADR로 남기고, 리스크 대장에서 ADR을 링크한다.
