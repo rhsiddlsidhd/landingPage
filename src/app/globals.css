@@ -55,3 +55,24 @@
     }
   }
 }
+
+@supports (animation-timeline: view()) and (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-reveal {
+      animation: section-reveal auto ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 120px;
+    }
+
+    @keyframes section-reveal {
+      from {
+        opacity: 0.8;
+        translate: 0 8px;
+      }
+      to {
+        opacity: 1;
+        translate: none;
+      }
+    }
+  }
+}
