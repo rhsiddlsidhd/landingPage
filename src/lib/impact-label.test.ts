@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  formatImpact,
   getImpactLabel,
   HIGH_IMPACT_MIN,
   MODERATE_IMPACT_MIN,
@@ -9,6 +10,17 @@ import {
   TASK_BLOCK_FOOTNOTE,
   VERY_HIGH_IMPACT_MIN,
 } from "./impact-label.ts";
+
+for (const [score, formatted] of [
+  [0.596, "0.59"],
+  [0.5799999999999, "0.58"],
+  [0.4999, "0.49"],
+  [0.6, "0.60"],
+] as const) {
+  test(`formatImpact displays ${score} as ${formatted}`, () => {
+    assert.equal(formatImpact(score), formatted);
+  });
+}
 
 for (const [score, level, label] of [
   [0, 1, "영향도 낮음"],
