@@ -1,15 +1,31 @@
 export function chunkNames(paths) {
-  return paths
-    .map((path) => /^(?:\/_next\/)?static\/chunks\/(.+\.js)$/.exec(path)?.[1])
-    .filter(Boolean);
+  const names = [];
+  for (const path of paths) {
+    const [pathname] = path.split(/[?#]/, 1);
+    const match = /(?:^|\/)static\/chunks\/(.+\.js)$/.exec(pathname);
+    if (match) names.push(match[1]);
+    else if (pathname.endsWith(".js")) {
+      throw new Error(`unexpected JavaScript chunk path ${path}`);
+    }
+  }
+  return names;
 }
 
 export function referencedChunks(source) {
   return chunkNames(
     Array.from(
-      source.matchAll(/"((?:\/_next\/)?static\/chunks\/[^"\\]+\.js)"/g),
-      (match) => match[1],
+      source.matchAll(/(["'])([^"'\\\s]*static\/chunks\/[^"'\\]+)\1/g),
+      (match) => match[2],
     ),
+  );
+}
+
+// jobs-index.json may be emitted as an object literal or a JSON.parse string.
+export function isJobIndex(source) {
+  return (
+    /\baliases(?:\\?["'])?\s*:\s*\[/.test(source) &&
+    /\bchosung(?:\\?["'])?\s*:/.test(source) &&
+    /\bisco08(?:\\?["'])?\s*:/.test(source)
   );
 }
 

@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import {
   chunkNames,
   findImportChunks,
+  isJobIndex,
   reachableChunks,
 } from "./bundle-chunks.mjs";
 
@@ -79,11 +80,24 @@ function readClientManifest(page) {
   const file = join(appDir, `${entry}_client-reference-manifest.js`);
   const context = {};
   // Next emits executable JS here to share repeated paths and arrays.
-  runInNewContext(readFileSync(file, "utf8"), context, { filename: file });
+  runInNewContext(readFileSync(file, "utf8"), context, {
+    filename: file,
+    timeout: 1000,
+  });
   const manifest = context.__RSC_MANIFEST?.[entry];
   if (!manifest)
     throw new Error(`missing client reference manifest for ${page}`);
   return manifest;
+}
+
+function pageEntries(page, build, client) {
+  return chunkNames([
+    ...build.rootMainFiles,
+    ...build.polyfillFiles,
+    ...(build.pagesChunkGroupBootstrapParams[page]?.otherChunks ?? []),
+    ...Object.values(client.entryJSFiles).flat(),
+    ...Object.values(client.clientModules).flatMap(({ chunks }) => chunks),
+  ]);
 }
 
 function checkImportBudget(label, chunks, limit, importer) {
@@ -109,16 +123,10 @@ function checkImportBudget(label, chunks, limit, importer) {
 }
 
 // Browser chunks omit module names after minification. These markers survive
-// in the compare-tool.tsx placeholder, job-search.ts regex and jobs-index.json
-// record fields, respectively.
+// in the compare-tool.tsx placeholder and job-search.ts regex, respectively.
 const isCompareTool = (source) =>
   source.includes("직업명, 별칭, 초성으로 검색");
 const isJobSearch = (source) => source.includes("/^(?=[a-z]*[ㄱ-ㅎ])[a-z");
-const isJobIndex = (source) =>
-  source.includes("aliases:[") &&
-  source.includes("chosung:") &&
-  source.includes("isco08:");
-
 const landing = readClientManifest("/page");
 const lazyModule =
   landing.clientModules["[project]/src/features/compare/compare-lazy.tsx"];
@@ -151,13 +159,24 @@ if (indexBundledWithTool) {
 }
 
 const routes = readJson(join(nextDir, "app-path-routes-manifest.json"));
+const build = readJson(join(nextDir, "build-manifest.json"));
+const landingChunks = reachableChunks(
+  pageEntries("/page", build, landing),
+  sources,
+);
+if (!toolChunks?.every((chunk) => landingChunks.has(chunk))) {
+  console.log(
+    "FAIL /vs/* search code: reachability walk cannot see compare tool from /",
+  );
+  failures.push("/vs/* search code");
+}
+
 const resultPages = Object.entries(routes).filter(
   ([page, route]) => page.endsWith("/page") && route.startsWith("/vs/"),
 );
 if (resultPages.length === 0) {
   console.log("skip /vs/* search code: no /vs/* pages in build");
 } else {
-  const build = readJson(join(nextDir, "build-manifest.json"));
   if (![...sources.values()].some(isJobSearch)) {
     console.log(
       "FAIL /vs/* search code: could not identify the job-search.ts marker",
@@ -165,14 +184,8 @@ if (resultPages.length === 0) {
     failures.push("/vs/* search code");
   }
   for (const [page, route] of resultPages) {
-    const client = readClientManifest(page);
-    const entries = chunkNames([
-      ...build.rootMainFiles,
-      ...build.polyfillFiles,
-      ...(build.pagesChunkGroupBootstrapParams[page]?.otherChunks ?? []),
-      ...Object.values(client.entryJSFiles).flat(),
-      ...Object.values(client.clientModules).flatMap(({ chunks }) => chunks),
-    ]);
+    const entries = pageEntries(page, build, readClientManifest(page));
+    // The /vs walk intentionally includes deferred imports.
     const searchChunks = [...reachableChunks(entries, sources)].filter(
       (chunk) => {
         const source = sources.get(chunk);

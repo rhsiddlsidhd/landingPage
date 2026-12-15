@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   chunkNames,
   findImportChunks,
+  isJobIndex,
   reachableChunks,
 } from "./bundle-chunks.mjs";
 
@@ -11,11 +12,29 @@ test("manifest paths resolve to browser JavaScript chunks", () => {
     chunkNames([
       "/_next/static/chunks/page.js",
       "static/chunks/shared/main.js",
+      "https://cdn.example.com/assets/_next/static/chunks/cdn.js",
+      "static/chunks/versioned.js?v=1#chunk",
+      "static/chunks/fragment.js#chunk",
       "static/chunks/page.css",
-      "server/chunks/ssr/page.js",
+      "static/chunks/theme.css?v=.js",
     ]),
-    ["page.js", "shared/main.js"],
+    ["page.js", "shared/main.js", "cdn.js", "versioned.js", "fragment.js"],
   );
+});
+
+test("manifest paths reject JavaScript outside browser chunks", () => {
+  for (const path of ["server/chunks/ssr/page.js", "assets/page.js?v=1"]) {
+    assert.throws(() => chunkNames([path]), {
+      message: `unexpected JavaScript chunk path ${path}`,
+    });
+  }
+});
+
+test("isJobIndex recognizes a JSON.parse string with escaped keys", () => {
+  const source = String.raw`JSON.parse("[{\"aliases\":[],\"chosung\":\"ㄱ\",\"isco08\":\"2422\"}]")`;
+  assert.equal(isJobIndex(source), true);
+  assert.equal(isJobIndex(source.replace("isco08", "slug")), false);
+  assert.equal(isJobIndex('{aliases:[],chosung:"ㄱ",isco08:"2422"}'), true);
 });
 
 test("findImportChunks keeps the chunks emitted for the matching import together", () => {
@@ -70,7 +89,7 @@ test("reachableChunks follows deferred dependencies and visits each chunk once",
       "page.js",
       'load("static/chunks/shared.js");load("static/chunks/styles.css");',
     ],
-    ["shared.js", 'load("static/chunks/search.js")'],
+    ["shared.js", "load('/assets/_next/static/chunks/search.js?v=1')"],
     ["search.js", 'load("static/chunks/page.js")'],
     ["unrelated.js", ""],
   ]);
