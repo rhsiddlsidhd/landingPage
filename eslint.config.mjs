@@ -18,12 +18,9 @@ const barrelRestrictions = [
     message: "Use direct motion imports, not barrels (ADR-0005).",
   },
   {
-    group: [
-      "**/features/compare",
-      "**/features/compare/index",
-      "@/features/compare",
-      "@/features/compare/index",
-    ],
+    // group patterns use gitignore rules and would also block direct
+    // imports under the folder, so match only the folder itself.
+    regex: "^(\\.{1,2}/|@/)(.*/)?features/compare(/index)?$",
     message: "Compare has no barrel import (ADR-0022).",
   },
 ];
