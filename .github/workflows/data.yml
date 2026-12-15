@@ -1,0 +1,38 @@
+name: data
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  data-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The scripts use only Node built-ins, so npm ci is not needed.
+      - name: Regenerate data
+        run: node scripts/build-data.ts
+      - name: Fail if committed data differs from regenerated data
+        run: |
+          git add --intent-to-add src/data
+          if ! git diff --exit-code --stat -- src/data; then
+            git diff -- src/data | head -200
+            exit 1
+          fi
+      - name: Fail on files the generator does not own
+        run: |
+          stray=$(git ls-files src/data | grep -vE '^src/data/(jobs-index\.json|jobs/[a-z0-9-]+\.json)$' || true)
+          if [ -n "$stray" ]; then
+            echo "Unexpected files under src/data:"
+            echo "$stray"
+            exit 1
+          fi
+      - name: Check data
+        run: node scripts/check-data.ts

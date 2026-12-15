@@ -1,0 +1,655 @@
+[
+  {
+    "slug": "software-developer",
+    "name": "소프트웨어 개발자",
+    "aliases": [
+      "프로그래머",
+      "백엔드 개발자",
+      "SW 엔지니어",
+      "게임 개발자",
+      "AI 개발자"
+    ],
+    "chosung": "ㅅㅍㅌㅇㅇ ㄱㅂㅈ",
+    "field": "IT",
+    "isco08": "2512",
+    "popularRank": 1
+  },
+  {
+    "slug": "secondary-teacher",
+    "name": "중·고등 교사",
+    "aliases": [
+      "중등 교사",
+      "중학교 교사",
+      "고등학교 교사"
+    ],
+    "chosung": "ㅈ·ㄱㄷ ㄱㅅ",
+    "field": "교육",
+    "isco08": "2330",
+    "popularRank": 2
+  },
+  {
+    "slug": "nurse",
+    "name": "간호사",
+    "aliases": [
+      "간호사 선생님",
+      "RN",
+      "병원 간호사"
+    ],
+    "chosung": "ㄱㅎㅅ",
+    "field": "보건의료",
+    "isco08": "2221",
+    "popularRank": 3
+  },
+  {
+    "slug": "hairdresser",
+    "name": "헤어 디자이너",
+    "aliases": [
+      "뷰티디자이너",
+      "미용사",
+      "헤어 스타일리스트",
+      "바버"
+    ],
+    "chosung": "ㅎㅇ ㄷㅈㅇㄴ",
+    "field": "서비스·뷰티",
+    "isco08": "5141",
+    "popularRank": 4
+  },
+  {
+    "slug": "office-clerk",
+    "name": "사무원",
+    "aliases": [
+      "사무직",
+      "회사원",
+      "일반 사무"
+    ],
+    "chosung": "ㅅㅁㅇ",
+    "field": "경영·사무",
+    "isco08": "4110",
+    "popularRank": 5
+  },
+  {
+    "slug": "graphic-designer",
+    "name": "그래픽 디자이너",
+    "aliases": [
+      "시각 디자이너",
+      "UI 디자이너",
+      "편집 디자이너"
+    ],
+    "chosung": "ㄱㄹㅍ ㄷㅈㅇㄴ",
+    "field": "디자인",
+    "isco08": "2166",
+    "popularRank": 6
+  },
+  {
+    "slug": "doctor",
+    "name": "의사",
+    "aliases": [
+      "의사 선생님",
+      "일반의",
+      "내과 의사"
+    ],
+    "chosung": "ㅇㅅ",
+    "field": "보건의료",
+    "isco08": "2211",
+    "popularRank": 7
+  },
+  {
+    "slug": "athlete",
+    "name": "운동선수",
+    "aliases": [
+      "프로 선수",
+      "스포츠 선수",
+      "체육인"
+    ],
+    "chosung": "ㅇㄷㅅㅅ",
+    "field": "스포츠",
+    "isco08": "3421",
+    "popularRank": 8
+  },
+  {
+    "slug": "life-scientist",
+    "name": "생명과학 연구원",
+    "aliases": [
+      "바이오 연구원",
+      "생물학자",
+      "생명과학자"
+    ],
+    "chosung": "ㅅㅁㄱㅎ ㅇㄱㅇ",
+    "field": "과학·공학",
+    "isco08": "2131",
+    "popularRank": 9
+  },
+  {
+    "slug": "police-officer",
+    "name": "경찰관",
+    "aliases": [
+      "경찰",
+      "순경",
+      "경찰 공무원"
+    ],
+    "chosung": "ㄱㅊㄱ",
+    "field": "공공·복지",
+    "isco08": "5412",
+    "popularRank": 10
+  },
+  {
+    "slug": "elementary-teacher",
+    "name": "초등 교사",
+    "aliases": [
+      "초등학교 선생님",
+      "초등 교원",
+      "교대"
+    ],
+    "chosung": "ㅊㄷ ㄱㅅ",
+    "field": "교육",
+    "isco08": "2341",
+    "popularRank": 11
+  },
+  {
+    "slug": "civil-servant",
+    "name": "행정 공무원",
+    "aliases": [
+      "행정직 공무원",
+      "일반행정직",
+      "공직자"
+    ],
+    "chosung": "ㅎㅈ ㄱㅁㅇ",
+    "field": "공공·복지",
+    "isco08": "2422",
+    "popularRank": 12
+  },
+  {
+    "slug": "accountant",
+    "name": "회계사",
+    "aliases": [
+      "공인회계사",
+      "CPA",
+      "회계법인 회계사"
+    ],
+    "chosung": "ㅎㄱㅅ",
+    "field": "금융·법률",
+    "isco08": "2411",
+    "popularRank": 13
+  },
+  {
+    "slug": "data-analyst",
+    "name": "데이터 분석가",
+    "aliases": [
+      "데이터 사이언티스트",
+      "통계 분석가",
+      "데이터 애널리스트"
+    ],
+    "chosung": "ㄷㅇㅌ ㅂㅅㄱ",
+    "field": "IT",
+    "isco08": "2120",
+    "popularRank": 14
+  },
+  {
+    "slug": "webtoon-artist",
+    "name": "웹툰 작가",
+    "aliases": [
+      "만화가",
+      "웹툰 그림 작가",
+      "웹툰가"
+    ],
+    "chosung": "ㅇㅌ ㅈㄱ",
+    "field": "문화·미디어",
+    "isco08": "2651",
+    "popularRank": 15
+  },
+  {
+    "slug": "flight-attendant",
+    "name": "항공 승무원",
+    "aliases": [
+      "스튜어디스",
+      "객실 승무원",
+      "승무원"
+    ],
+    "chosung": "ㅎㄱ ㅅㅁㅇ",
+    "field": "서비스·뷰티",
+    "isco08": "5111",
+    "popularRank": 16
+  },
+  {
+    "slug": "chef",
+    "name": "요리사",
+    "aliases": [
+      "셰프",
+      "헤드 셰프",
+      "주방장"
+    ],
+    "chosung": "ㅇㄹㅅ",
+    "field": "서비스·뷰티",
+    "isco08": "3434",
+    "popularRank": 17
+  },
+  {
+    "slug": "pharmacist",
+    "name": "약사",
+    "aliases": [
+      "약국 약사",
+      "병원 약사",
+      "약사 선생님"
+    ],
+    "chosung": "ㅇㅅ",
+    "field": "보건의료",
+    "isco08": "2262",
+    "popularRank": 18
+  },
+  {
+    "slug": "lawyer",
+    "name": "변호사",
+    "aliases": [
+      "법조인",
+      "로펌 변호사",
+      "법률가"
+    ],
+    "chosung": "ㅂㅎㅅ",
+    "field": "금융·법률",
+    "isco08": "2611",
+    "popularRank": 19
+  },
+  {
+    "slug": "architect",
+    "name": "건축가",
+    "aliases": [
+      "건축 설계사",
+      "건축사",
+      "건축 디자이너"
+    ],
+    "chosung": "ㄱㅊㄱ",
+    "field": "과학·공학",
+    "isco08": "2161",
+    "popularRank": 20
+  },
+  {
+    "slug": "journalist",
+    "name": "기자",
+    "aliases": [
+      "언론인",
+      "방송 기자",
+      "취재 기자"
+    ],
+    "chosung": "ㄱㅈ",
+    "field": "문화·미디어",
+    "isco08": "2642",
+    "popularRank": 21
+  },
+  {
+    "slug": "marketer",
+    "name": "마케터",
+    "aliases": [
+      "마케팅 담당자",
+      "광고 기획자",
+      "브랜드 매니저"
+    ],
+    "chosung": "ㅁㅋㅌ",
+    "field": "경영·사무",
+    "isco08": "2431",
+    "popularRank": 22
+  },
+  {
+    "slug": "bank-teller",
+    "name": "은행원",
+    "aliases": [
+      "은행 창구",
+      "텔러",
+      "은행 직원"
+    ],
+    "chosung": "ㅇㅎㅇ",
+    "field": "금융·법률",
+    "isco08": "4211",
+    "popularRank": 23
+  },
+  {
+    "slug": "social-worker",
+    "name": "사회복지사",
+    "aliases": [
+      "복지사",
+      "사회복지 공무원",
+      "케이스워커"
+    ],
+    "chosung": "ㅅㅎㅂㅈㅅ",
+    "field": "공공·복지",
+    "isco08": "2635",
+    "popularRank": 24
+  },
+  {
+    "slug": "psychologist",
+    "name": "임상심리사",
+    "aliases": [
+      "심리학자",
+      "임상심리전문가",
+      "상담심리사"
+    ],
+    "chosung": "ㅇㅅㅅㄹㅅ",
+    "field": "보건의료",
+    "isco08": "2634",
+    "popularRank": 25
+  },
+  {
+    "slug": "physiotherapist",
+    "name": "물리치료사",
+    "aliases": [
+      "재활 치료사",
+      "물리 치료",
+      "도수 치료사"
+    ],
+    "chosung": "ㅁㄹㅊㄹㅅ",
+    "field": "보건의료",
+    "isco08": "2264",
+    "popularRank": 26
+  },
+  {
+    "slug": "dentist",
+    "name": "치과의사",
+    "aliases": [
+      "치과 선생님",
+      "치의",
+      "교정 전문의"
+    ],
+    "chosung": "ㅊㄱㅇㅅ",
+    "field": "보건의료",
+    "isco08": "2261",
+    "popularRank": 27
+  },
+  {
+    "slug": "veterinarian",
+    "name": "수의사",
+    "aliases": [
+      "동물 병원 의사",
+      "수의 선생님",
+      "동물 의사"
+    ],
+    "chosung": "ㅅㅇㅅ",
+    "field": "보건의료",
+    "isco08": "2250",
+    "popularRank": 28
+  },
+  {
+    "slug": "mechanical-engineer",
+    "name": "기계공학 엔지니어",
+    "aliases": [
+      "기계 설계",
+      "기계 엔지니어",
+      "자동차 엔지니어"
+    ],
+    "chosung": "ㄱㄱㄱㅎ ㅇㅈㄴㅇ",
+    "field": "과학·공학",
+    "isco08": "2144",
+    "popularRank": 29
+  },
+  {
+    "slug": "electronics-engineer",
+    "name": "전자공학 엔지니어",
+    "aliases": [
+      "반도체 엔지니어",
+      "회로 설계",
+      "전자 엔지니어"
+    ],
+    "chosung": "ㅈㅈㄱㅎ ㅇㅈㄴㅇ",
+    "field": "과학·공학",
+    "isco08": "2152",
+    "popularRank": 30
+  },
+  {
+    "slug": "chemical-engineer",
+    "name": "화학공학 엔지니어",
+    "aliases": [
+      "공정 엔지니어",
+      "화공 엔지니어",
+      "배터리 엔지니어"
+    ],
+    "chosung": "ㅎㅎㄱㅎ ㅇㅈㄴㅇ",
+    "field": "과학·공학",
+    "isco08": "2145",
+    "popularRank": 31
+  },
+  {
+    "slug": "security-specialist",
+    "name": "정보보안 전문가",
+    "aliases": [
+      "보안 엔지니어",
+      "화이트 해커",
+      "보안 관제"
+    ],
+    "chosung": "ㅈㅂㅂㅇ ㅈㅁㄱ",
+    "field": "IT",
+    "isco08": "2529",
+    "popularRank": 32
+  },
+  {
+    "slug": "web-developer",
+    "name": "웹 개발자",
+    "aliases": [
+      "프론트엔드 개발자",
+      "웹 퍼블리셔",
+      "웹 프로그래머"
+    ],
+    "chosung": "ㅇ ㄱㅂㅈ",
+    "field": "IT",
+    "isco08": "2513",
+    "popularRank": 33
+  },
+  {
+    "slug": "translator",
+    "name": "번역가",
+    "aliases": [
+      "통역사",
+      "번역 작가",
+      "영상 번역"
+    ],
+    "chosung": "ㅂㅇㄱ",
+    "field": "문화·미디어",
+    "isco08": "2643",
+    "popularRank": 34
+  },
+  {
+    "slug": "novelist",
+    "name": "소설가",
+    "aliases": [
+      "소설 작가",
+      "웹소설 작가",
+      "시나리오 작가"
+    ],
+    "chosung": "ㅅㅅㄱ",
+    "field": "문화·미디어",
+    "isco08": "2641",
+    "popularRank": 35
+  },
+  {
+    "slug": "actor",
+    "name": "배우",
+    "aliases": [
+      "연기자",
+      "탤런트",
+      "뮤지컬 배우"
+    ],
+    "chosung": "ㅂㅇ",
+    "field": "문화·미디어",
+    "isco08": "2655",
+    "popularRank": 36
+  },
+  {
+    "slug": "singer",
+    "name": "가수",
+    "aliases": [
+      "아이돌",
+      "뮤지션",
+      "보컬"
+    ],
+    "chosung": "ㄱㅅ",
+    "field": "문화·미디어",
+    "isco08": "2652",
+    "popularRank": 37
+  },
+  {
+    "slug": "video-producer",
+    "name": "영상 PD",
+    "aliases": [
+      "방송 PD",
+      "영상 감독",
+      "방송 프로듀서"
+    ],
+    "chosung": "ㅇㅅ PD",
+    "field": "문화·미디어",
+    "isco08": "2654",
+    "popularRank": 38
+  },
+  {
+    "slug": "photographer",
+    "name": "사진작가",
+    "aliases": [
+      "포토그래퍼",
+      "사진가",
+      "스튜디오 사진"
+    ],
+    "chosung": "ㅅㅈㅈㄱ",
+    "field": "문화·미디어",
+    "isco08": "3431",
+    "popularRank": 39
+  },
+  {
+    "slug": "makeup-artist",
+    "name": "메이크업 아티스트",
+    "aliases": [
+      "메이크업",
+      "웨딩 메이크업",
+      "뷰티 아티스트"
+    ],
+    "chosung": "ㅁㅇㅋㅇ ㅇㅌㅅㅌ",
+    "field": "서비스·뷰티",
+    "isco08": "5142",
+    "popularRank": 40
+  },
+  {
+    "slug": "fashion-designer",
+    "name": "패션 디자이너",
+    "aliases": [
+      "의상 디자이너",
+      "옷 디자이너",
+      "패션 디자인"
+    ],
+    "chosung": "ㅍㅅ ㄷㅈㅇㄴ",
+    "field": "디자인",
+    "isco08": "2163",
+    "popularRank": 41
+  },
+  {
+    "slug": "interior-designer",
+    "name": "인테리어 디자이너",
+    "aliases": [
+      "실내 디자이너",
+      "공간 디자이너",
+      "인테리어"
+    ],
+    "chosung": "ㅇㅌㄹㅇ ㄷㅈㅇㄴ",
+    "field": "디자인",
+    "isco08": "3432",
+    "popularRank": 42
+  },
+  {
+    "slug": "childcare-teacher",
+    "name": "보육교사",
+    "aliases": [
+      "어린이집 선생님",
+      "보육사",
+      "영아 교사"
+    ],
+    "chosung": "ㅂㅇㄱㅅ",
+    "field": "교육",
+    "isco08": "5311",
+    "popularRank": 43
+  },
+  {
+    "slug": "kindergarten-teacher",
+    "name": "유치원 교사",
+    "aliases": [
+      "유아 교사",
+      "유치원 선생님",
+      "유아 교육"
+    ],
+    "chosung": "ㅇㅊㅇ ㄱㅅ",
+    "field": "교육",
+    "isco08": "2342",
+    "popularRank": 44
+  },
+  {
+    "slug": "customer-service-agent",
+    "name": "고객 상담원",
+    "aliases": [
+      "콜센터",
+      "CS 상담원",
+      "고객센터 상담원"
+    ],
+    "chosung": "ㄱㄱ ㅅㄷㅇ",
+    "field": "경영·사무",
+    "isco08": "4222",
+    "popularRank": 45
+  },
+  {
+    "slug": "sales-assistant",
+    "name": "판매원",
+    "aliases": [
+      "매장 직원",
+      "점원",
+      "판매 사원"
+    ],
+    "chosung": "ㅍㅁㅇ",
+    "field": "서비스·뷰티",
+    "isco08": "5223",
+    "popularRank": 46
+  },
+  {
+    "slug": "delivery-driver",
+    "name": "배달 기사",
+    "aliases": [
+      "라이더",
+      "배달 라이더",
+      "오토바이 배달원"
+    ],
+    "chosung": "ㅂㄷ ㄱㅅ",
+    "field": "운송·정비",
+    "isco08": "8321",
+    "popularRank": 47
+  },
+  {
+    "slug": "firefighter",
+    "name": "소방관",
+    "aliases": [
+      "소방대원",
+      "소방사",
+      "소방 공무원"
+    ],
+    "chosung": "ㅅㅂㄱ",
+    "field": "공공·복지",
+    "isco08": "5411",
+    "popularRank": 48
+  },
+  {
+    "slug": "auto-mechanic",
+    "name": "자동차 정비사",
+    "aliases": [
+      "정비공",
+      "카 정비",
+      "자동차 수리"
+    ],
+    "chosung": "ㅈㄷㅊ ㅈㅂㅅ",
+    "field": "운송·정비",
+    "isco08": "7231",
+    "popularRank": 49
+  },
+  {
+    "slug": "announcer",
+    "name": "아나운서",
+    "aliases": [
+      "앵커",
+      "뉴스 앵커",
+      "방송 진행자"
+    ],
+    "chosung": "ㅇㄴㅇㅅ",
+    "field": "문화·미디어",
+    "isco08": "2656",
+    "popularRank": 50
+  }
+]
