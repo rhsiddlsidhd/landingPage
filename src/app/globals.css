@@ -33,6 +33,10 @@
   }
 }
 
+.site-header-progress {
+  transform: scaleX(0);
+}
+
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .site-header-progress {

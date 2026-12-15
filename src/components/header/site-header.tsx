@@ -1,14 +1,20 @@
 function LogoMark() {
   return (
-    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24">
+    <svg
+      aria-hidden="true"
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      className="text-lime"
+    >
       <path
-        fill="#C6FF00"
+        fill="currentColor"
         fillRule="nonzero"
         d="M12 0H22A2 2 0 0 1 24 2V22A2 2 0 0 1 22 24H2A2 2 0 0 1 0 22V12A2 2 0 0 1 2 10H10V2A2 2 0 0 1 12 0Z"
       />
-      <rect x="5" y="5" width="3" height="3" fill="#C6FF00" />
-      <rect x="0" y="5" width="3" height="3" fill="#C6FF00" />
-      <rect x="5" y="0" width="3" height="3" fill="#C6FF00" />
+      <rect x="5" y="5" width="3" height="3" fill="currentColor" />
+      <rect x="0" y="5" width="3" height="3" fill="currentColor" />
+      <rect x="5" y="0" width="3" height="3" fill="currentColor" />
     </svg>
   );
 }
@@ -17,7 +23,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 h-(--site-header-height) bg-ink">
       <div className="mx-auto flex h-full max-w-[43rem] items-center px-6">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Keep the header free of client JavaScript. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Plain anchor keeps the header free of client JS; a full reload on logo click is accepted (Link measured +2.6KB on /). */}
         <a
           href="/"
           aria-label="AI와 일자리 홈"
