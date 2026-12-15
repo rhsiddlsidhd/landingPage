@@ -12,21 +12,27 @@ import { particleManifest } from "./particles-manifest";
 import { detectBrowserQualityTier } from "./quality-tier";
 import { sceneStore } from "./scene-store";
 
-async function loadHeroPositions(signal: AbortSignal) {
+async function loadIconPositions(signal: AbortSignal) {
   const { pointCount, icons } = particleManifest;
-  const response = await fetch(icons[0].path, { signal });
-  if (!response.ok) throw new Error("Could not load hero particles.");
+  return Promise.all(
+    icons.map(async ({ name, path }) => {
+      const response = await fetch(path, { signal });
+      if (!response.ok) throw new Error(`Could not load ${name} particles.`);
 
-  const source = new DataView(await response.arrayBuffer());
-  if (source.byteLength !== pointCount * 8) {
-    throw new Error("Invalid hero particle data size.");
-  }
-  const positions = new Float32Array(pointCount * 3);
-  for (let i = 0; i < pointCount; i++) {
-    positions[i * 3] = source.getFloat32(i * 8, true);
-    positions[i * 3 + 1] = source.getFloat32(i * 8 + 4, true);
-  }
-  return positions;
+      const source = new DataView(await response.arrayBuffer());
+      const positions = new Float32Array(pointCount * 2);
+      if (source.byteLength !== positions.byteLength) {
+        throw new Error(`Invalid ${name} particle data size.`);
+      }
+      for (let i = 0; i < positions.length; i++) {
+        positions[i] = source.getFloat32(
+          i * Float32Array.BYTES_PER_ELEMENT,
+          true,
+        );
+      }
+      return positions;
+    }),
+  );
 }
 
 class SceneErrorBoundary extends Component<
@@ -50,8 +56,8 @@ class SceneErrorBoundary extends Component<
 
 export function SceneGate() {
   const [scene, setScene] = useState<{
-    SceneCanvas: ComponentType<{ positions: Float32Array }>;
-    positions: Float32Array;
+    SceneCanvas: ComponentType<{ iconPositions: readonly Float32Array[] }>;
+    iconPositions: readonly Float32Array[];
   } | null>(null);
   const { mode } = useSyncExternalStore(
     sceneStore.subscribe,
@@ -61,6 +67,7 @@ export function SceneGate() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cancelIdle: (() => void) | undefined;
     let observer: IntersectionObserver | undefined;
 
@@ -72,9 +79,9 @@ export function SceneGate() {
       }
 
       try {
-        const [{ default: SceneCanvas }, positions] = await Promise.all([
+        const [{ default: SceneCanvas }, iconPositions] = await Promise.all([
           import("./scene-canvas"),
-          loadHeroPositions(controller.signal),
+          loadIconPositions(controller.signal),
         ]);
         if (controller.signal.aborted) return;
 
@@ -93,7 +100,7 @@ export function SceneGate() {
             // The group also crosses the viewport edge if a jump skips #concept.
             observer.observe(sceneSections);
           }
-          setScene({ SceneCanvas, positions });
+          setScene({ SceneCanvas, iconPositions });
           sceneStore.start(tier);
         });
       } catch {
@@ -117,23 +124,36 @@ export function SceneGate() {
       scheduleIdle(() => void prepareScene());
     }
 
-    if (document.readyState === "complete") schedulePreparation();
-    else window.addEventListener("load", schedulePreparation, { once: true });
-
-    return () => {
+    function cancelPreparation() {
       window.removeEventListener("load", schedulePreparation);
       controller.abort();
       cancelIdle?.();
       observer?.disconnect();
+    }
+
+    function handleMotionChange(event: MediaQueryListEvent) {
+      if (!event.matches || sceneStore.getSnapshot().mode === "fallback")
+        return;
+      cancelPreparation();
+      sceneStore.fallback();
+    }
+
+    reducedMotion.addEventListener("change", handleMotionChange);
+    if (document.readyState === "complete") schedulePreparation();
+    else window.addEventListener("load", schedulePreparation, { once: true });
+
+    return () => {
+      reducedMotion.removeEventListener("change", handleMotionChange);
+      cancelPreparation();
       sceneStore.reset();
     };
   }, []);
 
   if (mode !== "3d" || !scene) return null;
-  const { SceneCanvas, positions } = scene;
+  const { SceneCanvas, iconPositions } = scene;
   return (
     <SceneErrorBoundary>
-      <SceneCanvas positions={positions} />
+      <SceneCanvas iconPositions={iconPositions} />
     </SceneErrorBoundary>
   );
 }

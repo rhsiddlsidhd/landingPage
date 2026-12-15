@@ -1,5 +1,7 @@
+import { PerformanceMonitor } from "@react-three/drei/core/PerformanceMonitor.js";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import { HeroParticles } from "./hero-particles";
 import { sceneStore } from "./scene-store";
 import { tierConfig } from "./tier-config";
 
@@ -17,9 +19,9 @@ function WatchContextLoss() {
 }
 
 export default function SceneCanvas({
-  positions,
+  iconPositions,
 }: {
-  positions: Float32Array;
+  iconPositions: readonly Float32Array[];
 }) {
   const { tier, sceneVisible } = useSyncExternalStore(
     sceneStore.subscribe,
@@ -27,34 +29,36 @@ export default function SceneCanvas({
   );
   if (tier === 0) return null;
   const { dpr, particleCount } = tierConfig[tier];
-  // PerformanceMonitor returns with the animated scene (#41) because demand mode makes its FPS samples meaningless.
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10"
+      data-hero-canvas
+      className="pointer-events-none fixed top-0 left-0 z-10 h-lvh w-full"
       style={{ visibility: sceneVisible ? "visible" : "hidden" }}
     >
       <Canvas
         dpr={dpr}
-        frameloop={sceneVisible ? "demand" : "never"}
+        frameloop={sceneVisible ? "always" : "never"}
         gl={{ antialias: false }}
         resize={{ scroll: false }}
       >
         <WatchContextLoss />
-        <points>
-          <bufferGeometry drawRange={{ start: 0, count: particleCount }}>
-            <bufferAttribute
-              attach="attributes-position"
-              args={[positions, 3]}
-            />
-          </bufferGeometry>
-          <pointsMaterial
-            color="#c6ff00"
-            size={0.025}
-            transparent
-            opacity={0.4}
+        <HeroParticles
+          iconPositions={iconPositions}
+          particleCount={particleCount}
+          tier={tier}
+        />
+        {sceneVisible && (
+          // Reset samples per tier and ignore inclines so only declines count.
+          // Drei falls back when flipped > flipflops, so tier 1 allows zero.
+          <PerformanceMonitor
+            key={tier}
+            bounds={(refreshRate) => [refreshRate > 100 ? 60 : 40, Infinity]}
+            flipflops={tier === 1 ? 0 : Infinity}
+            onDecline={sceneStore.decline}
+            onFallback={sceneStore.fallback}
           />
-        </points>
+        )}
       </Canvas>
     </div>
   );

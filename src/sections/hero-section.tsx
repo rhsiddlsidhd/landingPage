@@ -13,7 +13,10 @@ export function HeroSection() {
       className="relative flex min-h-[calc(100svh-var(--site-header-height))] items-center bg-ink px-6 py-12 text-dark-primary"
     >
       <SceneFallback section="hero" />
-      <div className="relative z-20 mx-auto w-full max-w-[40rem]">
+      <div
+        data-hero-content
+        className="relative z-20 mx-auto w-full max-w-[40rem]"
+      >
         <h1
           id="hero-heading"
           className="text-4xl font-bold break-keep sm:text-6xl"
