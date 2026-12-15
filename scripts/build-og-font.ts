@@ -11,11 +11,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 
 import jobs from "../src/data/jobs-index.json" with { type: "json" };
+import { HERO_QUESTION } from "../src/lib/hero-question.ts";
 import {
   IMPACT_LABELS,
   SUMMARY_BASIS_NOTE,
   TASK_BLOCK_FOOTNOTE,
 } from "../src/lib/impact-label.ts";
+import { formatPairTitle } from "../src/lib/pair-title.ts";
 import { SITE_NAME } from "../src/lib/site.ts";
 
 const requirePackage = createRequire(import.meta.url);
@@ -300,6 +302,9 @@ async function main() {
     SUMMARY_BASIS_NOTE,
     TASK_BLOCK_FOOTNOTE,
     SITE_NAME,
+    ...HERO_QUESTION,
+    // Route new pair title literals through formatPairTitle so the font subset covers them.
+    formatPairTitle(jobs.slice(0, 3).map(({ name }) => name)),
     ...(await readImageCopy()),
     "0123456789.·: ",
   ].join(" ");

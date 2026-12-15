@@ -1,3 +1,8 @@
+import {
+  HERO_QUESTION_HEAD,
+  HERO_QUESTION_TAIL,
+  HERO_YEARS,
+} from "@/lib/hero-question";
 import { SceneFallback } from "@/three/scene-fallback-lazy";
 
 export function HeroSection() {
@@ -13,8 +18,9 @@ export function HeroSection() {
           id="hero-heading"
           className="text-4xl font-bold break-keep sm:text-6xl"
         >
-          네가 꿈꾸는 직업, <span className="font-mono tabular-nums">10</span>년
-          뒤에도 있을까?
+          {HERO_QUESTION_HEAD}{" "}
+          <span className="font-mono tabular-nums">{HERO_YEARS}</span>
+          {HERO_QUESTION_TAIL}
         </h1>
         <a
           href="#compare"

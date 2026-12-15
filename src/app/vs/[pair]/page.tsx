@@ -4,10 +4,10 @@ import { OG_SIZE } from "@/components/og/og-frame";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
+import { formatPairTitle } from "@/lib/pair-title";
 import { parsePair } from "@/lib/pair";
 import { getPopularPairs } from "@/lib/popular-pairs";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import type { JobDetail } from "@/lib/types";
 
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
 
@@ -25,11 +25,6 @@ function validatePair(raw: string) {
   return pair;
 }
 
-function formatPairNamesAndTitle(jobs: readonly JobDetail[]) {
-  const names = jobs.map(({ name }) => name).join(" · ");
-  return { names, title: `${names} AI 영향도 비교` };
-}
-
 export async function generateMetadata({
   params,
 }: PageProps<"/vs/[pair]">): Promise<Metadata> {
@@ -40,8 +35,9 @@ export async function generateMetadata({
 
   try {
     const jobs = await Promise.all(slugs.map(getJobDetail));
-    const { names, title } = formatPairNamesAndTitle(jobs);
-    const description = `${names}의 평균 AI 영향도와 업무별 점수를 비교해 보세요.`;
+    const names = jobs.map(({ name }) => name);
+    const title = formatPairTitle(names);
+    const description = `${names.join(" · ")}의 평균 AI 영향도와 업무별 점수를 비교해 보세요.`;
 
     return {
       title,
@@ -77,7 +73,7 @@ export default async function ResultPage({ params }: PageProps<"/vs/[pair]">) {
   const { canonical, slugs } = validatePair(raw);
   const jobs = await Promise.all(slugs.map(getJobDetail));
   const shareUrl = new URL(`/vs/${canonical}`, SITE_URL).href;
-  const { title: shareTitle } = formatPairNamesAndTitle(jobs);
+  const shareTitle = formatPairTitle(jobs.map(({ name }) => name));
 
   return (
     <CompareResult jobs={jobs} shareUrl={shareUrl} shareTitle={shareTitle} />
