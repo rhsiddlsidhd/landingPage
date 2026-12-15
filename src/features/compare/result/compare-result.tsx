@@ -1,4 +1,5 @@
 import {
+  formatImpact,
   getImpactLabel,
   SUMMARY_BASIS_NOTE,
   TASK_BLOCK_FOOTNOTE,
@@ -19,7 +20,7 @@ function JobCard({ job }: { job: JobDetail }) {
         <p className="font-medium">요약 영향도</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
           <span className="text-4xl font-bold text-lime tabular-nums">
-            {job.summaryImpact.toFixed(2)}
+            {formatImpact(job.summaryImpact)}
           </span>
           <span className="font-semibold">
             {getImpactLabel(job.summaryImpact).label}
@@ -40,7 +41,7 @@ function JobCard({ job }: { job: JobDetail }) {
             <p>{label}</p>
             <p className="mt-2 flex flex-wrap gap-x-2 text-dark-secondary">
               <span className="font-semibold text-dark-primary tabular-nums">
-                {impact.toFixed(2)}
+                {formatImpact(impact)}
               </span>
               <span>{getImpactLabel(impact).label}</span>
             </p>
@@ -53,7 +54,8 @@ function JobCard({ job }: { job: JobDetail }) {
 
 export function CompareResult({ jobs }: { jobs: readonly JobDetail[] }) {
   const sameIscoPairs = getSameIscoPairs(jobs);
-  const columns = jobs.length === 3 ? "lg:grid-cols-3" : "md:grid-cols-2";
+  const columns =
+    jobs.length === 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 wrap-anywhere sm:px-6 sm:py-12">
@@ -71,7 +73,8 @@ export function CompareResult({ jobs }: { jobs: readonly JobDetail[] }) {
         <ul className="mt-6 space-y-2 rounded-lg border border-paper/15 p-4">
           {sameIscoPairs.map(([job, other]) => (
             <li key={`${job.slug}/${other.slug}`}>
-              <strong>{`${job.name} · ${other.name}`}</strong>{" "}
+              <strong>{`${job.name} · ${other.name}`}</strong>
+              {": "}
               <span>같은 직업군으로 분류돼 점수가 같아요</span>
             </li>
           ))}

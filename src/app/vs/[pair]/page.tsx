@@ -1,12 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
+import { getJobDetail } from "@/lib/job-data";
 import { canonicalPair, isSlug, parsePair } from "@/lib/pair";
-import type { JobDetail, Slug } from "@/lib/types";
 
 const POPULAR_JOB_COUNT = 6;
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
@@ -38,17 +35,6 @@ function validatePair(raw: string) {
   return pair;
 }
 
-async function getJobDetail(slug: Slug): Promise<JobDetail> {
-  "use cache";
-  cacheLife("max");
-
-  const json = await readFile(
-    join(process.cwd(), "src/data/jobs", `${slug}.json`),
-    "utf8",
-  );
-  return JSON.parse(json) as JobDetail;
-}
-
 export async function generateMetadata({
   params,
 }: PageProps<"/vs/[pair]">): Promise<Metadata> {
@@ -67,7 +53,14 @@ export async function generateMetadata({
       title,
       description,
       alternates,
-      openGraph: { type: "website", locale: "ko_KR", url, title, description },
+      openGraph: {
+        type: "website",
+        locale: "ko_KR",
+        url,
+        siteName: "AI 시대, 내 직업은?",
+        title,
+        description,
+      },
       twitter: { card: "summary", title, description },
     };
   } catch (error) {
