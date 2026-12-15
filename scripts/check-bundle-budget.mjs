@@ -2,28 +2,37 @@
 // Run after `next build`.
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
+import { runInNewContext } from "node:vm";
 import { gzipSync } from "node:zlib";
+import {
+  chunkNames,
+  findImportChunks,
+  isJobIndex,
+  reachableChunks,
+} from "./bundle-chunks.mjs";
 
 const root = process.cwd();
-const budget = JSON.parse(
-  readFileSync(join(root, "bundle-budget.json"), "utf8"),
-);
-const appDir = join(root, ".next/server/app");
-const chunkDir = join(root, ".next/static/chunks");
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+const budget = readJson(join(root, "bundle-budget.json"));
+const compareToolKB = 60; // ADR-0015
+const jobIndexKB = budget.lazyChunkKB; // ADR-0022
+const nextDir = join(root, ".next");
+const appDir = join(nextDir, "server/app");
+const chunkDir = join(nextDir, "static/chunks");
 
 const listFiles = (dir, ext) =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile() && d.name.endsWith(ext))
     .map((d) => join(d.parentPath, d.name));
 
-const gzipKB = (file) =>
-  gzipSync(readFileSync(file), { level: 9 }).length / 1024;
-const sizes = new Map(
-  listFiles(chunkDir, ".js").map((f) => [
-    relative(chunkDir, f).replaceAll("\\", "/"),
-    gzipKB(f),
-  ]),
-);
+const sizes = new Map();
+const sources = new Map();
+for (const file of listFiles(chunkDir, ".js")) {
+  const name = relative(chunkDir, file).replaceAll("\\", "/");
+  const content = readFileSync(file);
+  sizes.set(name, gzipSync(content, { level: 9 }).length / 1024);
+  sources.set(name, content.toString("utf8"));
+}
 
 const failures = [];
 const firstLoadChunks = new Set();
@@ -65,8 +74,135 @@ for (const [c, kb] of sizes) {
 
 if (firstLoadChunks.size === 0)
   throw new Error("no prerendered HTML found; run `next build` first");
+
+function readClientManifest(page) {
+  const entry = page.replaceAll("%5F", "_");
+  const file = join(appDir, `${entry}_client-reference-manifest.js`);
+  const context = {};
+  // Next emits executable JS here to share repeated paths and arrays.
+  runInNewContext(readFileSync(file, "utf8"), context, {
+    filename: file,
+    timeout: 1000,
+  });
+  const manifest = context.__RSC_MANIFEST?.[entry];
+  if (!manifest)
+    throw new Error(`missing client reference manifest for ${page}`);
+  return manifest;
+}
+
+function pageEntries(page, build, client) {
+  return chunkNames([
+    ...build.rootMainFiles,
+    ...build.polyfillFiles,
+    ...(build.pagesChunkGroupBootstrapParams[page]?.otherChunks ?? []),
+    ...Object.values(client.entryJSFiles).flat(),
+    ...Object.values(client.clientModules).flatMap(({ chunks }) => chunks),
+  ]);
+}
+
+function checkImportBudget(label, chunks, limit, importer) {
+  if (!chunks?.length) {
+    console.log(
+      `FAIL ${label}: could not identify dynamic import from ${importer}`,
+    );
+    failures.push(label);
+    return;
+  }
+
+  let total = 0;
+  for (const chunk of chunks) {
+    if (!sizes.has(chunk))
+      throw new Error(`${label} references missing chunk ${chunk}`);
+    total += sizes.get(chunk);
+  }
+  const ok = total <= limit;
+  console.log(
+    `${ok ? "ok  " : "FAIL"} ${label} ${chunks.join(", ")}: ${total.toFixed(1)} KB / ${limit} KB`,
+  );
+  if (!ok) failures.push(label);
+}
+
+// Browser chunks omit module names after minification. These markers survive
+// in the compare-tool.tsx placeholder and job-search.ts regex, respectively.
+const isCompareTool = (source) =>
+  source.includes("직업명, 별칭, 초성으로 검색");
+const isJobSearch = (source) => source.includes("/^(?=[a-z]*[ㄱ-ㅎ])[a-z");
+const landing = readClientManifest("/page");
+const lazyModule =
+  landing.clientModules["[project]/src/features/compare/compare-lazy.tsx"];
+const toolChunks = findImportChunks(
+  chunkNames(lazyModule?.chunks ?? []),
+  sources,
+  isCompareTool,
+);
+const indexBundledWithTool = toolChunks?.some((chunk) =>
+  isJobIndex(sources.get(chunk) ?? ""),
+);
+checkImportBudget(
+  "compare tool chunk",
+  toolChunks,
+  compareToolKB,
+  "compare-lazy.tsx",
+);
+if (indexBundledWithTool) {
+  console.log(
+    "FAIL job index JSON chunk: data is bundled with the compare tool",
+  );
+  failures.push("job index JSON chunk");
+} else {
+  checkImportBudget(
+    "job index JSON chunk",
+    findImportChunks(toolChunks ?? [], sources, isJobIndex),
+    jobIndexKB,
+    "compare-tool.tsx",
+  );
+}
+
+const routes = readJson(join(nextDir, "app-path-routes-manifest.json"));
+const build = readJson(join(nextDir, "build-manifest.json"));
+const landingChunks = reachableChunks(
+  pageEntries("/page", build, landing),
+  sources,
+);
+if (!toolChunks?.every((chunk) => landingChunks.has(chunk))) {
+  console.log(
+    "FAIL /vs/* search code: reachability walk cannot see compare tool from /",
+  );
+  failures.push("/vs/* search code");
+}
+
+const resultPages = Object.entries(routes).filter(
+  ([page, route]) => page.endsWith("/page") && route.startsWith("/vs/"),
+);
+if (resultPages.length === 0) {
+  console.log("skip /vs/* search code: no /vs/* pages in build");
+} else {
+  if (![...sources.values()].some(isJobSearch)) {
+    console.log(
+      "FAIL /vs/* search code: could not identify the job-search.ts marker",
+    );
+    failures.push("/vs/* search code");
+  }
+  for (const [page, route] of resultPages) {
+    const entries = pageEntries(page, build, readClientManifest(page));
+    // The /vs walk intentionally includes deferred imports.
+    const searchChunks = [...reachableChunks(entries, sources)].filter(
+      (chunk) => {
+        const source = sources.get(chunk);
+        return isCompareTool(source) || isJobSearch(source);
+      },
+    );
+    if (searchChunks.length) {
+      console.log(`FAIL search code ${route}: ${searchChunks.join(", ")}`);
+      failures.push(`search code ${route}`);
+    } else {
+      console.log(`ok   search code ${route}`);
+    }
+  }
+}
+
 if (failures.length) {
-  console.error(`Bundle budget exceeded: ${failures.join(", ")}`);
+  console.error(`Bundle budget failed: ${failures.join(", ")}`);
   process.exit(1);
 }
 console.log("Bundle budget ok");
