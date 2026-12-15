@@ -20,7 +20,7 @@ const barrelRestrictions = [
   {
     // group patterns use gitignore rules and would also block direct
     // imports under the folder, so match only the folder itself.
-    regex: "^(\\.{1,2}/|@/)(.*/)?features/compare(/index)?$",
+    regex: "^(\\.{1,2}/|@/)(.*/)?features/compare(/index)?/?$",
     message: "Compare has no barrel import (ADR-0022).",
   },
 ];

@@ -9,6 +9,9 @@ type NearViewportProps = {
   minHeight: number;
   fallback: ReactNode;
   renderError: (retry: () => void) => ReactNode;
+  // Screen reader text for the retrying and failed states. The live region
+  // stays mounted so that changes to it are announced.
+  statusText: { loading: string; error: string };
 };
 
 export function NearViewport({
@@ -17,6 +20,7 @@ export function NearViewport({
   minHeight,
   fallback,
   renderError,
+  statusText,
 }: NearViewportProps) {
   const slotRef = useRef<HTMLDivElement>(null);
   const [retries, setRetries] = useState(0);
@@ -42,9 +46,9 @@ export function NearViewport({
       void load();
     } else {
       observer = new IntersectionObserver(
-        (entries, observer) => {
+        (entries, self) => {
           if (!active || !entries.some((entry) => entry.isIntersecting)) return;
-          observer.disconnect();
+          self.disconnect();
           void load();
         },
         { rootMargin },
@@ -61,14 +65,23 @@ export function NearViewport({
   function retry() {
     setContent(null);
     setRetries((count) => count + 1);
+    // The retry button unmounts, so keep keyboard focus inside the slot.
+    slotRef.current?.focus();
   }
 
   let children = fallback;
   if (Content === "error") children = renderError(retry);
   else if (Content) children = <Content />;
 
+  let status = "";
+  if (Content === "error") status = statusText.error;
+  else if (!Content && retries > 0) status = statusText.loading;
+
   return (
-    <div ref={slotRef} style={{ minHeight }}>
+    <div ref={slotRef} tabIndex={-1} style={{ minHeight, outline: "none" }}>
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       {children}
     </div>
   );

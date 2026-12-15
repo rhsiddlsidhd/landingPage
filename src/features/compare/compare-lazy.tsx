@@ -14,7 +14,13 @@ export function CompareLazy() {
       <NearViewport
         loadComponent={loadCompareTool}
         rootMargin={compareRootMargin}
+        // Reserved height for the tool. Issues that grow the tool must keep
+        // its height at 360px width within this value or raise it (F-08).
         minHeight={240}
+        statusText={{
+          loading: "비교 도구를 다시 불러오는 중이에요.",
+          error: "비교 도구를 불러오지 못했어요. 다시 시도 버튼을 눌러 주세요.",
+        }}
         fallback={
           <p className="px-6 py-5 text-light-secondary">
             비교 도구를 불러오는 중이에요.
@@ -22,7 +28,7 @@ export function CompareLazy() {
         }
         renderError={(retry) => (
           <div className="space-y-3 px-6 py-5">
-            <p role="status" className="text-light-secondary">
+            <p className="text-light-secondary">
               비교 도구를 불러오지 못했어요.
             </p>
             <button
