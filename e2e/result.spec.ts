@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const resultUrl = "/vs/doctor-vs-nurse";
+const resultTitle = "의사 vs 간호사, AI 영향도는?";
 const scorePattern = /^(?:0|1)\.\d{2}$/;
 const complete = "공유 완료";
 
@@ -8,6 +9,17 @@ test("renders doctor and nurse cards with descending task scores and a compare l
   page,
 }) => {
   await page.goto(resultUrl);
+  await expect(page).toHaveTitle(resultTitle);
+  for (const selector of [
+    'meta[property="og:title"]',
+    'meta[property="og:image:alt"]',
+    'meta[name="twitter:title"]',
+  ]) {
+    await expect(page.locator(selector)).toHaveAttribute(
+      "content",
+      resultTitle,
+    );
+  }
   const main = page.getByRole("main");
   await expect(main.getByRole("article")).toHaveCount(2);
 
@@ -39,6 +51,9 @@ test("renders three job cards without horizontal overflow at 360px", async ({
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/vs/doctor-vs-nurse-vs-software-developer");
+  await expect(page).toHaveTitle(
+    "의사 vs 간호사 vs 소프트웨어 개발자, AI 영향도는?",
+  );
   const cards = page.getByRole("main").getByRole("article");
   await expect(cards).toHaveCount(3);
   for (const name of ["의사", "간호사", "소프트웨어 개발자"]) {
@@ -93,8 +108,9 @@ for (const { name, share, copyFails, status, calls } of [
         Object.defineProperty(window, "__shareCalls", { value: calls });
         Object.defineProperty(navigator, "share", {
           value: share
-            ? async () => {
+            ? async ({ title }: ShareData) => {
                 calls.push("share");
+                Reflect.set(window, "__shareTitle", title);
                 if (share !== "resolve") throw new DOMException(share, share);
               }
             : undefined,
@@ -123,6 +139,11 @@ for (const { name, share, copyFails, status, calls } of [
     const readCalls = () =>
       page.evaluate(() => Reflect.get(window, "__shareCalls"));
     await expect.poll(readCalls).toEqual(calls);
+    if (share) {
+      expect(
+        await page.evaluate(() => Reflect.get(window, "__shareTitle")),
+      ).toBe(resultTitle);
+    }
     await expect(button).toHaveAttribute("aria-disabled", "false");
     await expect(liveRegion).toBeVisible();
     await expect(liveRegion).toHaveText(status);
