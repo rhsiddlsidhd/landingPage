@@ -87,7 +87,11 @@ function readCsv<Column extends string>(file: URL, columns: readonly Column[]) {
 
 function readNumber(cell: string): number {
   const number = cell.trim() === "" ? NaN : Number(cell);
-  return number === 0 ? 0 : number;
+  // Remove floating-point noise from the XLSX-to-CSV export (ADR-0020).
+  const normalized = Number.isFinite(number)
+    ? Number(number.toPrecision(12))
+    : number;
+  return normalized === 0 ? 0 : normalized;
 }
 
 export function readDataSources(root = repositoryData): DataSources {
