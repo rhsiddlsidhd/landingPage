@@ -1,0 +1,51 @@
+slug,name_ko,aliases,field,isco08,popular_rank,rationale
+software-developer,소프트웨어 개발자,프로그래머|백엔드 개발자|SW 엔지니어|게임 개발자|AI 개발자,IT,2512,1,Software developers
+secondary-teacher,중·고등 교사,중등 교사|중학교 교사|고등학교 교사,교육,2330,2,Secondary education teachers
+nurse,간호사,간호사 선생님|RN|병원 간호사,보건의료,2221,3,Nursing professionals
+hairdresser,헤어 디자이너,뷰티디자이너|미용사|헤어 스타일리스트|바버,서비스·뷰티,5141,4,Hairdressers. 조사의 뷰티디자이너 대표
+office-clerk,사무원,사무직|회사원|일반 사무,경영·사무,4110,5,General office clerks. 조사의 회사원 대표
+graphic-designer,그래픽 디자이너,시각 디자이너|UI 디자이너|편집 디자이너,디자인,2166,6,Graphic and multimedia designers
+doctor,의사,의사 선생님|일반의|내과 의사,보건의료,2211,7,Generalist medical practitioners
+athlete,운동선수,프로 선수|스포츠 선수|체육인,스포츠,3421,8,Athletes and sports players
+life-scientist,생명과학 연구원,바이오 연구원|생물학자|생명과학자,과학·공학,2131,9,Biologists botanists zoologists and related
+police-officer,경찰관,경찰|순경|경찰 공무원,공공·복지,5412,10,Police officers
+elementary-teacher,초등 교사,초등학교 선생님|초등 교원|교대,교육,2341,11,Primary school teachers
+civil-servant,행정 공무원,행정직 공무원|일반행정직|공직자,공공·복지,2422,12,Policy administration professionals(근사). 정책 행정 기준이며 9급 민원·문서 업무와 차이가 있다
+accountant,회계사,공인회계사|CPA|회계법인 회계사,금융·법률,2411,13,Accountants
+data-analyst,데이터 분석가,데이터 사이언티스트|통계 분석가|데이터 애널리스트,IT,2120,14,Mathematicians actuaries statisticians(근사)
+webtoon-artist,웹툰 작가,만화가|웹툰 그림 작가|웹툰가,문화·미디어,2651,15,Visual artists
+flight-attendant,항공 승무원,스튜어디스|객실 승무원|승무원,서비스·뷰티,5111,16,Travel attendants and stewards
+chef,요리사,셰프|헤드 셰프|주방장,서비스·뷰티,3434,17,Chefs
+pharmacist,약사,약국 약사|병원 약사|약사 선생님,보건의료,2262,18,Pharmacists
+lawyer,변호사,법조인|로펌 변호사|법률가,금융·법률,2611,19,Lawyers
+architect,건축가,건축 설계사|건축사|건축 디자이너,과학·공학,2161,20,Building architects
+journalist,기자,언론인|방송 기자|취재 기자,문화·미디어,2642,21,Journalists
+marketer,마케터,마케팅 담당자|광고 기획자|브랜드 매니저,경영·사무,2431,22,Advertising and marketing professionals
+bank-teller,은행원,은행 창구|텔러|은행 직원,금융·법률,4211,23,Bank tellers
+social-worker,사회복지사,복지사|사회복지 공무원|케이스워커,공공·복지,2635,24,Social work and counselling professionals
+psychologist,임상심리사,심리학자|임상심리전문가|상담심리사,보건의료,2634,25,Psychologists
+physiotherapist,물리치료사,재활 치료사|물리 치료|도수 치료사,보건의료,2264,26,Physiotherapists
+dentist,치과의사,치과 선생님|치의|교정 전문의,보건의료,2261,27,Dentists
+veterinarian,수의사,동물 병원 의사|수의 선생님|동물 의사,보건의료,2250,28,Veterinarians
+mechanical-engineer,기계공학 엔지니어,기계 설계|기계 엔지니어|자동차 엔지니어,과학·공학,2144,29,Mechanical engineers
+electronics-engineer,전자공학 엔지니어,반도체 엔지니어|회로 설계|전자 엔지니어,과학·공학,2152,30,Electronics engineers
+chemical-engineer,화학공학 엔지니어,공정 엔지니어|화공 엔지니어|배터리 엔지니어,과학·공학,2145,31,Chemical engineers
+security-specialist,정보보안 전문가,보안 엔지니어|화이트 해커|보안 관제,IT,2529,32,Database and network professionals n.e.c.
+web-developer,웹 개발자,프론트엔드 개발자|웹 퍼블리셔|웹 프로그래머,IT,2513,33,Web and multimedia developers
+translator,번역가,통역사|번역 작가|영상 번역,문화·미디어,2643,34,Translators interpreters and other linguists
+novelist,소설가,소설 작가|웹소설 작가|시나리오 작가,문화·미디어,2641,35,Authors and related writers
+actor,배우,연기자|탤런트|뮤지컬 배우,문화·미디어,2655,36,Actors
+singer,가수,아이돌|뮤지션|보컬,문화·미디어,2652,37,Musicians singers and composers
+video-producer,영상 PD,방송 PD|영상 감독|방송 프로듀서,문화·미디어,2654,38,Film stage and related directors and producers
+photographer,사진작가,포토그래퍼|사진가|스튜디오 사진,문화·미디어,3431,39,Photographers
+makeup-artist,메이크업 아티스트,메이크업|웨딩 메이크업|뷰티 아티스트,서비스·뷰티,5142,40,Beauticians and related workers
+fashion-designer,패션 디자이너,의상 디자이너|옷 디자이너|패션 디자인,디자인,2163,41,Product and garment designers
+interior-designer,인테리어 디자이너,실내 디자이너|공간 디자이너|인테리어,디자인,3432,42,Interior designers and decorators
+childcare-teacher,보육교사,어린이집 선생님|보육사|영아 교사,교육,5311,43,Child care workers
+kindergarten-teacher,유치원 교사,유아 교사|유치원 선생님|유아 교육,교육,2342,44,Early childhood educators
+customer-service-agent,고객 상담원,콜센터|CS 상담원|고객센터 상담원,경영·사무,4222,45,Contact centre information clerks
+sales-assistant,판매원,매장 직원|점원|판매 사원,서비스·뷰티,5223,46,Shop sales assistants
+delivery-driver,배달 기사,라이더|배달 라이더|오토바이 배달원,운송·정비,8321,47,Motorcycle drivers. 배달 라이더 기준
+firefighter,소방관,소방대원|소방사|소방 공무원,공공·복지,5411,48,Firefighters
+auto-mechanic,자동차 정비사,정비공|카 정비|자동차 수리,운송·정비,7231,49,Motor vehicle mechanics and repairers
+announcer,아나운서,앵커|뉴스 앵커|방송 진행자,문화·미디어,2656,50,"Announcers on radio, television and other media"
