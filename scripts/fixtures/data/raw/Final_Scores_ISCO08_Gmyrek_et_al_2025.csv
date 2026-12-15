@@ -1,0 +1,6 @@
+ISCO_08,taskID,Task_ISCO,score_2025,mean_score_2025
+2512,10,Review code,0.75,0.61
+2512,1,Run tests,0.25,0.61
+2512,2,"Write code, including ""tests""",0.75,0.61
+2512,3,Design software,0.9,0.61
+2643,1,Translate documents,0.4,0.4

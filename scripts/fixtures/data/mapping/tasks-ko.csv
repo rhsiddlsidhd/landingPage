@@ -1,0 +1,5 @@
+task_id,isco08,task_en,task_ko
+2512-1,2512,Run tests,테스트를 실행한다
+2512-2,2512,"Write code, including ""tests""","테스트 코드와 기능 코드를 작성한다"
+2512-3,2512,Design software,소프트웨어를 설계한다
+2512-10,2512,Review code,코드를 검토한다
