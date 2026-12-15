@@ -1,8 +1,19 @@
+import { CompareSection } from "@/sections/compare-section";
+import { ConceptSection } from "@/sections/concept-section";
+import { HeroSection } from "@/sections/hero-section";
+import { ShiftSection } from "@/sections/shift-section";
+import { SourcesSection } from "@/sections/sources-section";
+import { ThreatSection } from "@/sections/threat-section";
+
 export default function Home() {
   return (
     <main>
-      <h1>AI 시대, 내 직업은?</h1>
-      <p>관심 직업의 AI 영향도를 비교하는 스크롤 스토리텔링 페이지입니다.</p>
+      <HeroSection />
+      <ThreatSection />
+      <ShiftSection />
+      <ConceptSection />
+      <CompareSection />
+      <SourcesSection />
     </main>
   );
 }
