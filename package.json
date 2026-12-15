@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "data:build": "node scripts/build-data.ts",
+    "data:check": "node scripts/check-data.ts",
     "budget": "node scripts/check-bundle-budget.mjs",
     "lhci": "lhci autorun",
     "typecheck": "next typegen && tsc --noEmit",
