@@ -9,6 +9,10 @@ export const TASK_BLOCK_FOOTNOTE = "표시용 구간, ILO 정의 아님";
 export type ImpactLabel =
   "영향도 낮음" | "영향도 보통" | "영향도 높음" | "영향도 매우 높음";
 
+export function formatImpact(v: number): string {
+  return (Math.floor(v * 100 + 1e-9) / 100).toFixed(2);
+}
+
 // summaryImpact는 원본 mean_score_2025를 그대로 넘긴다. 코드에서 평균을 내면 경계에서 부동소수 오차가 생긴다.
 export function getImpactLabel(score: number): {
   level: 1 | 2 | 3 | 4;
