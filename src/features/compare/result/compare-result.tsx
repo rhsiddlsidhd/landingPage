@@ -6,6 +6,7 @@ import {
 } from "@/lib/impact-label";
 import type { JobDetail } from "@/lib/types";
 import { getSameIscoPairs } from "./same-isco-pairs";
+import { ShareButton } from "./share-button";
 
 function JobCard({ job }: { job: JobDetail }) {
   return (
@@ -52,7 +53,15 @@ function JobCard({ job }: { job: JobDetail }) {
   );
 }
 
-export function CompareResult({ jobs }: { jobs: readonly JobDetail[] }) {
+export function CompareResult({
+  jobs,
+  shareUrl,
+  shareTitle,
+}: {
+  jobs: readonly JobDetail[];
+  shareUrl: string;
+  shareTitle: string;
+}) {
   const sameIscoPairs = getSameIscoPairs(jobs);
   const columns =
     jobs.length === 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
@@ -60,7 +69,7 @@ export function CompareResult({ jobs }: { jobs: readonly JobDetail[] }) {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 wrap-anywhere sm:px-6 sm:py-12">
       <h1 className="text-3xl font-bold sm:text-4xl">직업별 AI 영향도 비교</h1>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Full navigation keeps the result body free of client JS. */}
         <a
           href="/#compare"
@@ -68,6 +77,7 @@ export function CompareResult({ jobs }: { jobs: readonly JobDetail[] }) {
         >
           다른 직업 비교하기
         </a>
+        <ShareButton url={shareUrl} title={shareTitle} />
       </div>
       {sameIscoPairs.length > 0 && (
         <ul className="mt-6 space-y-2 rounded-lg border border-paper/15 p-4">

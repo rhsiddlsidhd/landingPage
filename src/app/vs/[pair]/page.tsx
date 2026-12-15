@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { metadata as rootMetadata } from "@/app/layout";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
@@ -72,8 +73,15 @@ export async function generateMetadata({
 
 export default async function ResultPage({ params }: PageProps<"/vs/[pair]">) {
   const { pair: raw } = await params;
-  const { slugs } = validatePair(raw);
+  const { canonical, slugs } = validatePair(raw);
   const jobs = await Promise.all(slugs.map(getJobDetail));
+  const shareUrl = new URL(
+    `/vs/${canonical}`,
+    rootMetadata.metadataBase ?? undefined,
+  ).href;
+  const shareTitle = `${jobs.map(({ name }) => name).join(" · ")} AI 영향도 비교`;
 
-  return <CompareResult jobs={jobs} />;
+  return (
+    <CompareResult jobs={jobs} shareUrl={shareUrl} shareTitle={shareTitle} />
+  );
 }
