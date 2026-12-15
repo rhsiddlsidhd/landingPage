@@ -1,0 +1,27 @@
+name: data
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  data-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The scripts use only Node built-ins, so npm ci is not needed.
+      - name: Regenerate data
+        run: node scripts/build-data.ts
+      - name: Fail if committed data differs from regenerated data
+        run: |
+          git add --intent-to-add src/data
+          git diff --exit-code --stat -- src/data
+      - name: Check data
+        run: node scripts/check-data.ts

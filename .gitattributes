@@ -1,3 +1,4 @@
 /.githooks/* text eol=lf
 /data/raw/*.csv -text
 /data/raw/*.xlsx binary
+/src/data/** text eol=lf
