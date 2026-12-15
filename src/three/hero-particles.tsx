@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -10,29 +10,26 @@ import {
   type ColorRepresentation,
   type ShaderMaterial,
 } from "three";
-import {
-  getHeroIconMorph,
-  getScatterProgress,
-  HERO_CYCLE_SECONDS,
-} from "./hero-particle-motion";
+import type { SceneMotion } from "./scene-motion";
 import {
   particleFragmentShader,
   particleVertexShader,
 } from "./shaders/hero-particles";
 import type { SceneTier } from "./tier-config";
 
-const TAU = Math.PI * 2;
 const CTA_GAP = 24;
 const MIN_MOBILE_RADIUS = 24;
 
 export function HeroParticles({
   iconPositions,
+  motion,
   particleCount,
   tier,
   blending = AdditiveBlending,
   color = "#c6ff00",
 }: {
   iconPositions: readonly Float32Array[];
+  motion: RefObject<SceneMotion | null>;
   particleCount: number;
   tier: SceneTier;
   blending?: Blending;
@@ -42,8 +39,6 @@ export function HeroParticles({
   const material = useRef<ShaderMaterial>(null!);
   const drawnTier = useRef<SceneTier | null>(null);
   const fromIcon = useRef(0);
-  const elapsed = useRef(0);
-  const sectionHeights = useRef({ hero: 0, threat: 0 });
   const { width, height } = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
   const canvas = useThree((state) => state.gl.domElement);
@@ -89,11 +84,10 @@ export function HeroParticles({
 
   useLayoutEffect(() => {
     const particleGeometry = geometry.current;
-    const { from, to } = getHeroIconMorph(elapsed.current);
-    particleGeometry.setAttribute("position", shapes[from]);
-    particleGeometry.setAttribute("aTarget", shapes[to]);
+    particleGeometry.setAttribute("position", shapes[0]);
+    particleGeometry.setAttribute("aTarget", shapes[1]);
     particleGeometry.setAttribute("aSeed", seeds);
-    fromIcon.current = from;
+    fromIcon.current = 0;
     return () => {
       // Disposal releases attached attributes, including cached morph shapes.
       shapes.forEach((shape, index) => {
@@ -122,10 +116,6 @@ export function HeroParticles({
     const centerX = wide ? (width >= 1280 ? 0.83 : 0.8) : 0.5;
     const measure = () => {
       const heroBounds = hero.getBoundingClientRect();
-      sectionHeights.current = {
-        hero: heroBounds.height,
-        threat: threat.getBoundingClientRect().height,
-      };
       let radius = baseRadius;
       let centerY = height * (width >= 1280 ? 0.56 : 0.74);
       let opacity = 0.48;
@@ -160,26 +150,17 @@ export function HeroParticles({
     };
   }, [canvas, dpr, height, width]);
 
-  useFrame((_, delta) => {
+  useFrame(() => {
+    if (!motion.current) return;
+    const { scatter, from, to, morph, drift } = motion.current.state;
     const { uniforms } = material.current;
-    const scrollY = window.scrollY;
-    const { hero, threat } = sectionHeights.current;
-    const scatter = getScatterProgress(scrollY, hero, threat);
-    const frameSeconds = Math.min(delta, 0.1);
     uniforms.uScatter.value = scatter;
+    uniforms.uDriftPhase.value = drift;
     uniforms.uFieldCount.value = fieldCount;
     const drawCount = scatter === 1 ? fieldCount : particleCount;
     if (geometry.current.drawRange.count !== drawCount) {
       geometry.current.setDrawRange(0, drawCount);
     }
-    if (scatter > 0) {
-      uniforms.uDriftPhase.value =
-        (uniforms.uDriftPhase.value + frameSeconds * 0.35) % TAU;
-    }
-    if (scatter === 1 || scrollY >= hero) return;
-
-    elapsed.current = (elapsed.current + frameSeconds) % HERO_CYCLE_SECONDS;
-    const { from, to, morph } = getHeroIconMorph(elapsed.current);
     if (from !== fromIcon.current) {
       // Two vertex inputs per draw. Three caches each shape's static GPU buffer.
       geometry.current.setAttribute("position", shapes[from]);

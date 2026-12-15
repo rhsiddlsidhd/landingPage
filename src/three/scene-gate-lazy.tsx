@@ -5,7 +5,6 @@ import {
   useEffect,
   useState,
   useSyncExternalStore,
-  type ComponentType,
   type ReactNode,
 } from "react";
 import { particleManifest } from "./particles-manifest";
@@ -56,7 +55,8 @@ class SceneErrorBoundary extends Component<
 
 export function SceneGate() {
   const [scene, setScene] = useState<{
-    SceneCanvas: ComponentType<{ iconPositions: readonly Float32Array[] }>;
+    SceneCanvas: typeof import("./scene-canvas").default;
+    createMotion: typeof import("./scene-motion").createSceneMotion;
     iconPositions: readonly Float32Array[];
   } | null>(null);
   const { mode } = useSyncExternalStore(
@@ -79,10 +79,12 @@ export function SceneGate() {
       }
 
       try {
-        const [{ default: SceneCanvas }, iconPositions] = await Promise.all([
-          import("./scene-canvas"),
-          loadIconPositions(controller.signal),
-        ]);
+        const [{ default: SceneCanvas }, { createSceneMotion }, iconPositions] =
+          await Promise.all([
+            import("./scene-canvas"),
+            import("./scene-motion"),
+            loadIconPositions(controller.signal),
+          ]);
         if (controller.signal.aborted) return;
 
         scheduleIdle(() => {
@@ -100,7 +102,11 @@ export function SceneGate() {
             // The group also crosses the viewport edge if a jump skips #concept.
             observer.observe(sceneSections);
           }
-          setScene({ SceneCanvas, iconPositions });
+          setScene({
+            SceneCanvas,
+            createMotion: createSceneMotion,
+            iconPositions,
+          });
           sceneStore.start(tier);
         });
       } catch {
@@ -150,10 +156,10 @@ export function SceneGate() {
   }, []);
 
   if (mode !== "3d" || !scene) return null;
-  const { SceneCanvas, iconPositions } = scene;
+  const { SceneCanvas, createMotion, iconPositions } = scene;
   return (
     <SceneErrorBoundary>
-      <SceneCanvas iconPositions={iconPositions} />
+      <SceneCanvas createMotion={createMotion} iconPositions={iconPositions} />
     </SceneErrorBoundary>
   );
 }

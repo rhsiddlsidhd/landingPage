@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import sceneChunks from "./fixtures/bundle/scene-chunks.json" with { type: "json" };
 import {
   chunkNames,
   findImportChunks,
   isEmptyHtml,
   isJobIndex,
+  lazyChunkFailures,
   reachableChunks,
   uncoveredDynamicRoutes,
 } from "./bundle-chunks.mjs";
@@ -63,6 +65,54 @@ test("isJobIndex recognizes a JSON.parse string with escaped keys", () => {
   assert.equal(isJobIndex(source), true);
   assert.equal(isJobIndex(source.replace("isco08", "slug")), false);
   assert.equal(isJobIndex('{aliases:[],chosung:"ㄱ",isco08:"2422"}'), true);
+});
+
+test("accepts distinct lazy GSAP and three chunks", () => {
+  const sources = new Map(Object.entries(sceneChunks));
+  const firstLoad = new Set(["landing.js"]);
+  const sizes = new Map([
+    ["gsap.js", 45],
+    ["three.js", 300],
+  ]);
+  assert.deepEqual(lazyChunkFailures(sources, sizes, firstLoad, 300), []);
+});
+
+test("enforces the gzip limit for each lazy scene chunk", () => {
+  const sources = new Map(Object.entries(sceneChunks));
+  const firstLoad = new Set(["landing.js"]);
+  const sizes = new Map([
+    ["gsap.js", 301],
+    ["three.js", 302],
+  ]);
+  assert.deepEqual(lazyChunkFailures(sources, sizes, firstLoad, 300), [
+    "lazy chunk gsap.js: 301.0 KB / 300 KB",
+    "lazy chunk three.js: 302.0 KB / 300 KB",
+  ]);
+});
+
+test("reports fused, eager, and missing scene chunks", () => {
+  const sources = new Map(Object.entries(sceneChunks));
+  const firstLoad = new Set(["landing.js", "gsap.js"]);
+  const sizes = new Map([
+    ["gsap.js", 45],
+    ["three.js", 240],
+  ]);
+  assert.deepEqual(lazyChunkFailures(sources, sizes, firstLoad, 300), [
+    "scene chunk gsap.js is loaded on first view",
+  ]);
+
+  sources.set("gsap.js", sceneChunks["gsap.js"] + sceneChunks["three.js"]);
+  sources.delete("three.js");
+  assert.deepEqual(
+    lazyChunkFailures(sources, sizes, new Set(["landing.js"]), 300),
+    ["gsap.js contains GSAP and three"],
+  );
+
+  sources.delete("gsap.js");
+  assert.deepEqual(lazyChunkFailures(sources, sizes, firstLoad, 300), [
+    "could not identify a GSAP chunk",
+    "could not identify a three chunk",
+  ]);
 });
 
 test("findImportChunks keeps the chunks emitted for the matching import together", () => {

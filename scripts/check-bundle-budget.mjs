@@ -9,6 +9,7 @@ import {
   findImportChunks,
   isEmptyHtml,
   isJobIndex,
+  lazyChunkFailures,
   reachableChunks,
   uncoveredDynamicRoutes,
 } from "./bundle-chunks.mjs";
@@ -78,16 +79,18 @@ for (const route of uncoveredDynamicRoutes(skippedRoutes, measuredRoutes)) {
   failures.push(route);
 }
 
-for (const [c, kb] of sizes) {
-  if (firstLoadChunks.has(c) || kb <= budget.lazyChunkKB) continue;
-  console.log(
-    `FAIL lazy chunk ${c}: ${kb.toFixed(1)} KB / ${budget.lazyChunkKB} KB`,
-  );
-  failures.push(c);
-}
-
 if (firstLoadChunks.size === 0)
   throw new Error("no prerendered HTML found; run `next build` first");
+
+for (const failure of lazyChunkFailures(
+  sources,
+  sizes,
+  firstLoadChunks,
+  budget.lazyChunkKB,
+)) {
+  console.log(`FAIL ${failure}`);
+  failures.push(failure);
+}
 
 function readClientManifest(page) {
   const entry = page.replaceAll("%5F", "_");

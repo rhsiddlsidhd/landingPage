@@ -1,9 +1,14 @@
-import { PerformanceMonitor } from "@react-three/drei/core/PerformanceMonitor.js";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { HeroParticles } from "./hero-particles";
+import type { createSceneMotion, SceneMotion } from "./scene-motion";
 import { sceneStore } from "./scene-store";
-import { tierConfig } from "./tier-config";
+import { tierConfig, type SceneTier } from "./tier-config";
+
+type SceneCanvasProps = {
+  createMotion: typeof createSceneMotion;
+  iconPositions: readonly Float32Array[];
+};
 
 function WatchContextLoss() {
   const renderer = useThree((state) => state.gl);
@@ -18,17 +23,58 @@ function WatchContextLoss() {
   return null;
 }
 
-export default function SceneCanvas({
+function SceneParticles({
+  createMotion,
   iconPositions,
-}: {
-  iconPositions: readonly Float32Array[];
-}) {
+  sceneVisible,
+  tier,
+}: SceneCanvasProps & { sceneVisible: boolean; tier: SceneTier }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const motion = useRef<SceneMotion | null>(null);
+
+  useLayoutEffect(() => {
+    const hero = document.getElementById("hero");
+    const threat = document.getElementById("threat");
+    const { tier } = sceneStore.getSnapshot();
+    if (!hero || tier === 0) return;
+
+    const controller = createMotion({
+      invalidate,
+      hero,
+      threat,
+      tier,
+      onDecline: sceneStore.decline,
+      onFallback: sceneStore.fallback,
+    });
+    motion.current = controller;
+    return () => {
+      controller.dispose();
+      motion.current = null;
+    };
+  }, [createMotion, invalidate]);
+
+  useLayoutEffect(() => {
+    motion.current?.setTier(tier);
+    motion.current?.setActive(sceneVisible);
+  }, [createMotion, invalidate, sceneVisible, tier]);
+
+  return (
+    <HeroParticles
+      iconPositions={iconPositions}
+      motion={motion}
+      particleCount={tierConfig[tier].particleCount}
+      tier={tier}
+    />
+  );
+}
+
+export default function SceneCanvas(props: SceneCanvasProps) {
   const { tier, sceneVisible } = useSyncExternalStore(
     sceneStore.subscribe,
     sceneStore.getSnapshot,
   );
   if (tier === 0) return null;
-  const { dpr, particleCount } = tierConfig[tier];
+  const { dpr } = tierConfig[tier];
   return (
     <div
       aria-hidden="true"
@@ -38,27 +84,12 @@ export default function SceneCanvas({
     >
       <Canvas
         dpr={dpr}
-        frameloop={sceneVisible ? "always" : "never"}
+        frameloop={sceneVisible ? "demand" : "never"}
         gl={{ antialias: false }}
         resize={{ scroll: false }}
       >
         <WatchContextLoss />
-        <HeroParticles
-          iconPositions={iconPositions}
-          particleCount={particleCount}
-          tier={tier}
-        />
-        {sceneVisible && (
-          // Reset samples per tier and ignore inclines so only declines count.
-          // Drei falls back when flipped > flipflops, so tier 1 allows zero.
-          <PerformanceMonitor
-            key={tier}
-            bounds={(refreshRate) => [refreshRate > 100 ? 60 : 40, Infinity]}
-            flipflops={tier === 1 ? 0 : Infinity}
-            onDecline={sceneStore.decline}
-            onFallback={sceneStore.fallback}
-          />
-        )}
+        <SceneParticles {...props} sceneVisible={sceneVisible} tier={tier} />
       </Canvas>
     </div>
   );
