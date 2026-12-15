@@ -3,31 +3,18 @@ import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
-import { canonicalPair, isSlug, parsePair } from "@/lib/pair";
+import { parsePair } from "@/lib/pair";
+import { getPopularPairs } from "@/lib/popular-pairs";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import type { JobDetail } from "@/lib/types";
 
-const POPULAR_JOB_COUNT = 6;
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
 
 // Unlisted pairs also serve complete HTML on their first request.
 export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
-  const rankedJobs: readonly { slug: string; popularRank?: number }[] =
-    jobsIndex;
-  const popularJobs = rankedJobs
-    .flatMap(({ slug, popularRank }) =>
-      popularRank !== undefined && isSlug(slug) ? [{ slug, popularRank }] : [],
-    )
-    .sort((a, b) => a.popularRank - b.popularRank)
-    .slice(0, POPULAR_JOB_COUNT);
-
-  return popularJobs.flatMap(({ slug }, index) =>
-    popularJobs.slice(index + 1).map((other) => ({
-      pair: canonicalPair([slug, other.slug]),
-    })),
-  );
+  return getPopularPairs();
 }
 
 function validatePair(raw: string) {
@@ -67,7 +54,7 @@ export async function generateMetadata({
         title,
         description,
       },
-      twitter: { card: "summary", title, description },
+      twitter: { card: "summary_large_image", title, description },
     };
   } catch (error) {
     unstable_rethrow(error);
