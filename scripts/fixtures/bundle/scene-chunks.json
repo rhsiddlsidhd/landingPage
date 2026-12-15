@@ -1,0 +1,5 @@
+{
+  "landing.js": "a.v(b=>Promise.all([\"static/chunks/gsap.js\"].map(a.l)).then(()=>b(1)));a.v(b=>Promise.all([\"static/chunks/three.js\"].map(a.l)).then(()=>b(2)));",
+  "gsap.js": "a.core.globals(\"ScrollTrigger\",b);",
+  "three.js": "throw Error(\"THREE.WebGLRenderer: Error creating WebGL context.\");"
+}

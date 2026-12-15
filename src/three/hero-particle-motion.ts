@@ -1,32 +1,15 @@
-const HERO_ICON_COUNT = 5;
-const HOLD_SECONDS = 1.8;
-const MORPH_SECONDS = 0.9;
-const ICON_SECONDS = HOLD_SECONDS + MORPH_SECONDS;
+export const HERO_ICON_COUNT = 5;
+const HERO_HOLD_SECONDS = 1.8;
+export const HERO_MORPH_SECONDS = 0.9;
+const HERO_ICON_SECONDS = HERO_HOLD_SECONDS + HERO_MORPH_SECONDS;
 
-export const HERO_CYCLE_SECONDS = HERO_ICON_COUNT * ICON_SECONDS;
-
-function clampProgress(value: number) {
-  return Math.min(1, Math.max(0, value));
+export function easeHeroMorph(progress: number) {
+  return progress * progress * (3 - 2 * progress);
 }
 
-export function getHeroIconMorph(elapsed: number) {
-  const cycleTime = elapsed % HERO_CYCLE_SECONDS;
-  const from = Math.floor(cycleTime / ICON_SECONDS);
-  const progress = clampProgress(
-    (cycleTime - from * ICON_SECONDS - HOLD_SECONDS) / MORPH_SECONDS,
-  );
+export function getHeroMorphStep(from: number) {
   return {
-    from,
     to: (from + 1) % HERO_ICON_COUNT,
-    morph: progress * progress * (3 - 2 * progress),
+    start: from * HERO_ICON_SECONDS + HERO_HOLD_SECONDS,
   };
-}
-
-export function getScatterProgress(
-  scrollY: number,
-  heroHeight: number,
-  threatHeight: number,
-) {
-  const distance = heroHeight + threatHeight * 0.5;
-  return distance > 0 ? clampProgress(scrollY / distance) : 0;
 }

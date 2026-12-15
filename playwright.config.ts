@@ -34,6 +34,10 @@ export default defineConfig({
         launchOptions: { args: ["--enable-unsafe-swiftshader"] },
       },
     },
-    { name: "webkit", use: { browserName: "webkit" } },
+    {
+      name: "webkit",
+      testIgnore: "**/scene-gate.spec.ts",
+      use: { browserName: "webkit" },
+    },
   ],
 });

@@ -1,12 +1,19 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { LOW_END_PROJECT } from "../playwright.config.ts";
 import { particleManifest } from "../src/three/particles-manifest.ts";
 
 type WebGL = WebGLRenderingContext | WebGL2RenderingContext;
+type PointDraw = { count: number; time: number };
 
 declare global {
   interface Window {
-    sceneTestWebGL: { contexts: Set<WebGL>; peakLive: number; calls: number };
+    sceneTestWebGL: {
+      contexts: Set<WebGL>;
+      peakLive: number;
+      calls: number;
+      draws: number;
+      pointDraws: PointDraw[];
+    };
+    sceneTestSlowFrames: boolean;
     sceneTestLcp: string | null;
   }
 }
@@ -32,10 +39,14 @@ async function findSceneChunks(requests: Request[]) {
       const response = await request.response();
       if (!response) throw new Error(`No response for ${request.url()}`);
       const body = await response.body();
-      return body.includes("WebGLRenderer") ? request : null;
+      return {
+        request,
+        gsap: body.includes("ScrollTrigger") || body.includes("GSAP target "),
+        three: body.includes("WebGLRenderer"),
+      };
     }),
   );
-  return chunks.filter((chunk) => chunk !== null);
+  return chunks.filter(({ gsap, three }) => gsap || three);
 }
 
 function recordGatedRequests(page: Page) {
@@ -81,7 +92,13 @@ async function recordWebGL(
 ) {
   await page.addInitScript(
     ({ available, failOnCall }) => {
-      const stats = { contexts: new Set<WebGL>(), peakLive: 0, calls: 0 };
+      const stats = {
+        contexts: new Set<WebGL>(),
+        peakLive: 0,
+        calls: 0,
+        draws: 0,
+        pointDraws: [] as PointDraw[],
+      };
       window.sceneTestWebGL = stats;
       const getContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (
@@ -102,7 +119,18 @@ async function recordWebGL(
           [type, options],
         );
         if (context && isWebGL) {
-          stats.contexts.add(context as WebGL);
+          const gl = context as WebGL;
+          if (type === "webgl2" && !stats.contexts.has(gl)) {
+            const drawArrays = gl.drawArrays.bind(gl);
+            gl.drawArrays = (mode, first, count) => {
+              stats.draws++;
+              if (mode === gl.POINTS) {
+                stats.pointDraws.push({ count, time: performance.now() });
+              }
+              drawArrays(mode, first, count);
+            };
+          }
+          stats.contexts.add(gl);
           const live = [...stats.contexts].filter((gl) => !gl.isContextLost());
           stats.peakLive = Math.max(stats.peakLive, live.length);
         }
@@ -137,14 +165,26 @@ async function waitAfterLoad(page: Page, milliseconds: number) {
   }, milliseconds);
 }
 
-test.describe("landing page scene gate", () => {
-  test.beforeEach(({}, testInfo) => {
-    test.skip(
-      testInfo.project.name !== LOW_END_PROJECT,
-      "Chromium WebGL coverage",
-    );
+async function scatterParticles(page: Page) {
+  const beforeScroll = await page.evaluate(() => {
+    const hero = document.getElementById("hero")!;
+    const threat = document.getElementById("threat")!;
+    const { pointDraws } = window.sceneTestWebGL;
+    const top = hero.offsetHeight + threat.offsetHeight / 2 + 32;
+    window.scrollTo({ top, behavior: "instant" });
+    return pointDraws.length;
   });
+  await expect
+    .poll(() =>
+      page.evaluate((previous) => {
+        const { pointDraws } = window.sceneTestWebGL;
+        return pointDraws.length > previous ? pointDraws.at(-1)?.count : 0;
+      }, beforeScroll),
+    )
+    .toBe(Math.ceil(particleManifest.pointCount * 0.1));
+}
 
+test.describe("landing page scene gate", () => {
   for (const height of [560, 640]) {
     test(`keeps the hero cloud below the CTA at 360x${height}`, async ({
       page,
@@ -169,13 +209,25 @@ test.describe("landing page scene gate", () => {
     });
   }
 
-  test("loads the 3D chunk after load and keeps one live WebGL context", async ({
+  test("loads separate GSAP and 3D chunks after load and keeps one live WebGL context", async ({
     page,
   }) => {
     const chunkRequests = recordChunkRequests(page);
     const gatedRequests = recordGatedRequests(page);
     await setHardware(page);
     await recordWebGL(page);
+    await page.addInitScript(() => {
+      const { requestAnimationFrame, cancelAnimationFrame } = window;
+      // GSAP captures requestAnimationFrame during initialization.
+      window.requestAnimationFrame = (callback) =>
+        window.sceneTestSlowFrames
+          ? -window.setTimeout(() => callback(performance.now()), 35)
+          : requestAnimationFrame(callback);
+      window.cancelAnimationFrame = (handle) => {
+        if (handle < 0) window.clearTimeout(-handle);
+        else cancelAnimationFrame(handle);
+      };
+    });
     await page.goto("/");
     const canvas = page.locator("canvas");
     await expect(canvas).toHaveCount(1);
@@ -190,21 +242,14 @@ test.describe("landing page scene gate", () => {
       gatedRequests.filter((path) => path.startsWith("/particles/")).sort(),
     ).toEqual(particleManifest.icons.map(({ path }) => path).sort());
 
-    await canvas.evaluate((element: HTMLCanvasElement) => {
-      const { requestAnimationFrame, cancelAnimationFrame } = window;
-      // Run below the monitor's FPS threshold until the first tier change.
-      window.requestAnimationFrame = (callback) =>
-        window.setTimeout(() => {
-          if (element.dataset.sceneTier !== "3") {
-            window.requestAnimationFrame = requestAnimationFrame;
-            window.cancelAnimationFrame = cancelAnimationFrame;
-          }
-          callback(performance.now());
-        }, 35);
-      window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+    await page.evaluate(() => {
+      window.sceneTestSlowFrames = true;
     });
     await expect(canvas).toHaveAttribute("data-scene-tier", "2", {
-      timeout: 12_000,
+      timeout: 25_000,
+    });
+    await page.evaluate(() => {
+      window.sceneTestSlowFrames = false;
     });
     await expect
       .poll(() =>
@@ -238,9 +283,15 @@ test.describe("landing page scene gate", () => {
       ) as PerformanceNavigationTiming[];
       return performance.timeOrigin + navigation.loadEventEnd;
     });
-    const requests = await findSceneChunks(chunkRequests);
-    expect(requests.length).toBeGreaterThan(0);
-    for (const request of requests) {
+    const chunks = await findSceneChunks(chunkRequests);
+    expect(chunks.some(({ gsap }) => gsap)).toBe(true);
+    expect(chunks.some(({ three }) => three)).toBe(true);
+    expect(
+      chunks
+        .filter(({ gsap, three }) => gsap && three)
+        .map(({ request }) => request.url()),
+    ).toEqual([]);
+    for (const { request } of chunks) {
       expect(request.timing().startTime, request.url()).toBeGreaterThanOrEqual(
         loadEventEnd,
       );
@@ -250,14 +301,66 @@ test.describe("landing page scene gate", () => {
   test("keeps lazy chunks and particles off the network with reduced motion", async ({
     page,
   }) => {
+    const chunkRequests = recordChunkRequests(page);
     const gatedRequests = recordGatedRequests(page);
     await setHardware(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await waitAfterLoad(page, 3000);
     expect(gatedRequests).toEqual([]);
+    expect(await findSceneChunks(chunkRequests)).toEqual([]);
     await expect(heroFallback(page)).toBeVisible();
     await expect(page.locator("#hero-heading")).toHaveText(heroText);
+  });
+
+  test("holds the hero icons between morphs at the top", async ({ page }) => {
+    await setHardware(page);
+    await recordWebGL(page);
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    // Start once the canvas has drawn enough frames to reach the first morph.
+    const start = 5;
+    await expect
+      .poll(() => page.evaluate(() => window.sceneTestWebGL.pointDraws.length))
+      .toBeGreaterThan(start);
+
+    const times = await page.evaluate(async (start) => {
+      const { pointDraws } = window.sceneTestWebGL;
+      const end = pointDraws[start].time + 4000;
+      await new Promise<void>((resolve) =>
+        window.setTimeout(resolve, Math.max(0, end - performance.now())),
+      );
+      return pointDraws
+        .slice(start)
+        .filter(({ time }) => time <= end)
+        .map(({ time }) => time);
+    }, start);
+    expect(times.length).toBeGreaterThan(1);
+    expect(
+      times.slice(1).some((time, index) => time - times[index] >= 1000),
+    ).toBe(true);
+  });
+
+  test("rests the visible canvas when the particles are fully scattered", async ({
+    page,
+  }) => {
+    await setHardware(page);
+    await recordWebGL(page);
+    await page.goto("/");
+    const canvas = page.locator("canvas[data-scene-tier]");
+    await expect(canvas).toBeVisible();
+    await waitAfterLoad(page, 3000);
+
+    await scatterParticles(page);
+
+    await page.waitForTimeout(300);
+    const drawsWhileStill = await page.evaluate(async () => {
+      const before = window.sceneTestWebGL.draws;
+      await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      return window.sceneTestWebGL.draws - before;
+    });
+    expect(drawsWhileStill).toBe(0);
+    await expect(canvas).toBeVisible();
   });
 
   test("keeps lazy chunks and particles off the network at tier 0", async ({
@@ -301,7 +404,9 @@ test.describe("landing page scene gate", () => {
     const canvas = page.locator("canvas");
     await expect(canvas).toBeVisible();
     const sceneChunks = new Set(
-      (await findSceneChunks(chunkRequests)).map((request) => request.url()),
+      (await findSceneChunks(chunkRequests))
+        .filter(({ three }) => three)
+        .map(({ request }) => request.url()),
     );
     expect(sceneChunks.size).toBeGreaterThan(0);
 
@@ -367,9 +472,12 @@ test.describe("landing page scene gate", () => {
     page,
   }) => {
     await setHardware(page);
+    await recordWebGL(page);
     await page.goto("/");
     const canvas = page.locator("canvas");
     await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute("data-scene-tier", "3");
+    await scatterParticles(page);
     await page.locator("#concept").evaluate((concept) => {
       window.scrollBy({
         top: concept.getBoundingClientRect().bottom + 40,
@@ -377,8 +485,17 @@ test.describe("landing page scene gate", () => {
       });
     });
     await expect(canvas).toHaveCSS("visibility", "hidden");
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.evaluate(() => {
+      // Keep the first draw after the jump even if ScrollTrigger later updates.
+      window.sceneTestWebGL.pointDraws.length = 0;
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
     await expect(canvas).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.sceneTestWebGL.pointDraws[0]?.count),
+      )
+      .toBe(particleManifest.pointCount);
     await expect(canvas).toHaveCount(1);
   });
 

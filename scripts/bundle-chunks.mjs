@@ -55,6 +55,31 @@ export function isJobIndex(source) {
   );
 }
 
+export function lazyChunkFailures(sources, sizes, firstLoadChunks, limit) {
+  const failures = [];
+  let foundGsap = false;
+  let foundThree = false;
+  // The registered plugin name and renderer diagnostics survive minification.
+  for (const [name, source] of sources) {
+    const hasGsap =
+      source.includes("ScrollTrigger") || source.includes("GSAP target ");
+    const hasThree = source.includes("WebGLRenderer");
+    foundGsap ||= hasGsap;
+    foundThree ||= hasThree;
+    if (hasGsap && hasThree) failures.push(`${name} contains GSAP and three`);
+    if ((hasGsap || hasThree) && firstLoadChunks.has(name)) {
+      failures.push(`scene chunk ${name} is loaded on first view`);
+    }
+    const kb = sizes.get(name);
+    if (!firstLoadChunks.has(name) && kb > limit) {
+      failures.push(`lazy chunk ${name}: ${kb.toFixed(1)} KB / ${limit} KB`);
+    }
+  }
+  if (!foundGsap) failures.push("could not identify a GSAP chunk");
+  if (!foundThree) failures.push("could not identify a three chunk");
+  return failures.sort();
+}
+
 export function findImportChunks(importers, sources, identifiesTarget) {
   const matches = [];
   for (const importer of importers) {
