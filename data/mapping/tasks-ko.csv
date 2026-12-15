@@ -1,0 +1,413 @@
+task_id,isco08,task_en,task_ko
+2120-1,2120,"Studying, improving and developing mathematical, actuarial and statistical theories and techniques;","수학, 보험계리, 통계 이론과 기법을 연구하고 개선하며 개발한다"
+2120-2,2120,"Advising on or applying mathematical principles, models and techniques to a wide range of tasks in the fields of engineering, natural, social or life sciences;","공학, 자연과학, 사회과학 또는 생명과학의 여러 업무에 수학 원리와 모형, 기법을 적용하거나 그 활용에 관해 조언한다"
+2120-3,2120,"Conducting logical analyses of management problems, especially in terms of input-output effectiveness, and formulating mathematical models of each problem usually for programmeming and solution by computer;","경영 문제를 투입 대비 산출 효과 중심으로 논리적으로 분석하고, 컴퓨터로 풀 수 있게 문제별 수학 모형을 만든다"
+2120-4,2120,"Designing and putting into operation pension schemes and life, health, social and other types of insurance systems;","연금 제도와 생명보험, 건강보험, 사회보험 및 그 밖의 보험 제도를 설계하고 시행한다"
+2120-5,2120,"Applying mathematics, statistics, probability and risk theory to assess potential financial impacts of future events;","수학, 통계, 확률, 위험 이론을 적용해 미래 사건이 미칠 수 있는 재정적 영향을 평가한다"
+2120-6,2120,"Planning and organizing surveys and other statistical collections, and designing questionnaires;",설문조사와 그 밖의 통계 자료 수집을 계획하고 준비하며 설문지를 설계한다
+2120-7,2120,"Evaluating, processing, analysing, and interpreting statistical data and preparing them for publication;",통계 자료를 평가하고 처리하며 분석하고 해석한 뒤 공개할 수 있도록 준비한다
+2120-8,2120,"Advising on or applying various data collection methods and statistical methods and techniques, and determining reliability of findings, especially in such fields as business or medicine as well as in other areas of natural, social or life sciences;",경영·의학과 자연·사회·생명과학 분야에서 자료 수집과 통계 기법을 적용하거나 조언하고 결과의 신뢰도를 판단한다
+2120-9,2120,Preparing scientific papers and reports;,과학 논문과 보고서를 작성한다
+2120-10,2120,"Supervising the work of mathematical, actuarial and statistical assistants and statistical clerks.",수학·보험계리·통계 보조원과 통계 사무원의 업무를 감독한다
+2131-1,2131,"Undertaking research in laboratories and in the field to increase scientific knowledge of living organisms; to discover new information; to test hypotheses; to solve problems in areas such as the environment, agriculture and health; and to develop new products, processes and techniques for pharmaceutical, agricultural and environmental use;","실험실과 현장에서 생물을 연구해 새 사실을 발견하고 가설을 검증하며, 환경·농업·보건 문제를 풀고 제약·농업·환경용 제품·공정·기법을 개발한다"
+2131-2,2131,Designing and conducting experiments and tests;,실험과 시험을 설계하고 실시한다
+2131-3,2131,"Gathering human, animal, insect and plant specimens and data, and studying their origin, development, chemical and physical form, structure, composition, and life and reproductive processes;","사람·동물·곤충·식물의 표본과 자료를 모아 기원, 발달, 화학적·물리적 형태, 구조, 구성, 생명·번식 과정을 연구한다"
+2131-4,2131,"Examining living organisms using a variety of specialised equipment, instruments, technologies and techniques such as electron microscopes, telemetry, global positioning systems, biotechnology, satellite imaging, genetic engineering, digital imaging analysis, polymerase chain reaction and computer modelling;","전자현미경, 원격 측정, GPS, 생명공학, 위성 영상, 유전공학, 디지털 영상 분석, PCR, 컴퓨터 모델링 등으로 생물을 조사한다"
+2131-5,2131,"Identifying, classifying, recording and monitoring living organisms and maintaining databases;",생물을 식별하고 분류하며 기록하고 살피며 데이터베이스를 관리한다
+2131-6,2131,Writing scientific papers and reports detailing research and any new findings which are then made available to the scientific community in scientific journals or at conferences for scrutiny and further debate;,연구 내용과 새 발견을 담은 논문과 보고서를 써서 과학계가 검토하고 토론할 수 있게 학술지나 학술대회에 발표한다
+2131-7,2131,Designing and carrying out environmental impact assessments to identify changes caused by natural or human factors;,자연적 요인이나 사람의 활동으로 생긴 변화를 파악하기 위해 환경영향평가를 설계하고 실시한다
+2131-8,2131,"Providing advice to governments, organizations and businesses in areas such as conservation, management of natural resources, the effects of climate change and pollution.","자연 보전, 천연자원 관리, 기후변화와 오염의 영향 등에 관해 정부와 기관, 기업에 조언한다"
+2144-1,2144,"Advising on and designing machinery and tools for manufacturing, mining, construction, agricultural, and other industrial purposes;","제조, 광업, 건설, 농업 및 그 밖의 산업에 쓰는 기계와 공구를 설계하고 조언한다"
+2144-2,2144,"Advising on and designing steam, internal combustion and other non-electric motors and engines used for propulsion of railway locomotives, road vehicles or aircraft, or for driving industrial or other machinery;","철도 기관차, 자동차, 항공기의 추진이나 산업용 기계 구동에 쓰는 증기기관·내연기관 등 비전기식 모터와 엔진을 설계하고 조언한다"
+2144-3,2144,"Advising on and designing: hulls, superstructures and propulsion systems of ships; mechanical plant and equipment for the release, control and utilization of energy; heating, ventilation and refrigeration systems, steering gear, pumps and other mechanical equipment;","선박의 선체·상부 구조물·추진 장치, 에너지 방출·제어·활용 설비, 난방·환기·냉동 시스템, 조향 장치, 펌프 등 기계 장비를 설계하고 조언한다"
+2144-4,2144,"Advising on and designing airframes, undercarriages and other equipment for aircraft as well as suspension systems, brakes, vehicle bodies and other components of road vehicles;","항공기의 기체 구조, 착륙 장치 등과 자동차의 현가 장치, 브레이크, 차체 등 부품을 설계하고 조언한다"
+2144-5,2144,"Advising on and designing non-electrical parts of apparatus or products such as word processors, computers, precision instruments, cameras and projectors;","워드프로세서, 컴퓨터, 정밀 기기, 카메라, 영사기 등 장치나 제품의 비전기 부품을 설계하고 조언한다"
+2144-6,2144,"Establishing control standards and procedures to ensure efficient functioning and safety of machines, machinery, tools, motors, engines, industrial plant, equipment, or systems;","기계, 기계류, 공구, 모터, 엔진, 산업 설비, 장비 또는 시스템이 효율적이고 안전하게 작동하도록 관리 기준과 절차를 정한다"
+2144-7,2144,"Ensuring that equipment, operation and maintenance comply with design specifications and safety standards.",장비와 운전 및 유지보수가 설계 사양과 안전 기준을 따르도록 관리한다
+2145-1,2145,"Conducting research and advising on, and developing commercial-scale chemical processes to refine crude oil and other liquids or gases, and to produce substances and items such as petroleum derivatives, explosives, food and drink products, medicines, or synthetic materials;","원유 등 액체·기체를 정제하고 석유제품, 폭발물, 식음료, 의약품, 합성 소재를 만드는 상업 규모 화학 공정을 연구·개발하고 조언한다"
+2145-2,2145,"Specifying chemical production methods, materials and quality standards and ensuring that they conform to specifications;","화학제품 생산 방법과 재료, 품질 기준을 명시하고 사양에 맞도록 관리한다"
+2145-3,2145,Establishing control standards and procedures to ensure safety and efficiency of chemical production operations and safety of workers operating equipment or of those working in close proximity to ongoing chemical reactions;,"화학 공정의 안전과 효율, 장비 조작자와 반응 설비 근처 작업자의 안전을 지킬 관리 기준과 절차를 정한다"
+2145-4,2145,Designing chemical plant equipment and devising processes for manufacturing chemicals and products;,화학 공장 장비를 설계하고 화학물질과 제품을 만드는 공정을 고안한다
+2145-5,2145,"Performing tests throughout stages of production to determine degree of control over variables, including temperature, density, specific gravity and pressure;","생산 모든 단계에서 시험해 온도, 밀도, 비중, 압력 등 변수가 얼마나 제어되는지 확인한다"
+2145-6,2145,Developing safety procedures to be employed;,현장에서 적용할 안전 절차를 개발한다
+2145-7,2145,Preparing estimates of production costs and production progress reports for management;,경영진에 제출할 예상 생산비와 생산 진행 보고서를 작성한다
+2145-8,2145,Performing laboratory studies of steps in manufacture of new products and testing proposed process in small scale operation such as a pilot plant.,"신제품의 제조 단계를 실험실에서 연구하고, 시험 공장 등 소규모 시설을 가동해 제안된 공정을 시험한다"
+2152-1,2152,"Advising on and designing electronic devices or components, circuits, semi-conductors and systems;","전자 기기나 부품, 회로, 반도체와 시스템을 설계하고 조언한다"
+2152-2,2152,"Specifying production or installation methods, materials and quality standards, and directing production or installation work of electronic products and systems;","생산 또는 설치 방법과 재료, 품질 기준을 명시하고 전자제품과 시스템의 생산 또는 설치 작업을 지휘한다"
+2152-3,2152,"Establishing control standards and procedures to ensure efficient functioning and safety of electronic systems, motors and equipment;","전자 시스템과 모터, 장비가 효율적이고 안전하게 작동하도록 관리 기준과 절차를 정한다"
+2152-4,2152,Organising and directing maintenance and repair of existing electronic systems and equipment;,기존 전자 시스템과 장비의 유지보수와 수리 작업을 준비하고 지휘한다
+2152-5,2152,"Designing electronic circuits and components for use in fields such as aerospace guidance and propulsion control, acoustics, or instruments and controls;","항공우주 유도 및 추진 제어, 음향, 계측 및 제어 등의 분야에 쓰이는 전자 회로와 부품을 설계한다"
+2152-6,2152,"Researching and advising on radar, telemetry and remote control systems, microwaves and other electronic equipment;","레이더, 원격 측정 및 원격 제어 시스템, 마이크로파 등 전자 장비를 연구하고 조언한다"
+2152-7,2152,Designing and developing signal processing algorithms and implementing these through appropriate choice of hardware and software;,신호 처리 알고리즘을 설계하고 개발하며 적합한 하드웨어와 소프트웨어를 골라 구현한다
+2152-8,2152,"Developing apparatus and procedures to test electronic components, circuits and systems.","전자 부품과 회로, 시스템을 시험하는 장치와 절차를 개발한다"
+2161-1,2161,Developing new or improved architectural theories and methods;,새로운 건축 이론과 방법을 개발하거나 기존 이론과 방법을 개선한다
+2161-2,2161,"Inspecting sites and consulting clients, management and other stakeholders to determine type, style and size of proposed buildings and alterations to existing buildings;","현장을 점검하고 고객, 경영진, 관계자와 협의해 신축과 기존 건물 개조의 유형, 양식, 규모를 정한다"
+2161-3,2161,"Providing information regarding designs, materials and estimated building times;","설계와 재료, 예상 공사 기간에 관한 정보를 제공한다"
+2161-4,2161,"Preparing project documentation, including sketches and scale drawings, and integrating structural, mechanical and aesthetic elements in final designs;","스케치와 축척 도면 등 프로젝트 문서를 작성하고 구조, 기계설비, 미적 요소를 최종 설계에 통합한다"
+2161-5,2161,Writing specifications and contract documents for use by builders and calling tenders on behalf of clients;,시공업체가 사용할 시방서와 계약서를 작성하고 고객을 대신해 입찰을 공고한다
+2161-6,2161,"Making necessary contacts to ensure feasibility of projects regarding style, cost, timing and compliance with regulations;","양식, 비용, 일정, 규정 준수 측면에서 프로젝트를 진행할 수 있도록 필요한 곳에 연락한다"
+2161-7,2161,"Identifying and finding best solutions for problems regarding function and quality of interior environments of buildings and making necessary designs, drawings and plans;","건물 내부 환경의 기능과 품질 문제를 찾아 최선의 해결책을 마련하고 필요한 설계와 도면, 계획을 작성한다"
+2161-8,2161,Monitoring construction or rehabilitation work to ensure compliance with specifications and quality standards;,시공이나 보수 공사가 시방서와 품질 기준을 따르는지 점검한다
+2161-9,2161,Maintaining technical liaison and consultancy with other relevant specialists.,관련 전문가와 기술적으로 협력하고 자문을 주고받는다
+2163-1,2163,Determining the objectives and constraints of the design brief by consulting with clients and stakeholders;,고객·관계자와 협의해 디자인 의뢰의 목표와 제약을 정한다
+2163-2,2163,"Formulating design concepts for clothing, textiles, industrial, commercial and consumer products, and jewellery;","의류, 직물, 산업용품, 상업용품, 소비재, 장신구의 디자인을 구상한다"
+2163-3,2163,"Harmonizing aesthetic considerations with technical, functional, ecological and production requirements;","미적 요소가 기술, 기능, 환경, 생산 요건과 조화를 이루게 한다"
+2163-4,2163,"Preparing sketches, diagrams, illustrations, plans, samples and models to communicate design concepts;","디자인 구상을 전달하기 위해 스케치, 도식, 삽화, 도면, 견본, 모형을 준비한다"
+2163-5,2163,"Negotiating design solutions with clients, management, and sales and manufacturing staff;","고객, 경영진, 판매 및 제조 담당자와 디자인 방안을 협상한다"
+2163-6,2163,"Selecting, specifying and recommending functional and aesthetic materials, production methods and finishes for manufacture;","제조에 쓸 재료, 생산 방법, 마감 방식을 기능과 미적 요건에 맞춰 고르고 명시하며 추천한다"
+2163-7,2163,Detailing and documenting the selected design for production;,선정한 디자인을 생산할 수 있도록 세부 사항을 정하고 문서화한다
+2163-8,2163,Preparing and commissioning prototypes and samples;,시제품과 견본을 준비하고 제작을 의뢰한다
+2163-9,2163,"Supervising the preparation of patterns, programmes and tooling, and of the manufacturing process.","패턴, 프로그램, 작업 도구의 준비와 제조 공정을 감독한다"
+2166-1,2166,Determining the objectives and constraints of the design brief by consulting with clients and stakeholders;,고객·관계자와 협의해 디자인 의뢰의 목표와 제약을 정한다
+2166-2,2166,Undertaking research and analysing functional communication requirements;,의사 전달에 필요한 기능 요건을 조사하고 분석한다
+2166-3,2166,Formulating design concepts for the subject to be communicated;,전달할 주제에 맞춰 디자인을 구상한다
+2166-4,2166,"Preparing sketches, diagrams, illustrations and layouts to communicate design concepts;","디자인 구상을 전달하기 위해 스케치, 도식, 삽화, 배치안을 준비한다"
+2166-5,2166,"Designing complex graphics and animation to satisfy functional, aesthetic and creative requirements of the design brief;",디자인 의뢰의 기능적·미적·창의적 요건에 맞춰 복잡한 그래픽과 애니메이션을 디자인한다
+2166-6,2166,"Creating two-dimensional and three-dimensional images depicting objects in motion or illustrating a process, using computer animation or modelling programmes;",컴퓨터 애니메이션이나 모델링 프로그램으로 물체의 움직임이나 과정을 보여 주는 2차원·3차원 이미지를 제작한다
+2166-7,2166,"Negotiating design solutions with clients, management, sales and production staff;","고객, 경영진, 판매 및 제작 담당자와 디자인 방안을 협상한다"
+2166-8,2166,"Selecting, specifying or recommending functional and aesthetic materials and media for publication, delivery or display;","출판, 전달, 전시에 쓸 재료와 매체를 기능과 미적 요건에 맞춰 고르거나 명시하거나 추천한다"
+2166-9,2166,Detailing and documenting the selected design for production;,선정한 디자인을 제작할 수 있도록 세부 사항을 정하고 문서화한다
+2166-10,2166,Supervising or carrying out production in the chosen media.,선택한 매체로 제작하거나 제작을 감독한다
+2211-1,2211,Conducting physical examinations of patients and interviewing them and their families to determine their health status;,환자를 진찰하고 환자와 가족을 면담해 건강 상태를 파악한다
+2211-2,2211,"Ordering laboratory tests, X-rays and other diagnostic procedures and analysing findings to determine the nature of disorders or illnesses;",검체 검사와 X선 촬영 등 진단 검사를 지시하고 결과를 분석해 어떤 질환인지 파악한다
+2211-3,2211,"Providing continuing medical care for patients including prescribing, administering, counselling on and monitoring curative treatments and preventive measures;",치료와 예방 조치를 처방하고 시행하며 상담하고 경과를 살피는 등 환자를 계속 진료한다
+2211-4,2211,Performing surgery and other clinical procedures;,수술과 그 밖의 임상 시술을 한다
+2211-5,2211,"Advising individuals, families and communities on health, nutrition and lifestyle which aid prevention or treatment of disease and disorders;","질환의 예방이나 치료에 도움이 되는 건강 관리, 영양, 생활 습관에 관해 개인과 가족, 지역사회에 조언한다"
+2211-6,2211,"Providing referrals to patients and families for specialized care in hospitals, rehabilitation centres or other types of health care centres;","병원, 재활센터 등 의료기관에서 전문 진료를 받도록 환자와 가족에게 의뢰서를 발급한다"
+2211-7,2211,"Identifying, managing and providing referrals for complications before, during and after childbirth;","출산 전과 도중, 출산 후의 합병증을 파악하고 관리하며 전문 진료를 의뢰한다"
+2211-8,2211,Recording patients' medical information and history and exchanging information with specialist practitioners and other health workers as required for continuing medical care;,"환자의 의료 정보와 병력을 기록하고, 진료를 이어 가는 데 필요하면 전문의와 다른 보건의료 종사자와 정보를 공유한다"
+2211-9,2211,"Reporting births, deaths and notifiable diseases to government authorities to meet legal and professional requirements;","법과 직무 요건에 따라 출생, 사망, 신고 대상 질병을 정부 기관에 보고한다"
+2211-10,2211,Conducting research in human health and medical services and disseminating the findings such as through scientific reports,사람의 건강과 의료 서비스를 연구하고 과학 보고서 등의 방식으로 결과를 공유한다
+2211-11,2211,Planning and participating in programmes designed to prevent the occurrence and spread of common diseases.,흔한 질병의 발생과 확산을 막기 위한 프로그램을 계획하고 참여한다
+2221-1,2221,"Planning, providing and evaluating nursing care for patients according to the practice and standards of modern nursing;",현대 간호의 실무와 기준에 따라 환자 간호를 계획하고 제공하며 평가한다
+2221-2,2221,Coordinating the care of patients in consultation with other health professionals and members of health teams;,다른 보건의료 전문가·의료팀 구성원과 협의해 환자 간호를 조정한다
+2221-3,2221,"Developing and implementing care plans for the biological, social and psychological treatment of patients in collaboration with other health professionals;",다른 보건의료 전문가와 협력해 환자의 생물학적·사회적·심리적 치료를 위한 간호 계획을 마련하고 실행한다
+2221-4,2221,"Planning and providing personal care, treatments and therapies including administering medications, and monitoring responses to treatment or care plan;","투약을 포함한 개인 돌봄과 치료, 요법을 계획하고 제공하며 치료나 간호 계획에 대한 환자의 반응과 경과를 살핀다"
+2221-5,2221,Cleaning wounds and applying surgical dressings and bandages,상처를 씻고 수술용 드레싱과 붕대로 처치한다
+2221-6,2221,"Monitoring pain and discomfort experienced by patients and alleviating pain using a variety of therapies, including the use of painkilling drugs;",진통제 투여 등 여러 치료법으로 통증을 완화하고 환자의 통증과 불편이 어떻게 달라지는지 경과를 살핀다
+2221-7,2221,"Planning and participating in health education programmes, health promotion and nurse education activities in clinical and community settings;","임상 현장과 지역사회에서 보건 교육 프로그램, 건강 증진 및 간호사 교육 활동을 계획하고 참여한다"
+2221-8,2221,"Answering questions from patients and families and providing information about prevention of ill-health, treatment and care;","환자와 가족의 질문에 답하고 질병 예방과 치료, 간호에 관한 정보를 제공한다"
+2221-9,2221,"Supervising and coordinating the work of other nursing, health and personal care workers;","다른 간호, 보건, 개인 돌봄 종사자의 업무를 감독하고 조정한다"
+2221-10,2221,Conducting research on nursing practices and procedures and disseminating findings such as through scientific papers and reports.,간호 실무와 절차를 연구하고 과학 논문과 보고서 등의 방식으로 결과를 공유한다
+2250-1,2250,"Determining the presence and nature of abnormal conditions by physical examination, laboratory testing and through diagnostic imaging techniques including radiography and ultrasound;","신체검사와 검체 검사, 방사선 촬영과 초음파 등 영상 검사로 이상 유무와 상태를 파악한다"
+2250-2,2250,"Treating animals medically and surgically, and administering and prescribing drugs, analgesics, and general and local anaesthetics;","동물을 내과적으로 또는 수술로 치료하고 약물과 진통제, 전신·국소 마취제를 투여하고 처방한다"
+2250-3,2250,"Performing surgery, dressing wounds and setting broken bones;",수술하고 상처를 드레싱하며 부러진 뼈를 바로 맞추는 처치를 한다
+2250-4,2250,Rendering obstetric and dental services to animals;,동물에게 산과 및 치과 진료를 제공한다
+2250-5,2250,Participating in programmes designed to prevent the occurrence and spread of animal diseases;,동물 질병의 발생과 확산을 막기 위한 프로그램에 참여한다
+2250-6,2250,"Inoculating animals against, and testing for, infectious diseases and notifying authorities of outbreaks of infectious animal diseases;","동물에게 감염병 예방접종을 하고 감염 여부를 검사하며, 동물 감염병이 발생하면 관계 기관에 신고한다"
+2250-7,2250,Performing autopsies to determine cause of death;,사망 원인을 파악하기 위해 부검한다
+2250-8,2250,"Advising clients on health, nutrition and feeding, hygiene, breeding and care of animals;","동물의 건강, 영양과 먹이 주기, 위생, 번식, 돌봄에 관해 고객에게 조언한다"
+2250-9,2250,Providing euthanasia services for animals.,동물의 안락사를 시행한다
+2261-1,2261,"Diagnosing diseases, injuries, irregularities and malformations of teeth and associated structures in the mouth and jaw using a range of methods such as radiographs, salivary tests and medical histories;","방사선 사진, 타액 검사, 병력 등 여러 방법으로 치아와 입안 및 턱의 관련 조직에 생긴 질병, 손상, 이상, 기형을 진단한다"
+2261-2,2261,"Providing preventative oral health care such as periodontal treatments, fluoride applications and oral health promotion;","치주 치료, 불소 도포, 구강 건강 증진 등 예방 진료를 제공한다"
+2261-3,2261,Administering anaesthetics to limit the amount of pain experienced by patients during procedures;,시술 중 환자의 통증을 줄이기 위해 마취제를 투여한다
+2261-4,2261,Prescribing medication for relief of ongoing  pain after procedures;,시술 후 계속되는 통증을 줄이기 위해 약을 처방한다
+2261-5,2261,"Providing restorative oral care such as implants, complex crown and bridge restorations, and orthodontics, and repairing damaged and decayed teeth;","임플란트, 복잡한 크라운과 브리지 수복, 치아 교정 등 수복 치료를 하고 손상된 치아와 충치를 치료한다"
+2261-6,2261,"Providing surgical treatments such as extraction of teeth, biopsy of tissue, and performing orthodontic treatment;","발치, 조직 생검 등 수술적 치료를 하고 치아를 교정한다"
+2261-7,2261,Measuring and taking impressions of patients' jaws and teeth in order to determine the shape and size of dental prostheses;,치과 보철물의 모양과 크기를 정하기 위해 환자의 턱과 치아를 측정하고 본뜨기를 한다
+2261-8,2261,"Designing, making and fitting prosthodontic appliances such as space maintainers, bridges, and dentures, or writing fabrication instructions or prescriptions for dental prosthetic technicians;","공간 유지 장치, 브리지, 틀니 등 보철 장치를 설계·제작·장착하거나 치과기공사에게 줄 제작 지시서나 제작 의뢰서를 작성한다"
+2261-9,2261,Restoring oral function with removable and fixed oral prostheses;,탈착식과 고정식 구강 보철물로 구강 기능을 회복한다
+2261-10,2261,Assisting in diagnosing general diseases having oral manifestations such as diabetes;,당뇨병처럼 구강에 증상이 나타나는 전신 질환의 진단을 보조한다
+2261-11,2261,"Educating patients and families on dental hygiene, nutrition and other measures to take care of oral health;","환자와 가족에게 치아 위생, 영양, 그 밖의 구강 건강 관리법을 교육한다"
+2261-12,2261,"Supervising dental hygienists, dental assistants and other staff.","치과위생사와 치과 보조원, 그 밖의 직원을 감독한다"
+2262-1,2262,"Receiving prescriptions for medicinal products from medical doctors and other health professionals, checking patients' medicine histories, and ensuring proper dosage and methods of administration and drug compatibility before dispensing;","처방전을 받아 환자의 복약 이력, 용량과 투여 방법, 함께 써도 되는 약인지 확인한 뒤 조제한다"
+2262-2,2262,"Preparing or supervising the preparation and labelling of liquid medicines, ointments, powders, tablets and other medications to fill prescriptions;","처방에 따라 물약, 연고, 가루약, 알약 등을 조제하고 라벨을 붙이거나 그 작업을 감독한다"
+2262-3,2262,"Providing information and advice to prescribers and clients regarding drug interactions, incompatibility and contraindications, side effects, dosage and proper medication storage;","약을 처방한 사람과 고객에게 약물 상호작용, 배합 금기와 사용 금기, 부작용, 용량, 올바른 보관법을 안내하고 조언한다"
+2262-4,2262,"Collaborating with other health care professionals to plan, monitor, review, and evaluate the quality and effectiveness of the medicine therapy of individual patients, and the effectiveness of particular drugs or therapies;","다른 보건의료 전문가와 협력해 환자별 약물 치료를 계획하고 경과를 살피며 치료의 질과 효과, 특정 약·치료법의 효과를 검토·평가한다"
+2262-5,2262,"Maintaining prescription files and recording issue of narcotics, poisons and habit-forming drugs in accordance with legal and professional requirements;","법과 직무 요건에 따라 처방 기록을 관리하고 마약류, 독극물, 습관성 의약품의 출납을 기록한다"
+2262-6,2262,"Storing and preserving vaccines, serums and other drugs subject to deterioration;","백신, 혈청 등 변질되기 쉬운 약을 보관하고 상태를 유지한다"
+2262-7,2262,Advising clients on and supplying non-prescription medicines and diagnostic and therapeutic aids for common conditions;,흔한 증상에 쓰는 비처방약과 진단·치료 보조품을 제공하고 고객에게 조언한다
+2262-8,2262,"Supervising and coordinating the work of pharmacy technicians, pharmacy interns and pharmacy sales assistants;","약국 보조 인력과 실습생, 판매 직원의 업무를 감독하고 조정한다"
+2262-9,2262,"Conducting research to develop and improve pharmaceuticals, cosmetics and related chemical products;","의약품, 화장품, 관련 화학제품을 개발하고 개선하기 위해 연구한다"
+2262-10,2262,"Conferring with chemists, engineering professionals and other professionals about manufacturing techniques and ingredients;",제조 기법과 원료에 관해 화학자와 공학 전문가 등 관련 전문가와 협의한다
+2262-11,2262,"Testing and analysing drugs to determine their identity, purity and strength in relation to specified standards;","정해진 기준에 따라 약을 시험·분석해 진위와 순도, 함량을 확인한다"
+2262-12,2262,"Evaluating labels, packaging and advertising of drug products;","의약품의 라벨과 포장, 광고를 평가한다"
+2262-13,2262,Developing information and risks of particular drugs.,특정 약과 그 위험에 관한 정보를 작성한다
+2264-1,2264,"Administering muscle, nerve, joint  functional ability and other tests to identify and assess physical problems of patients;","근육, 신경, 관절의 기능 등을 검사해 환자의 신체 문제를 파악하고 평가한다"
+2264-2,2264,"Establishing treatment goals with patients and designing treatment programmes to reduce physical pain, strengthen muscles, improve cardiothoracic, cardiovascular and respiratory functions, restore joint mobility and improve balance and coordination;","환자와 치료 목표를 정하고 통증 완화, 근력 강화, 심폐 기능 개선, 관절 가동성 회복, 균형·협응 향상을 위한 치료 프로그램을 설계한다"
+2264-3,2264,"Developing, implementing and monitoring programmes and treatments using the therapeutic properties of exercise, heat, cold, massage, manipulation, hydrotherapy, electrotherapy, ultraviolet and infra-red light and ultrasound in the treatment of patients;","운동, 온열·냉각, 마사지, 도수치료, 수치료, 전기·광선·초음파 치료를 활용한 프로그램과 치료법을 개발해 실행하고 경과를 살핀다"
+2264-4,2264,Instructing patients and their families in procedures to be continued outside clinical settings;,환자와 가족에게 의료기관 밖에서도 이어 갈 치료 절차를 교육한다
+2264-5,2264,"Recording information on patients' health status and responses to treatment in medical records-keeping systems, and sharing information with other health professionals as required to ensure continuing and comprehensive care;","환자의 건강 상태와 치료 반응을 진료기록에 남기고, 지속적이고 종합적인 돌봄에 필요하면 다른 보건의료 전문가와 공유한다"
+2264-6,2264,Developing and implementing programmes for screening and prevention of common physical ailments and disorders;,흔한 신체 질환을 조기에 발견하고 예방하는 프로그램을 개발하고 실행한다
+2264-7,2264,Supervising the work of physiotherapy assistants and others.,물리치료 보조원과 그 밖의 인력의 업무를 감독한다
+2330-1,2330,Designing and modifying curricula and preparing educational courses of study in accordance with curriculum guidelines;,교육과정 지침에 맞춰 교과 과정을 설계·수정하고 수업을 준비한다
+2330-2,2330,Establishing and enforcing rules for behaviour and procedures for maintaining order among students;,학생 사이의 질서를 유지할 행동 규칙과 절차를 정하고 지키게 한다
+2330-3,2330,"Preparing and giving lessons, discussions and demonstrations in one or more subjects;","한 과목 이상에서 수업과 토론, 시범을 준비하고 진행한다"
+2330-4,2330,"Establishing clear objectives for all lessons, units, and projects and communicating those objectives to students;","모든 수업, 단원, 프로젝트의 목표를 분명히 정하고 학생에게 전달한다"
+2330-5,2330,Preparing materials and classrooms for class activities;,수업 활동에 쓸 자료와 교실을 준비한다
+2330-6,2330,Adapting teaching methods and instructional materials to meet students' varying needs and interests;,학생마다 다른 필요와 관심에 맞춰 가르치는 방법과 수업 자료를 조정한다
+2330-7,2330,Observing and evaluating students‚Äô performance and behaviour;,학생의 성취와 행동을 관찰하고 평가한다
+2330-8,2330,"Preparing, administering and marking tests, assignments and examinations to evaluate pupils' progress;",학생의 학습 진도를 평가하기 위해 시험과 과제를 준비하고 실시하며 채점한다
+2330-9,2330,Preparing reports about pupils' work and conferring with other teachers and parents;,학생의 학습 활동에 관한 보고서를 작성하고 다른 교사·학부모와 협의한다
+2330-10,2330,Participating in meetings concerning the school's educational or organizational policies;,학교의 교육 또는 운영 방침에 관한 회의에 참여한다
+2330-11,2330,"Planning, organizing and participating in school activities such as excursions, sporting events and concerts.","현장학습, 체육 행사, 음악회 등 학교 활동을 계획하고 준비하며 참여한다"
+2341-1,2341,Preparing daily and longer term lesson plans in accordance with curriculum guidelines;,교육과정 지침에 따라 하루 단위와 장기 수업 계획을 작성한다
+2341-2,2341,"Instructing children individually and in groups, using various teaching methods and materials (e.g. computers, books, games), adapting to children‚Äôs varying needs;","아이마다 다른 필요에 맞춰 컴퓨터, 책, 게임 등 여러 자료와 교수법으로 개별 또는 모둠 수업을 한다"
+2341-3,2341,Maintaining discipline and good working habits in the classroom;,교실 질서와 바른 학습 습관을 유지한다
+2341-4,2341,"Planning and conduct activities with the children such as sporting activities, concerts and excursions;","체육 활동, 음악회, 현장학습 등을 계획하고 아이들과 함께 진행한다"
+2341-5,2341,Assigning and grading class work and homework;,수업 과제와 숙제를 내고 채점한다
+2341-6,2341,"Preparing, administering, and grading tests and assignments to evaluate children‚Äôs progress;",아이들의 학습 진도를 평가하기 위해 시험과 과제를 준비하고 실시하며 채점한다
+2341-7,2341,Observing and evaluating children‚Äôs performance and behaviour;,아이들의 성취와 행동을 관찰하고 평가한다
+2341-8,2341,"Supervising children during classes and at other times in the school day, including the playground during breaks;",수업과 쉬는 시간의 운동장 활동 등 학교에 있는 동안 아이들을 지도하고 돌본다
+2341-9,2341,"Participating in staff meetings and other sessions, and conferring with other teachers concerning educational issues;",교직원 회의와 그 밖의 모임에 참여하고 교육 문제를 다른 교사와 협의한다
+2341-10,2341,Preparing for and attending parent meetings to discuss children‚Äôs progress and problems.,아이들의 학습 진도와 문제를 논의할 학부모 면담을 준비하고 참석한다
+2342-1,2342,"Planning and organizing individual and group activities designed to facilitate the development of children's motor skills, cooperative and social skills, confidence and understanding;","아이들의 운동 능력, 협동심과 사회성, 자신감, 이해력을 키울 개인 활동과 모둠 활동을 계획하고 준비한다"
+2342-2,2342,"Promoting language development through story-telling, role-play, songs, rhymes and informal conversations and discussions;","이야기 들려주기, 역할극, 노래, 운율 놀이, 자유로운 대화와 토론으로 언어 발달을 촉진한다"
+2342-3,2342,"Leading children in activities that provide opportunities for creative expression through the media of art, dramatic play, music and physical fitness;","미술, 극놀이, 음악, 신체 활동을 통해 아이들이 창의적으로 표현하도록 지도한다"
+2342-4,2342,"Observing children in order to evaluate progress and to detect signs of developmental, emotional or health related problems;","아이들을 관찰해 발달 경과를 평가하고 발달, 정서, 건강 문제의 징후를 파악한다"
+2342-5,2342,"Observing and assessing nutritional health, welfare and safety needs of students and identifying factors which may impede students' progress;",아이들의 영양 상태와 복지·안전 필요를 관찰하고 평가하며 성장을 가로막을 수 있는 요인을 파악한다
+2342-6,2342,Supervising children's activities to ensure safety and resolve conflicts;,아이들이 안전하게 활동하도록 돌보고 갈등을 해결한다
+2342-7,2342,"Guiding and assisting children in the development of proper eating, dressing and toilet habits;","아이들이 바른 식사, 옷 입기, 화장실 사용 습관을 들이도록 지도하고 지원한다"
+2342-8,2342,Discussing progress or problems of children with parents and other staff members and identifying appropriate actions and referrals to other services;,아이들의 발달이나 문제를 학부모와 다른 교직원과 논의하고 적절한 조치와 연계할 서비스를 파악한다
+2342-9,2342,Establishing and maintaining collaborative relationships with other service providers working with young children.,영유아를 돌보는 다른 서비스 기관과 협력 관계를 맺고 유지한다
+2411-1,2411,"Advising on, planning and installing budgetary, accounts controlling and other accounting policies and systems;",예산과 회계 관리 등 회계 정책과 시스템에 관해 조언하고 도입을 계획하며 실행한다
+2411-2,2411,"Preparing and certifying financial statements for presentation to management, shareholders and statutory or other bodies;","경영진, 주주, 법정 기관 또는 그 밖의 기관에 제출할 재무제표를 작성하고 인증한다"
+2411-3,2411,"Preparing tax returns, advising on taxation problems and contesting disputed claims before tax officials;",세금 신고서를 작성하고 과세 문제에 관해 조언하며 분쟁 중인 청구에 대해 세무 당국에 이의를 제기한다
+2411-4,2411,Preparing or reporting on profit forecasts and budgets;,이익 전망과 예산을 작성하거나 이를 검토해 의견을 보고한다
+2411-5,2411,"Conducting financial investigations in such matters as suspected fraud, insolvency and bankruptcy;","사기가 의심되는 사례, 지급 불능, 파산 등에 관해 재무 조사를 한다"
+2411-6,2411,Auditing accounts and bookkeeping records;,회계 장부와 기장 기록을 감사한다
+2411-7,2411,"Conducting investigations and advising management on financial aspects of productivity, stockholdings, sales, new products, etc.;","생산성, 재고, 판매, 신제품 등의 재무 측면을 조사하고 경영진에 조언한다"
+2411-8,2411,Devising and controlling a system to determine unit cost of products and services.,제품과 서비스의 단위당 원가를 산정하는 시스템을 고안하고 관리한다
+2422-1,2422,Liaising and consulting with programme administrators and other interested parties to identify policy needs;,사업 관리자·관계자와 협력하고 협의해 필요한 정책을 파악한다
+2422-2,2422,Reviewing existing policies and legislation to identify anomalies and out-of-date provisions;,기존 정책과 법령을 검토해 앞뒤가 맞지 않거나 시대에 뒤떨어진 조항을 파악한다
+2422-3,2422,"Researching social, economic and industrial trends, and client expectations of programmes and services provided;","사회, 경제, 산업의 흐름과 제공하는 사업 및 서비스에 대한 이용자의 기대를 조사한다"
+2422-4,2422,"Formulating and analysing policy options, preparing briefing papers and recommendations for policy changes, and advising on preferred options;","정책 대안을 마련하고 분석하며, 브리핑 자료와 정책 변경 권고안을 작성하고, 어떤 대안이 나은지 조언한다"
+2422-5,2422,"Assessing impacts, financial implications, interactions with other programmes and political and administrative feasibility of policies;","정책의 영향과 재정적 파급 효과, 다른 사업과의 상호작용, 정치적·행정적 실행 가능성을 평가한다"
+2422-6,2422,Conducting threat and risk assessments and developing responses;,위협과 위험을 평가하고 대응 방안을 개발한다
+2422-7,2422,Reviewing operations and programmes to ensure consistency with policies of the organization.,업무와 사업이 조직의 정책에 맞는지 검토한다
+2431-1,2431,"Planning, developing and organizing advertising policies and campaigns to support sales objectives;",판매 목표에 맞춰 광고 방침과 캠페인을 계획하고 개발하며 준비한다
+2431-2,2431,"Advising managers and clients on strategies and campaigns to reach target markets, creating consumer awareness and effectively promoting the attributes of goods and services;",목표 시장에 도달하고 소비자 인지도를 높이며 상품과 서비스의 특성을 효과적으로 알릴 전략과 캠페인을 경영진과 고객에게 조언한다
+2431-3,2431,"Writing advertising copy and media scripts, and arranging television and film production and media placement;",광고 문구와 매체용 대본을 작성하고 TV·영화 제작과 매체 게재를 주선한다
+2431-4,2431,Collecting and analysing data regarding consumer patterns and preferences;,소비 행동과 선호에 관한 자료를 수집하고 분석한다
+2431-5,2431,Interpreting and predicting current and future consumer trends;,현재와 미래의 소비 동향을 해석하고 예측한다
+2431-6,2431,Researching potential demand and market characteristics for new goods and services;,새 상품과 서비스의 잠재 수요와 시장 특성을 조사한다
+2431-7,2431,"Supporting business growth and development through the preparation and execution of marketing objectives, policies and programmes;",마케팅 목표를 세우고 방침과 프로그램을 마련해 실행함으로써 사업의 성장과 발전을 지원한다
+2431-8,2431,Commissioning and undertaking market research to identify market opportunities for new and existing goods and services;,신규·기존 상품과 서비스의 시장 기회를 파악하기 위해 시장 조사를 의뢰하고 실시한다
+2431-9,2431,"Advising on all elements of marketing such as product mix, pricing, advertising and sales promotion, selling and distribution channels.","제품 구성, 가격 책정, 광고와 판매 촉진, 판매와 유통 경로 등 마케팅 전반에 관해 조언한다"
+2512-1,2512,"Researching, analysing and evaluating requirements for software applications and operating systems;",응용 소프트웨어와 운영체제의 요구사항을 조사하고 분석하며 평가한다
+2512-2,2512,"Researching, designing, and developing computer software systems;",컴퓨터 소프트웨어 시스템을 연구하고 설계하며 개발한다
+2512-3,2512,Consulting with engineering staff to evaluate interfaces between hardware and software;,하드웨어와 소프트웨어 사이의 인터페이스를 평가하기 위해 엔지니어와 협의한다
+2512-4,2512,Developing and directing software testing and validation procedures;,소프트웨어 시험과 검증 절차를 개발하고 그 작업을 지휘한다
+2512-5,2512,"Modifying existing software to correct errors, to adapt it to new hardware or to upgrade interfaces and improve performance;",오류를 고치거나 새 하드웨어에 맞추거나 인터페이스를 개선하고 성능을 높이기 위해 기존 소프트웨어를 수정한다
+2512-6,2512,Directing software programming and development of documentation;,소프트웨어 프로그래밍과 문서 작성 작업을 지휘한다
+2512-7,2512,"Assessing, developing, upgrading and documenting maintenance procedures for operating systems, communications environments and applications software;","운영체제, 통신 환경, 응용 소프트웨어의 유지보수 절차를 평가하고 개발하며 개선하고 문서화한다"
+2512-8,2512,Consulting with customers concerning maintenance of software system.,소프트웨어 시스템의 유지보수에 관해 고객과 협의한다
+2513-1,2513,"Analysing, designing and developing Internet sites by applying a mixture of artistry and creativity with software programming and scripting languages and interfacing with operating environments;",예술성과 창의성에 프로그래밍과 스크립트 언어를 결합하고 운영 환경에 연동해 웹사이트를 분석하고 설계하며 개발한다
+2513-2,2513,"Designing and developing digital animations, imaging, presentations, games, audio and video clips, and Internet applications using multimedia software, tools and utilities, interactive graphics and programming languages;","멀티미디어 소프트웨어·도구, 인터랙티브 그래픽, 프로그래밍 언어로 애니메이션, 이미지, 프레젠테이션, 게임, 음성·영상, 웹 앱을 설계·개발한다"
+2513-3,2513,"Communicating with network specialists regarding web-related issues, such as security and hosting web sites, to control and enforce Internet and web server security, space allocation, user access, business continuity, web site backup and disaster recovery planning;","네트워크 전문가와 웹 보안·호스팅을 논의하고 서버와 인터넷 보안, 공간 배정, 사용자 접근, 업무 연속성, 백업·재해 복구 계획을 관리·시행한다"
+2513-4,2513,"Designing, developing and integrating computer code with other specialised inputs, such as image files, audio files and scripting languages, to produce, maintain and support web sites;","웹사이트를 만들고 유지·지원하기 위해 코드를 설계·개발하고 이미지, 오디오 파일, 스크립트와 통합한다"
+2513-5,2513,"Assisting in analysing, specifying and developing Internet strategies, web-based methodologies and development plans.","인터넷 전략, 웹 기반 방법론, 개발 계획을 분석하고 구체화하고 개발하는 일을 지원한다"
+2529-1,2529,"Developing plans to safeguard computer files against accidental or unauthorized modification, destruction or disclosure and to meet emergency data processing needs;",컴퓨터 파일이 실수로 또는 권한 없이 수정·파기·공개되는 일을 막고 긴급 데이터 처리 수요에 대응할 방안을 마련한다
+2529-2,2529,Training users and promoting security awareness to ensure system security and to improve server and network efficiency;,시스템을 안전하게 지키고 서버와 네트워크의 효율을 높이기 위해 사용자를 교육하고 보안 인식을 높이는 활동을 한다
+2529-3,2529,"Conferring with users to discuss issues such as computer data access needs, security violations, and programming changes;","컴퓨터 데이터 접근 요구, 보안 위반, 프로그램 변경 등의 문제를 사용자와 협의한다"
+2529-4,2529,Monitoring current reports of computer viruses to determine when to update virus protection systems;,최신 컴퓨터 바이러스 보고를 점검해 바이러스 방어 시스템의 갱신 시점을 정한다
+2529-5,2529,"Modifying computer security files to incorporate new software, correct errors or change individual access status;",새 소프트웨어를 반영하거나 오류를 고치거나 개인별 접근 권한을 바꾸기 위해 컴퓨터 보안 파일을 수정한다
+2529-6,2529,Monitoring use of data files and regulate access to safeguard information in computer files;,컴퓨터 파일 속 정보를 보호하기 위해 데이터 파일 사용을 점검하고 접근을 통제한다
+2529-7,2529,Performing risk assessments and executing tests of data processing system to ensure functioning of data processing activities and security measures;,데이터 처리 업무와 보안 조치가 제대로 작동하는지 확인하기 위해 위험을 평가하고 데이터 처리 시스템을 시험한다
+2529-8,2529,Encrypting data transmissions and erecting firewalls to conceal confidential information as it is being transmitted and to keep out tainted digital transfers.,기밀 정보가 전송 중에 드러나지 않도록 데이터를 암호화하고 악성 데이터 유입을 막도록 방화벽을 설치한다
+2611-1,2611,Giving clients legal advice on a wide variety of subjects and undertaking legal business on clients‚Äô behalf;,여러 분야의 법률 문제에 관해 고객에게 조언하고 고객을 대신해 법률 업무를 처리한다
+2611-2,2611,"Researching legal principles, statutes and previous court decisions related to specific cases;","특정 사건과 관련된 법 원칙, 법령, 판례를 조사한다"
+2611-3,2611,"Gathering evidence to formulate a defence or to initiate legal actions, by such means as interviewing clients and witnesses to ascertain the facts of a case;",변론을 준비하거나 소송을 제기하기 위해 고객과 증인을 면담하는 등의 방법으로 사건의 사실관계를 확인하고 증거를 수집한다
+2611-4,2611,Evaluating findings and develop strategies and arguments in preparation for presentation of cases;,조사 결과를 평가하고 사건을 법정에서 다루기 위한 전략과 주장을 마련한다
+2611-5,2611,"Pleading clients‚Äô cases before courts of law, tribunals and administrative boards or instructing barristers to plead in higher courts of justice;","법원, 심판기관, 행정위원회에서 고객을 변론하거나 법정 변호사에게 상급 법원에서의 변론을 의뢰한다"
+2611-6,2611,Accepting briefs and pleading in the higher court;,사건을 맡아 상급 법원에서 변론한다
+2611-7,2611,Acting as prosecutor on behalf of the Government;,정부를 대신해 검사 역할을 한다
+2611-8,2611,Negotiating settlements in matters which involve legal disputes;,법적 분쟁의 합의를 협상한다
+2611-9,2611,Drafting legislation and preparing government regulations based on existing laws;,법안을 기초하고 현행 법률을 바탕으로 정부 규정을 마련한다
+2611-10,2611,"Drawing up legal documents such as contracts, real estate transactions and wills and preparing statements of legal opinions.","계약서, 부동산 거래 문서, 유언장 등 법률 문서와 법률 의견서를 작성한다"
+2634-1,2634,"Planning and carrying out tests to measure mental, physical and other characteristics such as intelligence, abilities, aptitudes, potentialities, etc., interpreting and evaluating results, and providing advice;","지능, 능력, 적성, 잠재력 등 정신적·신체적 특성을 측정하는 검사를 계획·실시하고 결과를 해석·평가해 조언한다"
+2634-2,2634,"Analysing the effect of heredity, social, occupational and other factors on individual thought and behaviour;","유전, 사회, 직업 등 여러 요인이 개인의 생각과 행동에 미치는 영향을 분석한다"
+2634-3,2634,"Conducting counselling or therapeutic interviews with individuals and groups, and providing follow-up services;",개인과 집단을 대상으로 상담이나 치료 면담을 하고 후속 서비스를 제공한다
+2634-4,2634,"Maintaining required contacts, such as those with family members, educational authorities or employers, and recommending possible solutions to, and treatment of, problems;","가족, 교육 당국 또는 고용주 등 필요한 사람과 계속 연락하고 문제의 해결 방법과 치료법을 제안한다"
+2634-5,2634,"Studying psychological factors in the diagnosis, treatment and prevention of mental illnesses and emotional or personality disorders, and conferring with related professionals;","정신 질환과 정서 또는 성격 장애의 진단, 치료, 예방에 관련된 심리 요인을 연구하고 관련 전문가와 협의한다"
+2634-6,2634,Preparing scholarly papers and reports;,학술 논문과 보고서를 작성한다
+2634-7,2634,"Formulating achievement, diagnostic and predictive tests for use by teachers in planning methods and content of instruction;","교사가 수업 방법과 내용을 계획할 때 쓸 성취도 검사, 진단 검사, 예측 검사를 개발한다"
+2634-8,2634,"Conducting surveys and research studies on job design, work groups, morale, motivation, supervision and management;","직무 설계, 작업 집단, 사기, 동기, 감독, 관리에 관해 설문조사하고 연구한다"
+2634-9,2634,"Developing theories, models and methods to interpret and describe human behaviour.","사람의 행동을 해석하고 설명하는 이론과 모형, 방법을 개발한다"
+2635-1,2635,"Interviewing clients individually, in families, or in groups, to assess their situation and problems and determine the types of services required;","개인, 가족 또는 집단 단위로 이용자를 면담해 상황과 문제를 평가하고 필요한 서비스의 종류를 정한다"
+2635-2,2635,Analysing the client's situation and presenting alternative approaches to resolving problems;,이용자가 처한 상황을 분석하고 문제를 풀 여러 방안을 제시한다
+2635-3,2635,Compiling case records or reports for courts and other legal proceedings;,법원과 그 밖의 법적 절차에 필요한 사례 기록이나 보고서를 정리한다
+2635-4,2635,"Providing counselling, therapy and mediation services and facilitating group sessions to assist clients to develop skills and insights needed to deal with and resolve their social and personal problems;","이용자가 사회적·개인적 문제에 대처하고 해결할 역량과 통찰을 기르도록 상담, 치료, 중재를 하고 집단 프로그램을 진행한다"
+2635-5,2635,"Planning and implementing programmes of assistance for clients including crisis intervention and referral to agencies that provide financial assistance, legal aid, housing, medical treatment and other services;",위기 개입과 재정·법률·주거·의료 등 지원 기관 연계를 포함한 이용자 지원 프로그램을 계획하고 실행한다
+2635-6,2635,Investigating cases of abuse or neglect and taking action to protect children and other at risk persons;,학대나 방임 사례를 조사하고 아동 등 위험에 처한 사람을 보호한다
+2635-7,2635,"Working with offenders during and after sentence, to help them to integrate into the community and to change attitudes and behaviour in order to reduce further offending;",형 집행 중과 종료 후에 범죄자가 지역사회에 적응하고 태도와 행동을 바꿔 재범을 줄이도록 지원한다
+2635-8,2635,"Providing advice to prison governors and to probation and parole review boards that helps determine whether, and under what conditions, an offender should be incarcerated, released from prison or undergo alternative correctional measures;",범죄자의 수감·석방·대체 교정 조치 여부와 조건을 정하도록 교도소장과 보호관찰·가석방 심사위원회에 조언한다
+2635-9,2635,Acting as advocates for client groups in the community and lobbying for solutions to problems affecting them;,지역사회에서 이용자 집단의 권익을 대변하고 관계자에게 이들이 겪는 문제의 해결을 촉구한다
+2635-10,2635,Developing prevention and intervention programmes to meet community needs;,지역사회에 필요한 예방 및 개입 프로그램을 개발한다
+2635-11,2635,"Maintaining contact with other social service agencies, educational institutions and health care providers involved with clients to provide information and obtain feedback on clients' overall situation and progress.","이용자의 전반적 상황과 변화에 관한 정보를 주고 의견을 받기 위해 관련 사회복지기관, 교육기관, 의료기관과 계속 연락한다"
+2641-1,2641,"Conceiving, writing and editing novels, plays, scripts, poetry and other material for publication or presentation;","출판하거나 발표할 소설, 희곡, 대본, 시 등 원고를 구상하고 쓰며 편집한다"
+2641-2,2641,Conducting research to establish factual content and to obtain other necessary information;,사실관계를 확인하고 그 밖에 필요한 정보를 얻기 위해 조사한다
+2641-3,2641,"Writing scripts and continuities and preparing programmes for stage, film, radio and television productions;","무대, 영화, 라디오, TV 제작에 필요한 대본과 장면 구성안을 쓰고 프로그램을 준비한다"
+2641-4,2641,"Analysing material, such as specifications, notes and drawings, and creating manuals, instructions for use, user guides and other documents to explain clearly and concisely the installation, operation and maintenance of software, electronic, mechanical and other equipment;","사양서, 메모, 도면 등을 분석해 소프트웨어와 각종 장비의 설치·작동·유지보수를 쉽게 설명하는 매뉴얼과 사용 설명서를 작성한다"
+2641-5,2641,"Writing brochures, handbooks and similar technical publications;","안내 책자, 편람 등 기술 간행물을 작성한다"
+2641-6,2641,"Selecting material for publication, checking style, grammar and accuracy of content, arranging for any necessary revisions and checks proof copies before printing.","출판할 자료를 고르고 문체, 문법, 내용의 정확성을 확인하며, 필요한 수정을 요청하고 인쇄 전 교정쇄를 확인한다"
+2642-1,2642,"Collecting local, national and international news through interviews, investigation and observation, attending public events, seeking out records, reviewing written work, attending film and stage performances;","인터뷰, 취재, 관찰, 공개 행사 참석, 기록·문서 검토, 영화·공연 관람 등으로 지역·국내·국제 뉴스를 수집한다"
+2642-2,2642,"Collecting, reporting and commenting on news and current affairs for publication in newspapers and periodicals, or for broadcasting by radio, television or webcast media;","신문과 정기간행물에 싣거나 라디오, TV, 인터넷으로 방송할 뉴스와 시사 내용을 수집하고 보도하며 논평한다"
+2642-3,2642,"Receiving, analysing and verifying news and other copy for accuracy;",뉴스와 그 밖의 원고를 받아 분석하고 내용이 정확한지 확인한다
+2642-4,2642,"Interviewing politicians and other public figures at press conferences and on other occasions, including individual interviews recorded for radio, television or webcast media;","기자회견 등에서 정치인과 그 밖의 공인을 인터뷰하고, 라디오, TV, 인터넷 방송에 쓸 개별 인터뷰를 녹음하거나 녹화한다"
+2642-5,2642,"Researching and reporting on developments in specialized fields such as medicine, science and technology;","의학, 과학, 기술 등 전문 분야의 새로운 동향을 조사하고 보도한다"
+2642-6,2642,Writing editorials and commentaries on topics of current interest to stimulate public interest and express the views of a publication or broadcasting station;,대중의 관심을 높이고 간행물이나 방송사의 견해를 전하기 위해 시사 주제에 관한 사설과 논평을 작성한다
+2642-7,2642,"Writing critical reviews of literary, musical and other artistic works based on knowledge, judgement and experience for newspapers, television, radio and other media;","지식과 판단, 경험을 바탕으로 문학, 음악 등 예술 작품의 비평을 신문, TV, 라디오 등 매체에 기고한다"
+2642-8,2642,"Selecting material for publication, checking style, grammar, accuracy and legality of content and arranging for any necessary revisions;","출판할 자료를 고르고 문체, 문법, 내용의 정확성과 적법성을 확인하며 필요한 수정을 요청한다"
+2642-9,2642,Liaising with production staff in checking final proof copies immediately prior to printing;,인쇄 직전 제작 담당자와 협력해 최종 교정쇄를 확인한다
+2642-10,2642,"Selecting, assembling and preparing publicity material about business or other organizations for issue through press, radio, television and other media.","기업이나 그 밖의 조직을 소개할 홍보 자료를 고르고 모아 신문, 라디오, TV 등 매체에 내보낼 수 있도록 준비한다"
+2643-1,2643,"Studying relationships between ancient parent languages and modern language groups, tracing the origin and evolution of words, grammar and language forms, and presenting findings;","고대 조어와 현대 언어 집단의 관계를 연구하고 단어, 문법, 언어 형태의 기원과 변화를 추적해 결과를 발표한다"
+2643-2,2643,"Advising on or preparing language classification systems, grammars, dictionaries and similar materials;","언어 분류 체계, 문법서, 사전 등 자료를 작성하거나 그에 관해 조언한다"
+2643-3,2643,"Translating from one language into another and ensuring that the correct meaning of the original is retained, that legal, technical or scientific works are correctly rendered, and that the phraseology and terminology of the spirit and style of literary works are conveyed as far as possible;","원문의 뜻을 살려 다른 언어로 번역하며, 법률·기술·과학 문서는 정확하게, 문학 작품은 정신과 문체를 최대한 살려 옮긴다"
+2643-4,2643,Developing methods for the use of computers and other instruments to improve productivity and quality of translation;,번역 생산성과 품질을 높이기 위해 컴퓨터와 그 밖의 도구를 활용하는 방법을 개발한다
+2643-5,2643,"Interpreting from a spoken or a signed language into another spoken or signed language , in particular at conferences, meetings and similar occasions, and ensuring that the correct meaning and, as far as possible, the spirit of the original are transmitted;",주로 학술대회와 회의에서 음성 언어나 수어를 다른 음성 언어나 수어로 통역하고 원래 뜻과 취지를 정확히 전달한다
+2643-6,2643,Revising and correcting translated material.,번역문을 검토하고 수정한다
+2651-1,2651,"Conceiving and developing ideas, designs and styles for paintings, drawings and sculptures;","회화, 소묘, 조각 작품의 아이디어와 디자인, 양식을 구상하고 개발한다"
+2651-2,2651,"Arranging objects, positioning models, and selecting landscapes and other visual forms according to chosen subject matter;",선택한 주제에 맞게 물체를 배치하고 모델의 위치를 잡으며 풍경과 그 밖의 시각적 소재를 고른다
+2651-3,2651,"Selecting artistic media, method and materials;","표현 매체와 기법, 재료를 선택한다"
+2651-4,2651,"Creating representational or abstract three-dimensional or relief forms by shaping, carving and working and combining materials such as, wood, stone, clay, metal, ice or paper;","나무, 돌, 점토, 금속, 얼음, 종이 등을 빚고 깎고 가공하고 결합해 구상 또는 추상 입체 작품이나 부조를 제작한다"
+2651-5,2651,"Creating representational or abstract drawings and paintings using pencils, ink, chalk, oil paints, water colours or through the application of other techniques;","연필, 잉크, 분필, 유화 물감, 수채 물감 또는 다른 기법을 써서 구상 또는 추상 소묘와 회화 작품을 제작한다"
+2651-6,2651,"Creating drawings and engraving or etching them on metal, wood, or other materials;","그림을 그려 금속, 나무 등 재료에 직접 새기거나 부식시켜 표현한다"
+2651-7,2651,"Creating cartoons to depict persons and events, often in caricature;","인물과 사건을 그린 만화를 제작하며, 흔히 특징을 과장해 표현한다"
+2651-8,2651,"Restoring damaged, soiled and faded paintings and other art objects.",손상되거나 더러워지거나 색이 바랜 그림과 그 밖의 미술품을 복원한다
+2652-1,2652,"Creating melodic, harmonic and rhythmic structures to express ideas and emotions in musical form;","생각과 감정을 음악으로 표현하기 위해 선율, 화성, 리듬을 구성한다"
+2652-2,2652,Translating ideas and concepts into standard musical signs and symbols for reproduction and performance;,아이디어와 구상을 재현하고 연주할 수 있도록 표준 악보 기호로 옮긴다
+2652-3,2652,"Adapting or arranging music for particular instrumental or vocal groups, instruments or occasions;","특정 기악·성악 단체, 악기 또는 행사에 맞게 곡을 고치거나 편곡한다"
+2652-4,2652,Conducting instrumental or vocal groups;,기악 또는 성악 단체를 지휘한다
+2652-5,2652,Selecting music for performances and assigning instrumental parts to musicians;,공연할 곡을 고르고 연주자에게 악기별 파트를 배정한다
+2652-6,2652,Playing one or more musical instruments as a soloist or as a member of an orchestra or a musical group;,독주자 또는 오케스트라나 음악 단체의 구성원으로 한 가지 이상의 악기를 연주한다
+2652-7,2652,Singing as soloists or members of vocal groups or other bands;,독창자나 보컬 그룹 또는 그 밖의 밴드 구성원으로 노래한다
+2652-8,2652,Practising and rehearsing to maintain a high standard of performance.,높은 공연 수준을 유지하기 위해 연습하고 리허설을 한다
+2654-1,2654,"Choosing writers, studying scripts to determine artistic interpretation, and instructing actors on acting methods;",작가를 고르고 대본을 연구해 예술적 해석 방향을 정하며 배우에게 연기 방법을 지도한다
+2654-2,2654,"Directing all aspects of dramatic productions on stage, television, radio or in motion pictures, including choice of actors, and final decisions concerning costumes, set designs, sound or lighting effects;","무대, TV, 라디오, 영화의 극 제작 전반을 연출하며 배역을 정하고 의상, 무대 디자인, 음향·조명 효과를 최종 결정한다"
+2654-3,2654,"Planning, organizing and controlling the various stages and scheduling involved in the production of presentations, motion pictures, television shows and radio programmes;","공연, 영화, TV 쇼, 라디오 프로그램의 제작 단계와 일정을 계획하고 준비하며 관리한다"
+2654-4,2654,"Engaging and supervising all technical personnel, and determining the treatment, scope and scheduling of production;","모든 기술 인력을 채용하고 감독하며 제작의 표현 방식, 범위, 일정을 정한다"
+2654-5,2654,Maintaining production archives and negotiating royalties;,제작 자료를 보관하고 저작권 사용료를 협상한다
+2654-6,2654,"Creating, planning, writing scripts for recording, videotaping and editing programmes;","녹음, 녹화, 편집할 프로그램을 구상하고 계획하며 대본을 작성한다"
+2654-7,2654,"Supervising the positioning of scenery, props and lighting and sound equipment.","무대 배경과 소품, 조명 및 음향 장비의 배치를 감독한다"
+2655-1,2655,"Learning lines and cues and playing parts in dramatic productions on stage, commercials, television, radio or in motion pictures;","대사와 큐를 익혀 무대, 광고, TV, 라디오, 영화의 극 작품에서 역할을 연기한다"
+2655-2,2655,Assuming characters created by a playwright or author and communicating this to an audience;,극작가나 작가가 만든 인물을 연기하고 관객에게 표현한다
+2655-3,2655,Telling stories or reading literary works aloud to educate or entertain listeners;,듣는 사람을 가르치거나 즐겁게 하기 위해 이야기를 들려주거나 문학 작품을 낭독한다
+2655-4,2655,Attending auditions and casting calls in order to audition for roles;,배역에 지원하기 위해 오디션과 공개 배역 모집에 참여한다
+2655-5,2655,Preparing for performances through rehearsals under the instruction and guidance of production directors;,연출가의 지시와 지도에 따라 리허설로 공연을 준비한다
+2655-6,2655,"Reading scripts and undertaking research to gain understanding of parts, themes and characteristics;","배역과 주제, 특징을 이해하기 위해 대본을 읽고 조사한다"
+2655-7,2655,"Acting parts and portraying roles as developed in rehearsals in film, television, radio and stage productions.","영화, TV, 라디오, 무대 작품에서 리허설로 만들어 낸 배역을 연기하고 표현한다"
+2656-1,2656,Reading news bulletins and making other announcements on radio or television;,라디오나 TV에서 뉴스를 전하고 그 밖의 안내 방송을 한다
+2656-2,2656,"Introducing performing artists or persons being interviewed, and making related announcements on radio and television, or in theatres, night-clubs and other establishments;","라디오와 TV 또는 극장, 나이트클럽 등에서 공연자나 인터뷰 대상자를 소개하고 관련 내용을 안내한다"
+2656-3,2656,"Interviewing persons in public, especially on radio and television;",특히 라디오와 TV에서 사람들을 공개적으로 인터뷰한다
+2656-4,2656,Studying background information in order to prepare for programmes or interviews;,프로그램이나 인터뷰를 준비하기 위해 배경 정보를 조사한다
+2656-5,2656,"Commenting on music and other matters, such as weather or traffic conditions.","음악과 날씨, 교통 상황 등 여러 주제에 관해 설명하거나 논평한다"
+3421-1,3421,Participating in competitive sporting events;,스포츠 경기 대회에 참가한다
+3421-2,3421,Participating in regular practice and training sessions and undertaking private training to maintain the required standard of fitness and skill;,필요한 체력과 기술 수준을 유지하기 위해 정기 연습과 훈련에 참여하고 개인 훈련도 한다
+3421-3,3421,Undertaking sports promotional activities and media interviews;,스포츠 홍보 활동과 언론 인터뷰를 한다
+3421-4,3421,Maintaining a high degree of expertise in a particular sport;,특정 종목에서 높은 수준의 전문성을 유지한다
+3421-5,3421,Deciding on strategies in consultation with coaches;,코치와 협의해 전략을 결정한다
+3421-6,3421,Assessing other competitors and conditions at venues;,다른 참가자와 경기장 여건을 평가한다
+3421-7,3421,Competing in sporting events;,스포츠 경기에 출전한다
+3421-8,3421,Adhering to the rules and regulations associated with a specific sport.,특정 종목의 규칙과 규정을 준수한다
+3431-1,3431,"Taking photographs for advertising, or other commercial, industrial or scientific purposes and to illustrate stories and articles in newspapers, magazines and other publications;","광고나 그 밖의 상업·산업·과학 목적으로, 그리고 신문과 잡지 등 간행물의 이야기와 기사에 실을 사진을 촬영한다"
+3431-2,3431,Taking portrait photographs of persons and groups of persons;,개인이나 단체의 인물 사진을 촬영한다
+3431-3,3431,"Studying requirements of a particular assignment and decide on type of camera, film, lighting and background accessories to be used;","촬영 의뢰의 요구사항을 검토해 카메라, 필름, 조명, 배경 소품의 종류를 결정한다"
+3431-4,3431,"Determining picture composition, making technical adjustments to equipment and photograph subject;",사진 구도를 정하고 장비를 조정한 뒤 피사체를 촬영한다
+3431-5,3431,Operating scanners to transfer photographic images to computers;,스캐너를 조작해 사진 이미지를 컴퓨터로 전송한다
+3431-6,3431,Operating computers to manipulate photographic images;,컴퓨터를 조작해 사진 이미지를 편집한다
+3431-7,3431,Adapting existing photographic images to create new digitized images to be included in multimedia products;,기존 사진을 가공해 멀티미디어 제품에 넣을 새로운 디지털 이미지를 제작한다
+3431-8,3431,"Using airbrush, computer or other techniques to create the desired visual effect.","에어브러시, 컴퓨터 또는 다른 기법을 써서 원하는 시각 효과를 연출한다"
+3432-1,3432,Determining the objectives and constraints of the design brief by consulting with clients and stakeholders;,고객·관계자와 협의해 디자인 의뢰의 목표와 제약을 정한다
+3432-2,3432,"Researching and analysing spatial, functional, efficiency, safety and aesthetic requirements;","공간, 기능, 효율, 안전, 미적 요건을 조사하고 분석한다"
+3432-3,3432,Formulating design concepts for the interiors of buildings;,건물 내부의 디자인을 구상한다
+3432-4,3432,"Preparing sketches, diagrams, illustrations and plans to communicate design concepts;","디자인 구상을 전달하기 위해 스케치, 도식, 삽화, 도면을 준비한다"
+3432-5,3432,"Negotiating design solutions with clients, management, suppliers and construction staff;","고객, 경영진, 공급업체, 시공 담당자와 디자인 방안을 협상한다"
+3432-6,3432,"Selecting, specifying and recommending functional and aesthetic materials, furniture and products for interiors;","실내에 쓸 재료와 가구, 제품을 기능과 미적 요건에 맞춰 고르고 명시하며 추천한다"
+3432-7,3432,Detailing and documenting selected design for construction;,선정한 디자인을 시공할 수 있도록 세부 사항을 정하고 문서화한다
+3432-8,3432,Coordinating the construction and the decoration of interiors;,실내 시공과 장식 작업을 조정한다
+3432-9,3432,Designing and painting stage scenery;,무대 배경을 디자인하고 그린다
+3432-10,3432,Designing and decorating show windows and other display areas to promote products and services.,상품과 서비스를 홍보할 진열창과 그 밖의 전시 공간을 디자인하고 장식한다
+3434-1,3434,"Planning and developing recipes and menus, estimating food and labour costs, and ordering food supplies;",조리법과 메뉴를 계획하고 개발하며 식재료비와 인건비를 추산하고 식재료를 주문한다
+3434-2,3434,Monitoring quality of dishes at all stages of preparation and presentation;,음식 준비부터 상에 내기까지 모든 단계에서 요리의 품질을 점검한다
+3434-3,3434,"Discussing food preparation issues with managers, dieticians, kitchen and waiting staff;","식사 준비에 관해 관리자, 영양사, 주방 및 서빙 직원과 논의한다"
+3434-4,3434,Supervising and coordinating the activities of cooks and other workers engaged in food preparation;,요리사와 그 밖의 음식 준비 인력의 활동을 감독하고 조정한다
+3434-5,3434,"Inspecting supplies, equipment, and work areas to ensure conformity to established standards;","물품과 장비, 작업 공간이 정해진 기준에 맞는지 점검한다"
+3434-6,3434,"Determining how food should be presented, and creating decorative food displays.",음식을 어떻게 담아 낼지 정하고 장식용 음식 진열을 연출한다
+3434-7,3434,"Instructing cooks and other workers in the preparation, cooking, garnishing and presentation of food;","요리사와 그 밖의 직원에게 음식 준비, 조리, 장식, 담는 방법을 지도한다"
+3434-8,3434,Participating on the recruitment of kitchen staff and monitoring their performance;,주방 직원 채용에 참여하고 업무 성과를 점검한다
+3434-9,3434,"Preparing, seasoning and cooking speciality foods and complex dishes;",특선 음식과 복잡한 요리를 준비하고 양념하며 조리한다
+3434-10,3434,Explaining and enforcing hygiene and food safety regulations.,위생과 식품 안전 규정을 설명하고 지키게 한다
+4110-1,4110,"Recording, preparing, sorting, classifying and filing information;",정보를 기록하고 준비하며 정리하고 분류해 보관한다
+4110-2,4110,"Sorting, opening and sending mail;",우편물을 정리하고 개봉하며 발송한다
+4110-3,4110,Photocopying and faxing documents;,문서를 복사하고 팩스로 발송한다
+4110-4,4110,Preparing reports and correspondence of a routine nature;,일상 업무에 필요한 보고서와 서신을 작성한다
+4110-5,4110,Recording issue of equipment to staff;,직원에게 장비를 지급한 내역을 기록한다
+4110-6,4110,Responding to telephone or electronic enquiries or forwarding to appropriate person;,전화나 온라인 문의에 답하거나 담당자에게 전달한다
+4110-7,4110,"Checking figures, preparing invoices and recording details of financial transactions made;",수치를 확인하고 청구서를 작성하며 금융 거래의 세부 내역을 기록한다
+4110-8,4110,"Transcribing information onto computers, and proofreading and correcting copy.",정보를 컴퓨터에 입력하고 원고를 교정한다
+4211-1,4211,"Process customer cash deposits and withdrawals, cheques, transfers, bills, credit card payments, money orders, certified cheques and other related banking transactions;","고객의 현금 입출금, 수표, 이체, 공과금·카드 대금 납부, 송금환, 보증 수표 등 은행 거래를 처리한다"
+4211-2,4211,Crediting and debiting clients' accounts;,고객 계좌의 입금과 출금을 처리한다
+4211-3,4211,Paying bills and making money transfers on clients' behalf;,고객을 대신해 청구 금액을 납부하고 송금한다
+4211-4,4211,"Receiving mail, selling postage stamps and conducting other post office counter business such as bill payments, money transfers and related business;",우편물을 접수하고 우표를 판매하며 청구 금액 납부와 송금 등 우체국 창구 업무를 처리한다
+4211-5,4211,"Changing money from one currency to another, as requested by clients;",고객이 요청한 통화로 환전한다
+4211-6,4211,Making records of all transactions and reconciling them with cash balance.,모든 거래를 기록하고 기록이 현금 잔액과 맞는지 확인한다
+4222-1,4222,"Dealing with incoming calls and messages from clients, whether to answer queries, handle calls for service or sort out complaints;",고객의 전화와 메시지를 받아 문의에 답하거나 서비스 요청을 처리하거나 불만을 해결한다
+4222-2,4222,Identifying requirements and entering events into a computer system;,요청 사항을 파악하고 발생한 일을 컴퓨터 시스템에 입력한다
+4222-3,4222,"Dispatching tasks to other units, when relevant;",해당하는 경우 업무를 다른 부서에 배정한다
+4222-4,4222,"Invoicing or handling payments, where necessary;",필요하면 청구서를 발행하거나 결제를 처리한다
+4222-5,4222,"Sending letters, information sheets and other documents to clients;",고객에게 편지와 안내문 등 문서를 발송한다
+4222-6,4222,Advising clients of additional products or services.,고객에게 추가 상품이나 서비스를 안내한다
+5111-1,5111,"Greeting passengers entering aircraft or ships, checking tickets or boarding passes, and directing them to their seats or berths;",항공기나 선박에 타는 승객을 맞이하고 표나 탑승권을 확인한 뒤 좌석이나 선실 침상으로 안내한다
+5111-2,5111,"Announcing, explaining and demonstrating safety and emergency procedures, such as the use of oxygen masks, seat belts, and life jackets;","산소마스크, 안전벨트, 구명조끼 사용법 등 안전 및 비상 절차를 방송하고 설명하며 시연한다"
+5111-3,5111,Assembling and serving pre-prepared meals and  beverages;,미리 준비된 식사와 음료를 갖춰 승객에게 제공한다
+5111-4,5111,Selling duty-free and other goods;,면세품과 그 밖의 상품을 판매한다
+5111-5,5111,"Taking care of general needs and comfort of passengers, answering inquiries, and keeping cabins clean and tidy;","승객이 필요로 하는 것을 챙기고 편안하게 지내도록 돕고, 문의에 답하며 객실을 깨끗하고 정돈된 상태로 유지한다"
+5111-6,5111,"Directing and assisting passengers and following prescribed procedures in the event of an emergency, such as evacuating an aircraft following an emergency landing;",비상 착륙 후 항공기에서 대피하는 등 비상 상황에서 정해진 절차를 따르고 승객을 안내하고 지원한다
+5111-7,5111,Verifying that first aid kits and other emergency equipment are in working order;,구급 상자와 그 밖의 비상 장비가 정상적으로 쓰일 수 있는지 확인한다
+5111-8,5111,Administering first aid to passengers in distress;,위급한 승객에게 응급처치를 한다
+5111-9,5111,"Attending pre-flight briefings concerning weather, altitudes, routes, emergency procedures, crew coordination, lengths of flights, food and beverage services offered, and numbers of passengers;","날씨, 고도, 항로, 비상 절차, 승무원 협업, 비행 시간, 식음료 서비스, 승객 수를 다루는 비행 전 브리핑에 참석한다"
+5111-10,5111,Preparing passengers and aircraft for take-off and landing;,이륙과 착륙에 앞서 승객과 항공기가 준비되도록 조치한다
+5111-11,5111,"Determining special assistance needs of passengers such as small children, the elderly, or disabled persons.","어린아이, 고령자, 장애인 등 승객에게 어떤 특별한 도움이 필요한지 확인한다"
+5141-1,5141,"Cutting, washing, tinting and waving hair;",머리카락을 자르고 감기며 염색하고 파마한다
+5141-2,5141,Shaving or trimming beards and moustaches;,턱수염과 콧수염을 면도하거나 손질한다
+5141-3,5141,Giving scalp treatment;,두피를 관리한다
+5141-4,5141,Fitting wigs according to customers‚Äô requirements;,고객의 요구에 맞게 가발을 맞춰 장착한다
+5141-5,5141,"Providing advice on hair care, beauty products and hairstyles;","머리 관리, 미용 제품, 헤어스타일에 관해 조언한다"
+5141-6,5141,Styling hair into dreadlocks and braids and adding hair extensions;,머리를 드레드록이나 땋은 스타일로 만들고 붙임머리를 시술한다
+5141-7,5141,Arranging appointments and collecting payments;,예약을 잡고 요금을 받는다
+5141-8,5141,Cleaning work areas and sanitizing instruments.,작업 공간을 청소하고 도구를 소독한다
+5142-1,5142,"Cleaning and applying creams, lotions and related products to face and other parts of the body;","얼굴과 몸의 다른 부위를 닦고 크림, 로션 등 제품을 바르는 관리를 한다"
+5142-2,5142,Giving facial and body massage;,얼굴과 몸을 마사지한다
+5142-3,5142,Applying make-up to clients of a beauty parlour or to actors and other performers;,미용실 고객이나 배우 등 공연자에게 메이크업을 한다
+5142-4,5142,"Cleaning, shaping and polishing finger- and toe-nails and treating ailments of the human foot such as corns, calluses or deformed toe-nails;","손발톱을 닦고 모양을 다듬고 광택을 내며 티눈, 굳은살, 변형된 발톱 등 발의 문제를 관리한다"
+5142-5,5142,Attending to clients taking baths and administering elementary massage;,목욕하는 고객을 돕고 기본 마사지를 한다
+5142-6,5142,"Using waxing, sugaring and depilation techniques to remove unwanted bodily hair;",왁싱과 슈가링 등 제모 기법으로 고객이 원하지 않는 체모를 제거한다
+5142-7,5142,Advising clients on diet and exercise to assist in weight loss and slimming;,체중을 줄이고 몸매를 가꾸는 데 도움이 되도록 식단과 운동에 관해 고객에게 조언한다
+5142-8,5142,Arranging appointments and collecting payments.,예약을 잡고 요금을 받는다
+5223-1,5223,"Determining customer requirements and advising on product range, price, delivery, warranties and product use and care;","고객이 원하는 것을 파악하고 상품 종류, 가격, 배송, 보증, 사용법과 관리법에 관해 조언한다"
+5223-2,5223,Demonstrating and explaining to customers the establishment's goods and services;,매장의 상품과 서비스를 고객에게 설명하고 시연한다
+5223-3,5223,"Selling goods and services, accepting payment by a variety of payment methods, preparing sales invoices and recording sales using cash registers;",상품과 서비스를 판매하고 여러 방식으로 결제를 받으며 판매 청구서를 작성하고 금전등록기로 판매 내역을 기록한다
+5223-4,5223,Assisting with the ongoing management of stock such as product inventories and participating in stock takes;,상품 재고 관리를 돕고 재고 조사에 참여한다
+5223-5,5223,"Stacking and displaying goods for sale, and wrapping and packing goods sold.",판매할 상품을 쌓아 진열하고 팔린 상품을 싸서 포장한다
+5311-1,5311,"Assisting children to wash, dress and feed themselves;",아이들이 스스로 씻고 옷을 입고 먹을 수 있도록 지원한다
+5311-2,5311,Taking children to and from school or outdoors for recreation;,아이들의 등하교에 동행하거나 바깥에서 놀 수 있도록 인솔한다
+5311-3,5311,"Playing games with children, or entertaining them by reading or storytelling;","아이들과 놀이를 하거나, 책을 읽어 주거나 이야기를 들려주며 즐겁게 한다"
+5311-4,5311,Assisting in the preparation of materials and equipment for children's education and recreational activities;,아이들의 교육과 놀이 활동에 필요한 자료와 장비 준비를 지원한다
+5311-5,5311,Managing children's behaviour and guiding their social development;,아이들의 행동을 관리하고 사회성 발달을 지도한다
+5311-6,5311,"Disciplining children and recommending or initiating other measures to control behaviour, such as caring for own clothing and picking up toys and books;",아이들을 훈육하고 자기 옷을 챙기거나 장난감과 책을 정리하는 등 행동 지도를 위한 다른 방법을 권하거나 실행한다
+5311-7,5311,Observing and monitoring children's play activities;,아이들의 놀이 활동을 관찰하고 지켜본다
+5311-8,5311,"Keeping records on individual children, including daily observations and information about activities, meals served, and medications administered.","아이별로 매일 관찰한 내용과 활동, 제공한 식사, 투여한 약에 관한 기록을 관리한다"
+5411-1,5411,"Responding to fire alarms and other calls for assistance, such as automobile and industrial accidents, bomb threats and other emergencies;","화재 경보와 자동차·산업 사고, 폭탄 위협 등 긴급 상황의 구조 요청에 대응한다"
+5411-2,5411,Controlling and extinguishing fires using manual and power equipment and fire-fighting chemicals;,수동 및 동력 장비와 소화 약제를 사용해 불길을 통제하고 진화한다
+5411-3,5411,Fighting special types of fires and using special equipment in industrial establishments;,특수 화재를 진압하고 산업 시설에서 특수 장비를 사용한다
+5411-4,5411,Rescuing people from burning buildings and accident sites and those trapped in dangerous situations;,불타는 건물과 사고 현장에 있는 사람 또는 위험에 갇힌 사람을 구조한다
+5411-5,5411,Preventing or limiting the spread of dangerous substances in case of fires or accidents;,화재나 사고 때 위험 물질의 확산을 막거나 제한한다
+5411-6,5411,Informing the public about fire prevention.,시민에게 화재 예방법을 안내한다
+5412-1,5412,"Patrolling a specific area to maintain public order, responding to emergencies, protecting people and property and enforcing laws and regulations;",특정 구역을 순찰해 공공질서를 유지하고 긴급 상황에 대응하며 사람과 재산을 보호하고 법과 규정을 집행한다
+5412-2,5412,"Identifying, pursuing and arresting suspects and perpetrators of criminal acts;",범죄 용의자와 범행을 저지른 사람의 신원을 파악하고 추적해 체포한다
+5412-3,5412,Directing traffic and assuming authority in the event of accidents;,교통을 통제하고 사고가 나면 현장 지휘를 맡아 조치한다
+5412-4,5412,"Providing emergency assistance to victims of accidents, crimes and natural disasters.","사고, 범죄, 자연재해 피해자에게 긴급 지원을 제공한다"
+7231-1,7231,Detecting and diagnosing faults in engines and parts;,엔진과 부품의 이상을 발견하고 고장 원인을 진단한다
+7231-2,7231,"Fitting, examining, testing and servicing motor vehicle and motorcycle engines;",자동차와 오토바이 엔진을 장착하고 점검하며 시험하고 정비한다
+7231-3,7231,Replacing engine components or complete engines;,엔진 부품이나 엔진 전체를 교체한다
+7231-4,7231,"Fitting, examining, adjusting, dismantling, rebuilding and replacing defective parts of motor vehicles;",자동차를 점검·조정하고 부품을 분해·재조립하며 고장 난 부품을 새 부품으로 교체·장착한다
+7231-5,7231,"Installing or adjusting motors and brakes, and adjusting steering or other parts of motor vehicles;",자동차의 모터와 브레이크를 설치하거나 조정하고 조향 장치나 그 밖의 부품을 조정한다
+7231-6,7231,"Installing, adjusting, servicing and replacing mechatronics components of motor vehicles;",자동차의 메카트로닉스 부품을 설치하고 조정하며 정비하고 교체한다
+7231-7,7231,"Performing scheduled maintenance services, such as oil changes, lubrications and engine tune-ups, to achieve smoother running of vehicles and ensure compliance with pollution regulations;","차량이 부드럽게 작동하고 배출가스 규정을 지키도록 오일 교환, 윤활, 엔진 조정 등 정기 정비를 한다"
+7231-8,7231,Reassembling engines and parts after being repaired.,수리가 끝난 엔진과 부품을 다시 조립한다
+8321-1,8321,"Driving and tending motorcycles or motorized tricycles to transport materials, goods and passengers;","오토바이나 동력 삼륜차를 운전하고 관리하며 자재와 상품, 승객을 운송한다"
+8321-2,8321,Observing traffic rules and signals;,교통 법규와 신호를 준수한다
+8321-3,8321,Cleaning and washing vehicles as well as performing maintenance and minor repairs;,차량을 청소하고 세차하며 정비와 간단한 수리를 한다
+8321-4,8321,Keeping a record of journeys;,운행 기록을 관리한다
+8321-5,8321,Delivering messages.,서류나 물건을 배달한다
