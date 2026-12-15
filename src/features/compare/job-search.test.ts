@@ -38,8 +38,30 @@ test("ignores spaces in initial-consonant queries and Latin letter case", () => 
   }
 });
 
+test("matches job names and initials across separators and Latin letter case", () => {
+  const cases = [
+    [
+      "secondary-teacher",
+      ["ㅈㄱㄷㄱㅅ", "ㅈ·ㄱㄷ", "ㅈ‧ㄱㄷ", "중고등교사", "중고등 교사"],
+    ],
+    ["software-developer", ["소프트웨어개발자"]],
+    ["hairdresser", ["헤어디자이너"]],
+    ["video-producer", ["ㅇㅅPD", "영상pd"]],
+  ] as const;
+
+  for (const [expectedSlug, queries] of cases) {
+    for (const query of queries) {
+      assert.equal(
+        searchJobs(jobs, query, noneSelected)[0]?.slug,
+        expectedSlug,
+        query,
+      );
+    }
+  }
+});
+
 test("returns no matches for blank queries, unmatched text, and selected jobs", () => {
-  for (const query of ["", " \t  ", "없는 직업", "ㄱ호ㅅ"]) {
+  for (const query of ["", " \t  ", " · ", "없는 직업", "ㄱ호ㅅ"]) {
     assert.deepEqual(searchJobs(jobs, query, noneSelected), [], query);
   }
   assert.deepEqual(searchJobs(jobs, "RN", new Set(["nurse"])), []);
@@ -62,7 +84,7 @@ test("ranks exact names and aliases ahead of prefixes and substrings, then by po
       aliases: ["간호 전문가"],
       popularRank: 4,
     },
-    { ...jobs[4], name: "방문 지원 인력", aliases: ["간호"], popularRank: 10 },
+    { ...jobs[4], name: "방문 지원 인력", aliases: ["간·호"], popularRank: 10 },
   ];
 
   assert.deepEqual(searchJobs(fixtures, "간호", noneSelected), [
