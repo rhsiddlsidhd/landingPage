@@ -11,6 +11,8 @@ import {
 const SCROLL_DURATION_MS = 10_000;
 const CPU_THROTTLE_RATE = 4;
 const RESULTS_DIR = "perf-results";
+const SCENE_CANVAS = "#scene-sections canvas";
+const HERO_FALLBACK = "#hero img[src='/fallback/hero-720.webp']";
 
 async function applyCpuThrottle(page: Page, project: string) {
   if (project !== LOW_END_PROJECT) return null;
@@ -82,12 +84,15 @@ async function measureScroll(page: Page) {
 
 for (const { url, slug } of [
   { url: "/", slug: "home" },
+  { url: "/", slug: "home-3d" },
   {
     url: "/vs/secondary-teacher-vs-software-developer",
     slug: "secondary-teacher-vs-software-developer",
   },
 ]) {
-  test(`scrolls ${url} to the bottom in 10 seconds`, async ({
+  const home3d = slug === "home-3d";
+  const scenario = home3d ? `${url} (home-3d)` : url;
+  test(`scrolls ${scenario} to the bottom in 10 seconds`, async ({
     page,
     browser,
   }, testInfo) => {
@@ -96,6 +101,13 @@ for (const { url, slug } of [
     const artifact = join(RESULTS_DIR, `${project}-${slug}`);
     await mkdir(RESULTS_DIR, { recursive: true });
 
+    if (slug === "home") {
+      // Tier 0 skips the 3D chunk (ADR-0007/F-22) while CSS motion stays enabled.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "deviceMemory", { value: 2 });
+      });
+    }
     const response = await page.goto(url, { waitUntil: "load" });
     expect(response?.ok()).toBe(true);
 
@@ -107,9 +119,34 @@ for (const { url, slug } of [
       });
     }
 
+    if (home3d) {
+      await page
+        .locator(`${SCENE_CANVAS}, ${HERO_FALLBACK}`)
+        .first()
+        .waitFor({ state: "attached", timeout: 15_000 });
+    }
     await settleAtTop(page);
     const { timestamps, reachedBottom } = await measureScroll(page);
     const frameStats = calculateFrameStats(timestamps);
+    const scene = home3d
+      ? await page.evaluate(
+          ({ canvasSelector, fallbackSelector }) => {
+            const canvas = document.querySelector(canvasSelector);
+            return {
+              tier:
+                canvas
+                  ?.closest("[data-scene-tier]")
+                  ?.getAttribute("data-scene-tier") ?? null,
+              mode: canvas
+                ? "3d"
+                : document.querySelector(fallbackSelector)
+                  ? "fallback"
+                  : "unknown",
+            };
+          },
+          { canvasSelector: SCENE_CANVAS, fallbackSelector: HERO_FALLBACK },
+        )
+      : undefined;
     const result = {
       url: page.url(),
       project,
@@ -118,6 +155,7 @@ for (const { url, slug } of [
       durationMs: SCROLL_DURATION_MS,
       frameStats,
       reachedBottom,
+      ...(scene && { scene }),
       limitations: [
         "GPU",
         "Samsung Internet",
@@ -135,6 +173,8 @@ for (const { url, slug } of [
     });
 
     expect.soft(reachedBottom).toBe(true);
+    // SwiftShader under CPU throttling cannot represent device GPU performance (ADR-0025).
+    if (home3d) return;
     expect.soft(frameStats.frames).toBeGreaterThanOrEqual(MIN_FRAMES);
     if (cpuThrottle !== null) {
       expect.soft(frameStats.p95).toBeLessThanOrEqual(FRAME_P95_LIMIT_MS);

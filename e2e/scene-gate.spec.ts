@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
+import { particleManifest } from "../src/three/particles-manifest.ts";
 
 type WebGL = WebGLRenderingContext | WebGL2RenderingContext;
 
@@ -144,14 +145,73 @@ test.describe("landing page scene gate", () => {
     );
   });
 
+  for (const height of [560, 640]) {
+    test(`keeps the hero cloud below the CTA at 360x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height });
+      await setHardware(page);
+      await page.goto("/");
+
+      const wrapper = page.locator("[data-hero-cloud-top]");
+      await expect(wrapper.locator("canvas")).toHaveAttribute(
+        "data-scene-tier",
+        /^[1-3]$/,
+        { timeout: 15_000 },
+      );
+      const ctaBottom = await page
+        .getByRole("link", { name: "바로 비교하기", exact: true })
+        .evaluate((link) => link.getBoundingClientRect().bottom);
+      const cloudTop = Number(
+        await wrapper.getAttribute("data-hero-cloud-top"),
+      );
+      expect(cloudTop).toBeGreaterThanOrEqual(ctaBottom);
+    });
+  }
+
   test("loads the 3D chunk after load and keeps one live WebGL context", async ({
     page,
   }) => {
     const chunkRequests = recordChunkRequests(page);
+    const gatedRequests = recordGatedRequests(page);
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
-    await expect(page.locator("canvas")).toHaveCount(1);
+    const canvas = page.locator("canvas");
+    await expect(canvas).toHaveCount(1);
+    await expect(canvas).toHaveAttribute("data-scene-tier", "3");
+    const size = await canvas.evaluate((element: HTMLCanvasElement) => ({
+      width: element.width,
+      height: element.height,
+    }));
+    expect(size.width).toBeGreaterThan(0);
+    expect(size.height).toBeGreaterThan(0);
+    expect(
+      gatedRequests.filter((path) => path.startsWith("/particles/")).sort(),
+    ).toEqual(particleManifest.icons.map(({ path }) => path).sort());
+
+    await canvas.evaluate((element: HTMLCanvasElement) => {
+      const { requestAnimationFrame, cancelAnimationFrame } = window;
+      // Run below the monitor's FPS threshold until the first tier change.
+      window.requestAnimationFrame = (callback) =>
+        window.setTimeout(() => {
+          if (element.dataset.sceneTier !== "3") {
+            window.requestAnimationFrame = requestAnimationFrame;
+            window.cancelAnimationFrame = cancelAnimationFrame;
+          }
+          callback(performance.now());
+        }, 35);
+      window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+    });
+    await expect(canvas).toHaveAttribute("data-scene-tier", "2", {
+      timeout: 12_000,
+    });
+    await expect
+      .poll(() =>
+        canvas.evaluate((element: HTMLCanvasElement) => element.width),
+      )
+      .toBeLessThan(size.width);
+
     await expect
       .poll(() =>
         page.evaluate(() => {
