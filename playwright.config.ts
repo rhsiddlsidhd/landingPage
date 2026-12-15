@@ -27,7 +27,13 @@ export default defineConfig({
     isMobile: true,
   },
   projects: [
-    { name: LOW_END_PROJECT, use: { browserName: "chromium" } },
+    {
+      name: LOW_END_PROJECT,
+      use: {
+        browserName: "chromium",
+        launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+      },
+    },
     { name: "webkit", use: { browserName: "webkit" } },
   ],
 });

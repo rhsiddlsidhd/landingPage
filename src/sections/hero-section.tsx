@@ -1,11 +1,14 @@
+import { SceneFallback } from "@/three/scene-fallback-lazy";
+
 export function HeroSection() {
   return (
     <section
       id="hero"
       aria-labelledby="hero-heading"
-      className="flex min-h-[calc(100svh-var(--site-header-height))] items-center bg-ink px-6 py-12 text-dark-primary"
+      className="relative flex min-h-[calc(100svh-var(--site-header-height))] items-center bg-ink px-6 py-12 text-dark-primary"
     >
-      <div className="mx-auto w-full max-w-[40rem]">
+      <SceneFallback section="hero" />
+      <div className="relative z-20 mx-auto w-full max-w-[40rem]">
         <h1
           id="hero-heading"
           className="text-4xl font-bold break-keep sm:text-6xl"
