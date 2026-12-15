@@ -3,9 +3,37 @@ import { test } from "node:test";
 import {
   chunkNames,
   findImportChunks,
+  isEmptyHtml,
   isJobIndex,
   reachableChunks,
+  uncoveredDynamicRoutes,
 } from "./bundle-chunks.mjs";
+
+test("empty HTML includes whitespace-only content", () => {
+  assert.equal(isEmptyHtml(""), true);
+  assert.equal(isEmptyHtml(" \t\r\n"), true);
+  assert.equal(isEmptyHtml(" <p>No scripts</p>\n"), false);
+});
+
+test("a concrete page covers a dynamic route with the same segments", () => {
+  assert.deepEqual(
+    uncoveredDynamicRoutes(
+      ["/vs/[pair]", "/[locale]/vs/[pair]"],
+      ["/vs/doctor-vs-nurse", "/ko/vs/doctor-vs-nurse"],
+    ),
+    [],
+  );
+});
+
+test("missing concrete result pages leave the dynamic route uncovered", () => {
+  assert.deepEqual(
+    uncoveredDynamicRoutes(
+      ["/vs/[pair]", "/empty"],
+      ["/", "/vs", "/vs/", "/vs/a/b", "/vs/[other]", "/jobs/doctor-vs-nurse"],
+    ),
+    ["/vs/[pair]"],
+  );
+});
 
 test("manifest paths resolve to browser JavaScript chunks", () => {
   assert.deepEqual(

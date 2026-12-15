@@ -7,8 +7,10 @@ import { gzipSync } from "node:zlib";
 import {
   chunkNames,
   findImportChunks,
+  isEmptyHtml,
   isJobIndex,
   reachableChunks,
+  uncoveredDynamicRoutes,
 } from "./bundle-chunks.mjs";
 
 const root = process.cwd();
@@ -36,19 +38,25 @@ for (const file of listFiles(chunkDir, ".js")) {
 
 const failures = [];
 const firstLoadChunks = new Set();
+const skippedRoutes = [];
+const measuredRoutes = [];
 
 for (const html of listFiles(appDir, ".html")) {
   const route =
     "/" +
     relative(appDir, html)
       .replaceAll("\\", "/")
-      .replace(/(index)?\.html$/, "");
+      .replace(/^index\.html$|\.html$/, "");
+  const content = readFileSync(html, "utf8");
+  if (isEmptyHtml(content)) {
+    console.log(`skip first load ${route}: empty placeholder HTML`);
+    skippedRoutes.push(route);
+    continue;
+  }
   const chunks = new Set(
-    [
-      ...readFileSync(html, "utf8").matchAll(
-        /\/_next\/static\/chunks\/([^"'?\s]+\.js)/g,
-      ),
-    ].map((m) => m[1]),
+    [...content.matchAll(/\/_next\/static\/chunks\/([^"'?\s]+\.js)/g)].map(
+      (m) => m[1],
+    ),
   );
   let total = 0;
   for (const c of chunks) {
@@ -61,7 +69,13 @@ for (const html of listFiles(appDir, ".html")) {
   console.log(
     `${ok ? "ok  " : "FAIL"} first load ${route}: ${total.toFixed(1)} KB / ${budget.firstLoadKB} KB`,
   );
+  measuredRoutes.push(route);
   if (!ok) failures.push(route);
+}
+
+for (const route of uncoveredDynamicRoutes(skippedRoutes, measuredRoutes)) {
+  console.log(`FAIL first load ${route}: no concrete page measured`);
+  failures.push(route);
 }
 
 for (const [c, kb] of sizes) {
