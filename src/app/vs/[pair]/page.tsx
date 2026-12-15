@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { OG_SIZE } from "@/components/og/og-frame";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
@@ -53,6 +54,14 @@ export async function generateMetadata({
         siteName: SITE_NAME,
         title,
         description,
+        images: [
+          {
+            url: new URL(`${url}/opengraph-image`, SITE_URL).href,
+            alt: title,
+            type: "image/png",
+            ...OG_SIZE,
+          },
+        ],
       },
       twitter: { card: "summary_large_image", title, description },
     };
