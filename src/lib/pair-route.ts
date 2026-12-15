@@ -5,8 +5,13 @@ type PairRouteDecision =
   | { kind: "not-found" }
   | { kind: "redirect"; location: string };
 
-// generateImageMetadata adds one image ID segment after opengraph-image.
-const PAIR_PATH = /^\/vs\/([^/]+)(\/opengraph-image(?:\/[^/]+)?)?\/?$/;
+// Metadata routes allowed under /vs/[pair]. Any other subpath is a 404, so
+// adding a file such as twitter-image to that segment must extend this list.
+// generateImageMetadata adds one image ID segment after the route name.
+const PAIR_METADATA_ROUTES = ["opengraph-image"] as const;
+const PAIR_PATH = new RegExp(
+  `^/vs/([^/]+)(/(?:${PAIR_METADATA_ROUTES.join("|")})(?:/[^/]+)?)?/?$`,
+);
 
 export function decidePairRoute(
   pathname: string,
