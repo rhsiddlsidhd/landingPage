@@ -6,7 +6,12 @@ import prettier from "eslint-config-prettier/flat";
 const restrictedPackages = ["three", "gsap", "@gsap/react"];
 
 const motionPath = "^(?:@/|\\./|(?:\\.\\./)+)motion";
-const firstViewModules = ["scene-store", "quality-tier", "tier-config"];
+const firstViewModules = [
+  "scene-store",
+  "quality-tier",
+  "tier-config",
+  "particles-manifest",
+];
 
 const barrelRestrictions = [
   {
@@ -38,9 +43,10 @@ const packageRestrictions = (message, extraPatterns = []) => ({
 });
 
 const firstViewImport = `(?:${firstViewModules.join("|")})(?:\\.ts)?$`;
-const lazyOnlyPatterns = [
+const sceneEntryImport = "scene-(?:gate|fallback)-lazy(?:\\.tsx)?$";
+const lazyOnlyPatterns = (allowed = firstViewImport) => [
   {
-    regex: `^(?:\\.{1,2}/|@/)(?:.*/)?three/(?!${firstViewImport})|${motionPath}(?:/|$)`,
+    regex: `^(?:\\.{1,2}/|@/)(?:.*/)?three/(?!${allowed})|${motionPath}(?:/|$)`,
     message: "Eager modules must avoid lazy code (ADR-0021).",
   },
 ];
@@ -74,7 +80,7 @@ const eslintConfig = defineConfig([
         packageRestrictions(
           "First-view modules must avoid 3D and animation libraries (ADR-0018).",
           [
-            ...lazyOnlyPatterns,
+            ...lazyOnlyPatterns(),
             {
               regex: `^\\./(?!${firstViewImport})`,
               message: "First-view modules must avoid lazy code (ADR-0021).",
@@ -90,7 +96,10 @@ const eslintConfig = defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        packageRestrictions(eagerPackageMessage, lazyOnlyPatterns),
+        packageRestrictions(
+          eagerPackageMessage,
+          lazyOnlyPatterns(`${firstViewImport}|${sceneEntryImport}`),
+        ),
       ],
     },
   },
@@ -99,7 +108,13 @@ const eslintConfig = defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        packageRestrictions(eagerPackageMessage),
+        packageRestrictions(eagerPackageMessage, [
+          {
+            regex: `^\\.{1,2}/(?!(?:.*/)?(?:${firstViewImport}|[^/]+-lazy(?:\\.tsx)?$))`,
+            message:
+              "Eager entries must dynamically import lazy code (ADR-0021).",
+          },
+        ]),
       ],
     },
   },
