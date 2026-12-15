@@ -17,6 +17,11 @@
 }
 
 @layer base {
+  html {
+    --site-header-height: 56px;
+    scroll-padding-top: var(--site-header-height);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -25,5 +30,28 @@
 
   body {
     @apply bg-ink font-sans text-dark-primary;
+  }
+}
+
+.site-header-progress {
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header-progress {
+      animation: site-header-progress linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes site-header-progress {
+      from {
+        transform: scaleX(0);
+      }
+
+      to {
+        transform: scaleX(1);
+      }
+    }
   }
 }
