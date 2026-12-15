@@ -5,8 +5,8 @@ import {
   TASK_BLOCK_FOOTNOTE,
 } from "@/lib/impact-label";
 import type { JobDetail } from "@/lib/types";
+import { ShareActions } from "../share-button";
 import { getSameIscoPairs } from "./same-isco-pairs";
-import { ShareButton } from "./share-button";
 
 function JobCard({ job }: { job: JobDetail }) {
   return (
@@ -69,16 +69,15 @@ export function CompareResult({
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 wrap-anywhere sm:px-6 sm:py-12">
       <h1 className="text-3xl font-bold sm:text-4xl">직업별 AI 영향도 비교</h1>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <ShareActions url={shareUrl} title={shareTitle}>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Full navigation keeps the result body free of client JS. */}
         <a
           href="/#compare"
-          className="inline-flex min-h-11 min-w-11 items-center rounded-lg bg-lime px-4 font-semibold text-ink hover:bg-lime/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime active:bg-lime/80"
+          className="inline-flex min-h-11 min-w-11 items-center rounded-lg border border-lime bg-transparent px-4 font-semibold text-lime hover:bg-lime/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime active:bg-lime/20"
         >
           다른 직업 비교하기
         </a>
-        <ShareButton url={shareUrl} title={shareTitle} />
-      </div>
+      </ShareActions>
       {sameIscoPairs.length > 0 && (
         <ul className="mt-6 space-y-2 rounded-lg border border-paper/15 p-4">
           {sameIscoPairs.map(([job, other]) => (

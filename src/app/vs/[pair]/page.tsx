@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
-import { metadata as rootMetadata } from "@/app/layout";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
 import { canonicalPair, isSlug, parsePair } from "@/lib/pair";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import type { JobDetail } from "@/lib/types";
 
 const POPULAR_JOB_COUNT = 6;
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
@@ -36,6 +37,11 @@ function validatePair(raw: string) {
   return pair;
 }
 
+function formatPairNamesAndTitle(jobs: readonly JobDetail[]) {
+  const names = jobs.map(({ name }) => name).join(" · ");
+  return { names, title: `${names} AI 영향도 비교` };
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/vs/[pair]">): Promise<Metadata> {
@@ -46,8 +52,7 @@ export async function generateMetadata({
 
   try {
     const jobs = await Promise.all(slugs.map(getJobDetail));
-    const names = jobs.map(({ name }) => name).join(" · ");
-    const title = `${names} AI 영향도 비교`;
+    const { names, title } = formatPairNamesAndTitle(jobs);
     const description = `${names}의 평균 AI 영향도와 업무별 점수를 비교해 보세요.`;
 
     return {
@@ -58,7 +63,7 @@ export async function generateMetadata({
         type: "website",
         locale: "ko_KR",
         url,
-        siteName: "AI 시대, 내 직업은?",
+        siteName: SITE_NAME,
         title,
         description,
       },
@@ -75,11 +80,8 @@ export default async function ResultPage({ params }: PageProps<"/vs/[pair]">) {
   const { pair: raw } = await params;
   const { canonical, slugs } = validatePair(raw);
   const jobs = await Promise.all(slugs.map(getJobDetail));
-  const shareUrl = new URL(
-    `/vs/${canonical}`,
-    rootMetadata.metadataBase ?? undefined,
-  ).href;
-  const shareTitle = `${jobs.map(({ name }) => name).join(" · ")} AI 영향도 비교`;
+  const shareUrl = new URL(`/vs/${canonical}`, SITE_URL).href;
+  const { title: shareTitle } = formatPairNamesAndTitle(jobs);
 
   return (
     <CompareResult jobs={jobs} shareUrl={shareUrl} shareTitle={shareTitle} />
