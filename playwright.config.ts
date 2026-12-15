@@ -1,10 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+export const LOW_END_PROJECT = "chromium-low";
+
 const baseURL = "http://localhost:3200";
 
 export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.spec.ts",
+  timeout: 90_000,
   workers: 1,
   fullyParallel: false,
   retries: 0,
@@ -24,7 +27,7 @@ export default defineConfig({
     isMobile: true,
   },
   projects: [
-    { name: "chromium-low", use: { browserName: "chromium" } },
+    { name: LOW_END_PROJECT, use: { browserName: "chromium" } },
     { name: "webkit", use: { browserName: "webkit" } },
   ],
 });

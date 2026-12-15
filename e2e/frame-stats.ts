@@ -6,6 +6,9 @@ export const FRAME_BUDGET_MS = 16.7;
 export const FRAME_TIMER_TOLERANCE_MS = 1;
 export const FRAME_P95_LIMIT_MS = FRAME_BUDGET_MS + FRAME_TIMER_TOLERANCE_MS;
 
+// Half of the expected 60 fps over a 10-second scroll.
+export const MIN_FRAMES = 300;
+
 export function calculateFrameStats(timestamps: readonly number[]) {
   const deltas: number[] = [];
   for (let index = 1; index < timestamps.length; index++) {
