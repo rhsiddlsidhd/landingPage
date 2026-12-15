@@ -1,3 +1,29 @@
+export function isEmptyHtml(html) {
+  return html.trim().length === 0;
+}
+
+const isDynamicSegment = (segment) => /^\[.+\]$/.test(segment);
+
+export function uncoveredDynamicRoutes(skippedRoutes, measuredRoutes) {
+  const concreteRoutes = measuredRoutes
+    .map((route) => route.split("/"))
+    .filter((segments) => !segments.some(isDynamicSegment));
+
+  return skippedRoutes.filter((route) => {
+    const pattern = route.split("/");
+    if (!pattern.some(isDynamicSegment)) return false;
+    return !concreteRoutes.some(
+      (segments) =>
+        segments.length === pattern.length &&
+        pattern.every((segment, index) =>
+          isDynamicSegment(segment)
+            ? segments[index].length > 0
+            : segment === segments[index],
+        ),
+    );
+  });
+}
+
 export function chunkNames(paths) {
   const names = [];
   for (const path of paths) {
