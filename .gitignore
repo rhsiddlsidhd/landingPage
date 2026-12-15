@@ -48,3 +48,6 @@ next-env.d.ts
 
 # lighthouse ci
 /.lighthouseci/
+
+# Pretendard OTF sources for npm run og:font (download the official release)
+/.og-src/
