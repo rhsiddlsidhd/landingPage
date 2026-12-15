@@ -42,7 +42,11 @@ export function NearViewport({
       }
     }
 
-    if (retries > 0 || typeof IntersectionObserver === "undefined") {
+    if (retries > 0) {
+      // The retry button unmounts, so keep keyboard focus inside the slot.
+      slot.focus();
+      void load();
+    } else if (typeof IntersectionObserver === "undefined") {
       void load();
     } else {
       observer = new IntersectionObserver(
@@ -65,8 +69,6 @@ export function NearViewport({
   function retry() {
     setContent(null);
     setRetries((count) => count + 1);
-    // The retry button unmounts, so keep keyboard focus inside the slot.
-    slotRef.current?.focus();
   }
 
   let children = fallback;
