@@ -1,3 +1,5 @@
+import { CompareLazy } from "@/features/compare/compare-lazy";
+
 export function CompareSection() {
   return (
     <section
@@ -9,6 +11,7 @@ export function CompareSection() {
         <h2 id="compare-heading" className="text-3xl font-bold break-keep">
           그럼 네 진로는?
         </h2>
+        <CompareLazy />
       </div>
     </section>
   );
