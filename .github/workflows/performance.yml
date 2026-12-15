@@ -30,3 +30,24 @@ jobs:
           path: .lighthouseci
           include-hidden-files: true
           if-no-files-found: ignore
+
+  perf-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: npm run test:perf
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-qa
+          path: |
+            perf-results
+            playwright-report

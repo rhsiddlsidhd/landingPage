@@ -15,7 +15,8 @@
     "lhci": "lhci autorun",
     "typecheck": "next typegen && tsc --noEmit",
     "format:check": "prettier --check .",
-    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"e2e/**/*.test.ts\"",
+    "test:perf": "playwright test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@lhci/cli": "^0.17.0",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
