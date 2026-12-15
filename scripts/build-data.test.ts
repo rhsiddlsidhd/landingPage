@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  cpSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -7,11 +8,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 import { buildData, writeData } from "./build-data.ts";
-import { parseCsv, readDataSources } from "./data-lib.ts";
+import { checkDataSources, parseCsv, readDataSources } from "./data-lib.ts";
 
 const fixture = new URL("./fixtures/data/", import.meta.url);
 
@@ -27,6 +29,27 @@ test("CSV preserves commas, escaped quotes and embedded CR/LF", () => {
     ],
   );
   assert.throws(() => parseCsv('"closed"junk,x\n'), /Invalid CSV field/);
+});
+
+test("readDataSources normalizes CSV score noise and rejects empty scores in validation", (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "landing-page-read-data-"));
+  t.after(() => rmSync(temp, { recursive: true }));
+  cpSync(fixture, temp, { recursive: true });
+  const root = pathToFileURL(temp + sep);
+  const raw = new URL("raw/Final_Scores_ISCO08_Gmyrek_et_al_2025.csv", root);
+  const csv = readFileSync(raw, "utf8")
+    .replace(",0.75,0.61", ",0.36499999999999999,0.61")
+    .replace(",0.25,0.61", ",0.6000000000000001,0.61")
+    .replace(",0.9,0.61", ",,0.61");
+  writeFileSync(raw, csv);
+
+  const sources = readDataSources(root);
+  assert.deepEqual(checkDataSources(sources), [
+    "Raw CSV: impact for 2512-3 must be a number in [0, 1]",
+  ]);
+  assert.equal(sources.rawTasks[0].impact, 0.365);
+  assert.equal(sources.rawTasks[1].impact, 0.6);
+  assert.ok(Number.isNaN(sources.rawTasks[3].impact));
 });
 
 test("buildData produces the expected JSON shape and identical bytes across builds", (t) => {
