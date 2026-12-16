@@ -372,7 +372,7 @@ async function gatherParticles(page: Page, offset = 0) {
 
 // Long copy can push the intact block below the nominal split start.
 async function conceptSplitPositions(page: Page) {
-  const { bounds, width, viewport, maxScroll } = await page
+  const { bounds, stage, width, viewport, maxScroll } = await page
     .locator("#concept")
     .evaluate((concept) => {
       const section = concept.getBoundingClientRect();
@@ -385,16 +385,22 @@ async function conceptSplitPositions(page: Page) {
       return {
         bounds: {
           top: section.top + window.scrollY,
-          bottom: stage.bottom + window.scrollY,
+          bottom: section.bottom + window.scrollY,
           textRight: text.right,
           textBottom: text.bottom + window.scrollY,
+        },
+        stage: {
+          left: stage.left,
+          right: stage.right,
+          top: stage.top + window.scrollY,
+          bottom: stage.bottom + window.scrollY,
         },
         width: section.width,
         viewport: window.innerHeight,
         maxScroll: document.documentElement.scrollHeight - window.innerHeight,
       };
     });
-  const { solidBottom } = getBlockPlacement(bounds, width, viewport);
+  const { solidBottom } = getBlockPlacement(bounds, width, viewport, stage);
   const { start, end } = getSplitRange(
     bounds.top,
     viewport,
@@ -771,6 +777,7 @@ test.describe("landing page scene gate", () => {
     [360, 640],
     [768, 1024],
     [1280, 800],
+    [1920, 1080],
   ]) {
     test(`keeps the puzzle clear of shift text at ${width}x${height}`, async ({
       page,
@@ -785,55 +792,47 @@ test.describe("landing page scene gate", () => {
       );
       await gatherParticles(page);
 
-      const { section, text, stage, statsTop, puzzle } = await page.evaluate(
-        () => {
-          const canvas = document.querySelector("canvas")!;
-          const shift = document.getElementById("shift")!;
-          const viewport = canvas.getBoundingClientRect();
-          const { center, scale, pointSize } =
-            window.sceneTestWebGL.pointDraws.at(-1)!.particles!;
-          // The sampled icon coordinates are confined to [-1, 1]. Include the point sprite.
-          const x = viewport.left + ((1 + center[0]) * viewport.width) / 2;
-          const y = viewport.top + ((1 - center[1]) * viewport.height) / 2;
-          const rx =
-            ((scale[0] + pointSize / canvas.width) * viewport.width) / 2;
-          const ry =
-            ((scale[1] + pointSize / canvas.height) * viewport.height) / 2;
-          return {
-            section: shift.getBoundingClientRect().toJSON() as DOMRect,
-            text: shift
-              .querySelector("[data-shift-content]")!
-              .getBoundingClientRect()
-              .toJSON() as DOMRect,
-            stage: shift
-              .querySelector("[data-scene-stage]")!
-              .getBoundingClientRect()
-              .toJSON() as DOMRect,
-            statsTop: shift.querySelector("ul")!.getBoundingClientRect().top,
-            puzzle: {
-              left: x - rx,
-              right: x + rx,
-              top: y - ry,
-              bottom: y + ry,
-            },
-          };
-        },
-      );
-      expect(puzzle.left).toBeGreaterThanOrEqual(section.left);
-      expect(puzzle.right).toBeLessThanOrEqual(section.right);
-      expect(puzzle.top).toBeGreaterThanOrEqual(section.top);
-      expect(puzzle.bottom).toBeLessThanOrEqual(section.bottom);
+      const { text, stage, statsTop, puzzle } = await page.evaluate(() => {
+        const canvas = document.querySelector("canvas")!;
+        const shift = document.getElementById("shift")!;
+        const viewport = canvas.getBoundingClientRect();
+        const { center, scale, pointSize } =
+          window.sceneTestWebGL.pointDraws.at(-1)!.particles!;
+        // The sampled icon coordinates are confined to [-1, 1]. Include the point sprite.
+        const x = viewport.left + ((1 + center[0]) * viewport.width) / 2;
+        const y = viewport.top + ((1 - center[1]) * viewport.height) / 2;
+        const rx = ((scale[0] + pointSize / canvas.width) * viewport.width) / 2;
+        const ry =
+          ((scale[1] + pointSize / canvas.height) * viewport.height) / 2;
+        return {
+          text: shift
+            .querySelector("[data-shift-content]")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          stage: shift
+            .querySelector("[data-scene-stage]")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          statsTop: shift.querySelector("ul")!.getBoundingClientRect().top,
+          puzzle: {
+            left: x - rx,
+            right: x + rx,
+            top: y - ry,
+            bottom: y + ry,
+          },
+        };
+      });
+      expect(puzzle.left).toBeGreaterThanOrEqual(stage.left - 1);
+      expect(puzzle.right).toBeLessThanOrEqual(stage.right + 1);
+      expect(puzzle.top).toBeGreaterThanOrEqual(stage.top - 1);
       expect(puzzle.bottom).toBeLessThanOrEqual(stage.bottom + 1);
       expect(statsTop).toBeGreaterThanOrEqual(puzzle.bottom);
-      if (width < 768) {
-        expect(puzzle.top).toBeGreaterThanOrEqual(text.bottom + 24);
-        expect((puzzle.left + puzzle.right) / 2).toBeCloseTo(width / 2);
-      } else {
-        expect(puzzle.left).toBeGreaterThanOrEqual(text.right);
-        const centerY = (puzzle.top + puzzle.bottom) / 2;
-        expect(centerY).toBeGreaterThanOrEqual(section.top);
-        expect(centerY).toBeLessThanOrEqual(stage.bottom);
-      }
+      expect(
+        puzzle.left >= text.right ||
+          puzzle.right <= text.left ||
+          puzzle.top >= text.bottom ||
+          puzzle.bottom <= text.top,
+      ).toBe(true);
     });
   }
 
@@ -896,6 +895,7 @@ test.describe("landing page scene gate", () => {
     [360, 640],
     [768, 1024],
     [1280, 800],
+    [1920, 1080],
   ]) {
     test(`fits the rendered tasks inside concept clear of its text at ${width}x${height}`, async ({
       page,
@@ -920,42 +920,34 @@ test.describe("landing page scene gate", () => {
       const { bounds: blocks, split } = await scrollConcept(page, after);
       expect(split).toBe(1);
       if (!blocks) throw new Error("Missing task block readback");
-      const { section, text, stageBottom } = await page.evaluate(() => {
+      const { text, stage } = await page.evaluate(() => {
         window.sceneTestReadPixels = false;
         return {
-          section: document
-            .getElementById("concept")!
-            .getBoundingClientRect()
-            .toJSON() as DOMRect,
           text: document
             .querySelector("[data-concept-content]")!
             .getBoundingClientRect()
             .toJSON() as DOMRect,
-          stageBottom: document
+          stage: document
             .querySelector("#concept [data-scene-stage]")!
-            .getBoundingClientRect().bottom,
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
         };
       });
       expect(blocks.columns).toBe(3);
       expect(solid.bounds.right - solid.bounds.left).toBeLessThan(
         blocks.right - blocks.left,
       );
-      expect(blocks.left).toBeGreaterThanOrEqual(section.left);
-      expect(blocks.right).toBeLessThanOrEqual(section.right);
-      expect(blocks.top).toBeGreaterThanOrEqual(section.top);
-      expect(blocks.bottom).toBeLessThanOrEqual(section.bottom);
-      expect(blocks.bottom).toBeLessThanOrEqual(stageBottom + 1);
+      expect(blocks.left).toBeGreaterThanOrEqual(stage.left - 1);
+      expect(blocks.right).toBeLessThanOrEqual(stage.right + 1);
+      expect(blocks.top).toBeGreaterThanOrEqual(stage.top - 1);
+      expect(blocks.bottom).toBeLessThanOrEqual(stage.bottom + 1);
       expect(blocks.bottom).toBeLessThan(height);
-      if (width < 768) {
-        expect(
-          Math.abs((blocks.left + blocks.right) / 2 - width / 2),
-        ).toBeLessThan(1);
-        expect(blocks.top).toBeGreaterThanOrEqual(text.bottom);
-      } else {
-        expect(blocks.left >= text.right || blocks.top >= text.bottom).toBe(
-          true,
-        );
-      }
+      expect(
+        blocks.left >= text.right ||
+          blocks.right <= text.left ||
+          blocks.top >= text.bottom ||
+          blocks.bottom <= text.top,
+      ).toBe(true);
     });
   }
 

@@ -1,4 +1,4 @@
-import { getScenePlacement } from "./scene-placement.ts";
+import { getScenePlacement, type SceneStage } from "./scene-placement.ts";
 
 export const HERO_ICON_COUNT = 5;
 const HERO_HOLD_SECONDS = 1.8;
@@ -33,6 +33,7 @@ export function getPuzzlePlacement({
   textBottom,
   baseRadius,
   pointRadius,
+  stage,
 }: {
   width: number;
   shiftTop: number;
@@ -41,6 +42,7 @@ export function getPuzzlePlacement({
   textBottom: number;
   baseRadius: number;
   pointRadius: number;
+  stage?: SceneStage;
 }) {
   const placement = getScenePlacement({
     width,
@@ -51,6 +53,7 @@ export function getPuzzlePlacement({
     maxWidth: baseRadius * 2,
     aspect: 1,
     padding: pointRadius,
+    stage,
   });
   return { x: placement.x, y: placement.y, radius: placement.width / 2 };
 }

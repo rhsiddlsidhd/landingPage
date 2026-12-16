@@ -42,7 +42,7 @@ export function ConceptSection() {
         <div
           data-scene-stage
           aria-hidden="true"
-          className="relative h-40 md:h-auto md:min-h-64"
+          className="relative h-48 md:h-auto md:min-h-64"
         >
           <SceneFallback section="concept" />
         </div>
