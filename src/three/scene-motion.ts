@@ -8,6 +8,7 @@ import {
   HERO_ICON_COUNT,
   HERO_MORPH_SECONDS,
 } from "./hero-particle-motion";
+import { observeSceneResize } from "./scene-resize";
 import type { SceneTier } from "./tier-config";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,7 +43,8 @@ export function createSceneMotion({
   };
   const sampler = createFrameSampler();
   const cycle = gsap.timeline({ paused: true, repeat: -1 });
-  let active = false;
+  // Non-timeline triggers refresh synchronously in create(), including onRefresh.
+  let active = true;
   let disposed = false;
   let morphing = false;
   let sampling = false;
@@ -150,7 +152,6 @@ export function createSceneMotion({
       syncScroll(trigger);
     },
   });
-  scroll.disable(false);
 
   let gatherRange = { start: 0, end: 1 };
   let shiftBottom = 0;
@@ -188,13 +189,21 @@ export function createSceneMotion({
       syncGather();
     },
   });
-  gatherScroll.disable(false);
 
-  const resize = new ResizeObserver(() => {
-    scroll.refresh();
-    gatherScroll.refresh();
-  });
   const content = hero.querySelector("[data-hero-content]");
+  function observe() {
+    return observeSceneResize(
+      () => {
+        scroll.refresh();
+        gatherScroll.refresh();
+      },
+      hero,
+      threat,
+      shift,
+      content,
+    );
+  }
+  let resize = observe();
 
   return {
     state,
@@ -204,10 +213,7 @@ export function createSceneMotion({
       if (active) {
         scroll.enable(false);
         gatherScroll.enable(false);
-        resize.observe(hero);
-        if (threat) resize.observe(threat);
-        resize.observe(shift);
-        if (content) resize.observe(content);
+        resize = observe();
       } else {
         resize.disconnect();
         scroll.disable(false);

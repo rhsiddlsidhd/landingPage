@@ -1,16 +1,24 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
   Color,
   NormalBlending,
+  Sphere,
   Vector2,
   type BufferGeometry,
   type ShaderMaterial,
 } from "three";
 import { getPuzzlePlacement } from "./hero-particle-motion";
 import type { SceneMotion } from "./scene-motion";
+import { observeSceneResize } from "./scene-resize";
 import {
   particleFragmentShader,
   particleVertexShader,
@@ -47,9 +55,15 @@ export function HeroParticles({
   const invalidate = useThree((state) => state.invalidate);
   const fieldCount = Math.ceil(particleCount * 0.1);
 
+  // Tiers only decline. Keep the original buffers and shrink the draw range.
+  const [capacity] = useState(particleCount);
   const shapes = useMemo(
-    () => iconPositions.map((positions) => new BufferAttribute(positions, 2)),
-    [iconPositions],
+    () =>
+      iconPositions.map(
+        (positions) =>
+          new BufferAttribute(positions.subarray(0, capacity * 2), 2),
+      ),
+    [capacity, iconPositions],
   );
   const seeds = useMemo(() => {
     const values = new Float32Array(shapes[0].count * 3);
@@ -88,6 +102,9 @@ export function HeroParticles({
 
   useLayoutEffect(() => {
     const particleGeometry = geometry.current;
+    // Three still computes a sphere for sorting with frustum culling off.
+    // The icon coordinates are in [-1, 1]² and the shader places the points.
+    particleGeometry.boundingSphere = new Sphere(undefined, Math.SQRT2);
     particleGeometry.setAttribute("position", shapes[0]);
     particleGeometry.setAttribute("aTarget", shapes[1]);
     particleGeometry.setAttribute("aSeed", seeds);
@@ -181,13 +198,15 @@ export function HeroParticles({
       }
       invalidate();
     };
+    const observer = observeSceneResize(
+      measure,
+      hero,
+      threat,
+      content,
+      shift,
+      shiftContent,
+    );
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(hero);
-    observer.observe(threat);
-    observer.observe(content);
-    observer.observe(shift);
-    observer.observe(shiftContent);
     return () => {
       observer.disconnect();
       if (wrapper) delete wrapper.dataset.heroCloudTop;
