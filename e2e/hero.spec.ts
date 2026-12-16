@@ -84,7 +84,11 @@ test.describe("hero performance", () => {
   test("keeps hero positions stable as the scene or fallback attaches", async ({
     page,
   }, testInfo) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "load" });
+    // Take the baseline after fonts settle so only scene attach can move it.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
 
     const heading = page.locator("#hero-heading");
     const cta = page.getByRole("link", { name: ctaName, exact: true });
