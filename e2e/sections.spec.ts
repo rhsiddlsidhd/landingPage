@@ -34,9 +34,11 @@ test("serves the final values, sources, and A3 chart in the landing HTML", async
     } else {
       expect(html).toMatch(
         new RegExp(
-          `<span[^>]* data-count-to="${countTo}"[^>]*>${countTo}</span>%</p>`,
+          `<span[^>]* data-count-to="${countTo}"[^>]*>${countTo}</span>%</span>`,
         ),
       );
+      // Screen readers get the final value only.
+      expect(html).toContain(`<span class="sr-only">${value}</span>`);
     }
     expect(html).toContain(source);
   }
@@ -71,8 +73,8 @@ test("keeps both final percentages visible with reduced motion", async ({
 }) => {
   await page.goto("/");
   const samples = await page.locator("#threat").evaluate(async (section) => {
-    const a3 = section.querySelector('[data-stat-id="A3"] p');
-    const a4 = section.querySelector('[data-stat-id="A4"] p');
+    const a3 = section.querySelector('[data-stat-id="A3"] p [aria-hidden]');
+    const a4 = section.querySelector('[data-stat-id="A4"] p [aria-hidden]');
     const values = new Set<string>();
     const sample = () => values.add(`${a3?.textContent}|${a4?.textContent}`);
 
@@ -124,8 +126,9 @@ test.describe("without JavaScript", () => {
   test("shows all six stat values", async ({ page }) => {
     await page.goto("/");
     for (const { id, value } of stats) {
-      const card = page.locator(`[data-stat-id="${id}"]`);
-      await expect(card.getByText(value, { exact: true })).toBeVisible();
+      const number = page.locator(`[data-stat-id="${id}"] p`).first();
+      await expect(number).toBeVisible();
+      await expect(number).toContainText(value);
     }
   });
 });

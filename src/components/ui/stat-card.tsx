@@ -45,10 +45,14 @@ export function StatCard({
           value
         ) : (
           <>
-            <span className="inline-block" data-count-to={countTo}>
-              {countTo}
+            {/* Screen readers get the final value, not the animated digits. */}
+            <span aria-hidden="true">
+              <span className="inline-block" data-count-to={countTo}>
+                {countTo}
+              </span>
+              {suffix}
             </span>
-            {suffix}
+            <span className="sr-only">{value}</span>
           </>
         )}
       </p>
