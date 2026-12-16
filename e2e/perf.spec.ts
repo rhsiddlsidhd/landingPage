@@ -105,8 +105,8 @@ for (const { url, slug, requestedTier, hardware } of [
   { url: "/", slug: "home-3d-tier2", requestedTier: 2, hardware: 6 },
   { url: "/", slug: "home-3d-tier3", requestedTier: 3, hardware: 8 },
   {
-    url: "/jobs?j=secondary-teacher,software-developer",
-    slug: "secondary-teacher-vs-software-developer",
+    url: "/jobs?j=nurse,secondary-teacher",
+    slug: "nurse-vs-secondary-teacher",
   },
 ]) {
   const home3d = requestedTier !== undefined;
