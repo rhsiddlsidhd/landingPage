@@ -105,7 +105,7 @@ for (const { url, slug, requestedTier, hardware } of [
   { url: "/", slug: "home-3d-tier2", requestedTier: 2, hardware: 6 },
   { url: "/", slug: "home-3d-tier3", requestedTier: 3, hardware: 8 },
   {
-    url: "/vs/secondary-teacher-vs-software-developer",
+    url: "/jobs?j=secondary-teacher,software-developer",
     slug: "secondary-teacher-vs-software-developer",
   },
 ]) {
@@ -269,7 +269,7 @@ test("compares a doctor and a nurse from the landing page", async ({
   }
 
   await compare.getByRole("button", { name: "비교하기", exact: true }).click();
-  await expect(page).toHaveURL(/\/vs\/doctor-vs-nurse$/);
+  await expect(page).toHaveURL("/jobs?j=doctor,nurse");
   for (const name of ["의사", "간호사"]) {
     await expect(
       page.getByRole("heading", { name, exact: true }),

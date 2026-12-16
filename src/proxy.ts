@@ -10,7 +10,7 @@ const knownSlugs = new Set(jobs.map(({ slug }) => slug));
 const PAIR_NOT_FOUND_PATH = "/pair-not-found";
 
 export function proxy(request: NextRequest) {
-  const decision = decidePairRoute(request.nextUrl.pathname, knownSlugs);
+  const decision = decidePairRoute(request.nextUrl, knownSlugs);
 
   if (decision.kind === "not-found") {
     return NextResponse.rewrite(new URL(PAIR_NOT_FOUND_PATH, request.url), {
@@ -18,11 +18,12 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  if (decision.kind === "redirect") {
-    const target = request.nextUrl.clone();
-    target.pathname = decision.location;
+  if (decision.kind === "rewrite") {
+    return NextResponse.rewrite(new URL(decision.location, request.url));
+  }
 
-    return NextResponse.redirect(target, {
+  if (decision.kind === "redirect") {
+    return NextResponse.redirect(new URL(decision.location, request.url), {
       status: 308,
       headers: { "x-pair-check": "308" },
     });
@@ -31,4 +32,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: "/vs/:path*" };
+export const config = { matcher: ["/jobs", "/vs/:path*", "/results/:path*"] };

@@ -183,26 +183,26 @@ const landingChunks = reachableChunks(
 );
 if (!toolChunks?.every((chunk) => landingChunks.has(chunk))) {
   console.log(
-    "FAIL /vs/* search code: reachability walk cannot see compare tool from /",
+    "FAIL /results/* search code: reachability walk cannot see compare tool from /",
   );
-  failures.push("/vs/* search code");
+  failures.push("/results/* search code");
 }
 
 const resultPages = Object.entries(routes).filter(
-  ([page, route]) => page.endsWith("/page") && route.startsWith("/vs/"),
+  ([page, route]) => page.endsWith("/page") && route.startsWith("/results/"),
 );
 if (resultPages.length === 0) {
-  console.log("skip /vs/* search code: no /vs/* pages in build");
+  console.log("skip /results/* search code: no /results/* pages in build");
 } else {
   if (![...sources.values()].some(isJobSearch)) {
     console.log(
-      "FAIL /vs/* search code: could not identify the job-search.ts marker",
+      "FAIL /results/* search code: could not identify the job-search.ts marker",
     );
-    failures.push("/vs/* search code");
+    failures.push("/results/* search code");
   }
   for (const [page, route] of resultPages) {
     const entries = pageEntries(page, build, readClientManifest(page));
-    // The /vs walk intentionally includes deferred imports.
+    // The /results walk intentionally includes deferred imports.
     const searchChunks = [...reachableChunks(entries, sources)].filter(
       (chunk) => {
         const source = sources.get(chunk);

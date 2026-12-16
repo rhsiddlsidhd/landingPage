@@ -5,11 +5,29 @@ import { decidePairRoute } from "./pair-route.ts";
 
 const known = new Set(["doctor", "nurse", "software-developer", "hairdresser"]);
 
-for (const pathname of [
+function decide(path: string) {
+  return decidePairRoute(new URL(path, "https://example.com"), known);
+}
+
+for (const path of [
+  "/jobs",
+  "/jobs?other=doctor",
+  "/jobs?j=",
+  "/jobs?j=,",
+  "/jobs?j=nurse,",
+  "/jobs?j=doctor,,nurse",
+  "/jobs?j=doctor,hairdresser,nurse,software-developer",
+  "/jobs?j=nurse,nurse",
+  "/jobs?j=nurse,%20nurse",
+  "/jobs?j=unknown",
+  "/jobs?j=unknown&j=nurse",
+  "/jobs?j=nurse,unknown",
+  "/jobs?j=Nurse",
+  "/jobs?j=doc+tor",
+  "/jobs?j=doctor-vs-nurse",
   "/vs",
   "/vs/",
   "/vs/software-developer-vs-unknown",
-  "/vs/software-developer",
   "/vs/doctor-vs-hairdresser-vs-nurse-vs-software-developer",
   "/vs/nurse-vs-nurse",
   "/vs/Nurse-vs-doctor",
@@ -19,48 +37,81 @@ for (const pathname of [
   "/vs/doctor-vs-nur_se",
   "/vs/doctor-vs-%6Eurse",
   "/vs/doctor-vs-nurse/extra",
-  "/vs/doctor-vs-nurse/opengraph-image/card/extra",
+  "/vs/doctor-vs-nurse/opengraph-image/card",
   "/vs//opengraph-image",
   "/vs/nurse-vs-unknown/opengraph-image",
-  "/vs/nurse-vs-nurse/opengraph-image/card",
+  "/vs/nurse-vs-nurse/opengraph-image",
+  "/results",
+  "/results/unknown",
+  "/results/doctor,nurse",
+  "/results/nurse-vs-doctor",
+  "/results/doctor-vs-doctor",
+  "/results/doctor-vs-hairdresser-vs-nurse-vs-software-developer",
+  "/results/nurse-vs-doctor/opengraph-image",
+  "/results/unknown/opengraph-image",
+  "/results/nurse/opengraph-image/card",
+  "/results/nurse/extra",
 ]) {
-  test(`rejects ${pathname}`, () => {
-    assert.deepEqual(decidePairRoute(pathname, known), { kind: "not-found" });
+  test(`rejects ${path}`, () => {
+    assert.deepEqual(decide(path), { kind: "not-found" });
   });
 }
 
-for (const pathname of [
-  "/vs/doctor-vs-nurse",
-  "/vs/doctor-vs-nurse-vs-software-developer",
-  "/vs/doctor-vs-nurse/",
-  "/vs/doctor-vs-nurse/opengraph-image",
-  "/vs/doctor-vs-nurse/opengraph-image/card",
+for (const [path, location] of [
+  ["/jobs?j=nurse", "/results/nurse"],
+  ["/jobs?j=doctor,nurse", "/results/doctor-vs-nurse"],
+  ["/jobs?j=doctor%2Cnurse", "/results/doctor-vs-nurse"],
+  [
+    "/jobs?j=doctor,nurse,software-developer",
+    "/results/doctor-vs-nurse-vs-software-developer",
+  ],
 ]) {
-  test(`passes through ${pathname}`, () => {
-    assert.deepEqual(decidePairRoute(pathname, known), { kind: "next" });
+  test(`rewrites ${path} to a canonical result`, () => {
+    assert.deepEqual(decide(path), { kind: "rewrite", location });
+    assert.deepEqual(decide(location), { kind: "next" });
   });
 }
 
-for (const [pathname, location] of [
-  ["/vs/nurse-vs-doctor", "/vs/doctor-vs-nurse"],
+for (const path of [
+  "/results/nurse/opengraph-image",
+  "/results/doctor-vs-nurse/opengraph-image",
+  "/results/doctor-vs-nurse-vs-software-developer/opengraph-image",
+]) {
+  test(`passes through ${path}`, () => {
+    assert.deepEqual(decide(path), { kind: "next" });
+  });
+}
+
+for (const [path, location] of [
+  ["/jobs?j=nurse,doctor", "/jobs?j=doctor,nurse"],
+  [
+    "/jobs?j=software-developer,nurse,doctor",
+    "/jobs?j=doctor,nurse,software-developer",
+  ],
+  ["/jobs?j=doctor,%20nurse", "/jobs?j=doctor,nurse"],
+  ["/jobs?j=+nurse+", "/jobs?j=nurse"],
+  ["/jobs?j=nurse&ref=test", "/jobs?j=nurse"],
+  ["/jobs?ref=test&j=nurse,doctor", "/jobs?j=doctor,nurse"],
+  ["/jobs?j=nurse&j=doctor", "/jobs?j=nurse"],
+  ["/vs/nurse", "/jobs?j=nurse"],
+  ["/vs/doctor-vs-nurse", "/jobs?j=doctor,nurse"],
+  ["/vs/nurse-vs-doctor?ref=test", "/jobs?j=doctor,nurse"],
   [
     "/vs/software-developer-vs-nurse-vs-doctor",
-    "/vs/doctor-vs-nurse-vs-software-developer",
+    "/jobs?j=doctor,nurse,software-developer",
   ],
-  ["/vs/nurse-vs-doctor/", "/vs/doctor-vs-nurse"],
+  ["/vs/nurse-vs-doctor/", "/jobs?j=doctor,nurse"],
+  ["/vs/nurse/opengraph-image", "/results/nurse/opengraph-image"],
+  [
+    "/vs/doctor-vs-nurse/opengraph-image",
+    "/results/doctor-vs-nurse/opengraph-image",
+  ],
   [
     "/vs/nurse-vs-doctor/opengraph-image",
-    "/vs/doctor-vs-nurse/opengraph-image",
-  ],
-  [
-    "/vs/nurse-vs-doctor/opengraph-image/card/",
-    "/vs/doctor-vs-nurse/opengraph-image/card",
+    "/results/doctor-vs-nurse/opengraph-image",
   ],
 ]) {
-  test(`redirects ${pathname} to ${location}`, () => {
-    assert.deepEqual(decidePairRoute(pathname, known), {
-      kind: "redirect",
-      location,
-    });
+  test(`redirects ${path} to ${location}`, () => {
+    assert.deepEqual(decide(path), { kind: "redirect", location });
   });
 }

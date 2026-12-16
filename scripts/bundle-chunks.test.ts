@@ -20,8 +20,8 @@ test("empty HTML includes whitespace-only content", () => {
 test("a concrete page covers a dynamic route with the same segments", () => {
   assert.deepEqual(
     uncoveredDynamicRoutes(
-      ["/vs/[pair]", "/[locale]/vs/[pair]"],
-      ["/vs/doctor-vs-nurse", "/ko/vs/doctor-vs-nurse"],
+      ["/results/[pair]", "/[locale]/results/[pair]"],
+      ["/results/doctor-vs-nurse", "/ko/results/doctor-vs-nurse"],
     ),
     [],
   );
@@ -30,10 +30,17 @@ test("a concrete page covers a dynamic route with the same segments", () => {
 test("missing concrete result pages leave the dynamic route uncovered", () => {
   assert.deepEqual(
     uncoveredDynamicRoutes(
-      ["/vs/[pair]", "/empty"],
-      ["/", "/vs", "/vs/", "/vs/a/b", "/vs/[other]", "/jobs/doctor-vs-nurse"],
+      ["/results/[pair]", "/empty"],
+      [
+        "/",
+        "/results",
+        "/results/",
+        "/results/a/b",
+        "/results/[other]",
+        "/jobs/doctor-vs-nurse",
+      ],
     ),
-    ["/vs/[pair]"],
+    ["/results/[pair]"],
   );
 });
 

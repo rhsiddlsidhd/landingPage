@@ -13,14 +13,14 @@ import {
 import { getJobDetail } from "@/lib/job-data";
 import { formatPairTitle } from "@/lib/pair-title";
 import { parsePair } from "@/lib/pair";
-import { getPopularPairs } from "@/lib/popular-pairs";
+import { getPopularResults } from "@/lib/popular-pairs";
 import type { Slug } from "@/lib/types";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return getPopularPairs();
+  return getPopularResults();
 }
 
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
@@ -32,9 +32,9 @@ export default async function PairImage({
 }) {
   const { pair: raw } = await params;
   const pair = parsePair(raw, knownSlugs);
-  if (!pair.ok) notFound();
+  if (!pair.ok || !pair.isCanonical) notFound();
 
-  const bytes = await renderPairPng([...pair.slugs].sort());
+  const bytes = await renderPairPng(pair.slugs);
   return new Response(bytes, { headers: { "content-type": contentType } });
 }
 

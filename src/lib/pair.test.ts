@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canonicalPair, isSlug, parsePair } from "./pair.ts";
+import {
+  canonicalPair,
+  isSlug,
+  jobsPath,
+  parsePair,
+  resultsPath,
+} from "./pair.ts";
 
 const known = new Set(["developer", "nurse", "web-designer", "writer"]);
 
 for (const slugs of [
+  ["nurse"],
   ["developer", "nurse"],
   ["developer", "nurse", "web-designer"],
 ]) {
@@ -17,10 +24,20 @@ for (const slugs of [
       canonical: raw,
       isCanonical: true,
     });
+    const query = slugs.join(",");
+    assert.deepEqual(parsePair(query, known, "query"), parsePair(raw, known));
+    assert.equal(jobsPath(raw), `/jobs?j=${query}`);
+    assert.equal(resultsPath(raw), `/results/${raw}`);
   });
 }
 
-test("parsePair returns the canonical target for a 308 redirect", () => {
+test("parsePair returns the canonical internal segment for either format", () => {
+  assert.deepEqual(parsePair(" nurse, developer ", known, "query"), {
+    ok: true,
+    slugs: ["nurse", "developer"],
+    canonical: "developer-vs-nurse",
+    isCanonical: false,
+  });
   assert.deepEqual(parsePair("nurse-vs-developer", known), {
     ok: true,
     slugs: ["nurse", "developer"],
@@ -36,7 +53,6 @@ test("parsePair returns the canonical target for a 308 redirect", () => {
 });
 
 for (const [raw, reason] of [
-  ["developer", "count"],
   ["developer-vs-nurse-vs-web-designer-vs-writer", "count"],
   ["missing-vs-developer-vs-developer-vs-nurse", "count"],
   ["developer-vs-nurse-vs-web-designer-vs-writer-vs-missing", "count"],
@@ -57,6 +73,19 @@ for (const [raw, reason] of [
 ]) {
   test(`parsePair rejects ${JSON.stringify(raw)} as ${reason}`, () => {
     assert.deepEqual(parsePair(raw, known), { ok: false, reason });
+  });
+}
+
+for (const [raw, reason] of [
+  ["", "malformed"],
+  ["developer,,nurse", "malformed"],
+  ["developer-vs-nurse", "malformed"],
+  ["developer,nurse,web-designer,writer", "count"],
+  ["nurse, nurse", "duplicate"],
+  ["missing", "unknown-slug"],
+]) {
+  test(`rejects query ${JSON.stringify(raw)} as ${reason}`, () => {
+    assert.deepEqual(parsePair(raw, known, "query"), { ok: false, reason });
   });
 }
 

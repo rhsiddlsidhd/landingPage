@@ -1,43 +1,45 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { OG_SIZE } from "@/components/og/og-frame";
 import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
 import { formatPairTitle } from "@/lib/pair-title";
-import { parsePair } from "@/lib/pair";
-import { getPopularPairs } from "@/lib/popular-pairs";
+import { jobsPath, parsePair, resultsPath } from "@/lib/pair";
+import { getPopularResults } from "@/lib/popular-pairs";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
 
-// Unlisted pairs also serve complete HTML on their first request.
+// Unlisted results also serve complete HTML on their first request.
 export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
-  return getPopularPairs();
+  return getPopularResults();
 }
 
 function validatePair(raw: string) {
   const pair = parsePair(raw, knownSlugs);
-  if (!pair.ok) notFound();
-  if (!pair.isCanonical) permanentRedirect(`/vs/${pair.canonical}`);
+  if (!pair.ok || !pair.isCanonical) notFound();
   return pair;
 }
 
 export async function generateMetadata({
   params,
-}: PageProps<"/vs/[pair]">): Promise<Metadata> {
+}: PageProps<"/results/[pair]">): Promise<Metadata> {
   const { pair: raw } = await params;
   const { canonical, slugs } = validatePair(raw);
-  const url = `/vs/${canonical}`;
+  const url = jobsPath(canonical);
   const alternates = { canonical: url };
 
   try {
     const jobs = await Promise.all(slugs.map(getJobDetail));
     const names = jobs.map(({ name }) => name);
     const title = formatPairTitle(names);
-    const description = `${names.join(" · ")}의 평균 AI 영향도와 업무별 점수를 비교해 보세요.`;
+    const description =
+      names.length === 1
+        ? `${names[0]}의 평균 AI 영향도와 업무별 점수를 확인해 보세요.`
+        : `${names.join(" · ")}의 평균 AI 영향도와 업무별 점수를 비교해 보세요.`;
 
     return {
       title,
@@ -52,7 +54,8 @@ export async function generateMetadata({
         description,
         images: [
           {
-            url: new URL(`${url}/opengraph-image`, SITE_URL).href,
+            url: new URL(`${resultsPath(canonical)}/opengraph-image`, SITE_URL)
+              .href,
             alt: title,
             type: "image/png",
             ...OG_SIZE,
@@ -68,11 +71,13 @@ export async function generateMetadata({
   }
 }
 
-export default async function ResultPage({ params }: PageProps<"/vs/[pair]">) {
+export default async function ResultPage({
+  params,
+}: PageProps<"/results/[pair]">) {
   const { pair: raw } = await params;
   const { canonical, slugs } = validatePair(raw);
   const jobs = await Promise.all(slugs.map(getJobDetail));
-  const shareUrl = new URL(`/vs/${canonical}`, SITE_URL).href;
+  const shareUrl = new URL(jobsPath(canonical), SITE_URL).href;
   const shareTitle = formatPairTitle(jobs.map(({ name }) => name));
 
   return (
