@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
+import { tierConfig } from "../src/three/tier-config.ts";
 import {
   calculateFrameStats,
   FRAME_P95_LIMIT_MS,
@@ -82,16 +83,18 @@ async function measureScroll(page: Page) {
   }, SCROLL_DURATION_MS);
 }
 
-for (const { url, slug } of [
+for (const { url, slug, requestedTier, hardware } of [
   { url: "/", slug: "home" },
-  { url: "/", slug: "home-3d" },
+  { url: "/", slug: "home-3d-tier1", requestedTier: 1, hardware: 4 },
+  { url: "/", slug: "home-3d-tier2", requestedTier: 2, hardware: 6 },
+  { url: "/", slug: "home-3d-tier3", requestedTier: 3, hardware: 8 },
   {
     url: "/vs/secondary-teacher-vs-software-developer",
     slug: "secondary-teacher-vs-software-developer",
   },
 ]) {
-  const home3d = slug === "home-3d";
-  const scenario = home3d ? `${url} (home-3d)` : url;
+  const home3d = requestedTier !== undefined;
+  const scenario = home3d ? `${url} (home-3d tier ${requestedTier})` : url;
   test(`scrolls ${scenario} to the bottom in 10 seconds`, async ({
     page,
     browser,
@@ -107,6 +110,14 @@ for (const { url, slug } of [
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "deviceMemory", { value: 2 });
       });
+    } else if (hardware !== undefined) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.addInitScript((value) => {
+        Object.defineProperty(navigator, "deviceMemory", { get: () => value });
+        Object.defineProperty(navigator, "hardwareConcurrency", {
+          get: () => value,
+        });
+      }, hardware);
     }
     const response = await page.goto(url, { waitUntil: "load" });
     expect(response?.ok()).toBe(true);
@@ -128,7 +139,7 @@ for (const { url, slug } of [
     await settleAtTop(page);
     const { timestamps, reachedBottom } = await measureScroll(page);
     const frameStats = calculateFrameStats(timestamps);
-    const scene = home3d
+    const sceneState = home3d
       ? await page.evaluate(
           ({ canvasSelector, fallbackSelector }) => {
             const canvas = document.querySelector(canvasSelector);
@@ -147,6 +158,16 @@ for (const { url, slug } of [
           { canvasSelector: SCENE_CANVAS, fallbackSelector: HERO_FALLBACK },
         )
       : undefined;
+    const finalTier = Number(sceneState?.tier);
+    const scene = sceneState && {
+      requestedTier,
+      ...sceneState,
+      particleCount:
+        sceneState.mode === "3d" &&
+        (finalTier === 1 || finalTier === 2 || finalTier === 3)
+          ? tierConfig[finalTier].particleCount
+          : null,
+    };
     const result = {
       url: page.url(),
       project,
@@ -174,7 +195,12 @@ for (const { url, slug } of [
 
     expect.soft(reachedBottom).toBe(true);
     // SwiftShader under CPU throttling cannot represent device GPU performance (ADR-0025).
-    if (home3d) return;
+    if (home3d) {
+      // Frame stats are record-only, but the forced tier must take effect.
+      expect.soft(sceneState?.mode).toBe("3d");
+      expect.soft(sceneState?.tier).toBe(String(requestedTier));
+      return;
+    }
     expect.soft(frameStats.frames).toBeGreaterThanOrEqual(MIN_FRAMES);
     if (cpuThrottle !== null) {
       expect.soft(frameStats.p95).toBeLessThanOrEqual(FRAME_P95_LIMIT_MS);
