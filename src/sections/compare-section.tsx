@@ -13,7 +13,7 @@ export function CompareSection() {
           관심 직업 3개, 나란히 놓고 보자.
         </h2>
         <p className="mt-3 text-base text-light-secondary">
-          2~3개를 고르면 업무 블록별 AI 영향도를 비교해 줘요.
+          1~3개를 고르면 업무 블록별 AI 영향도를 보여 줘요.
         </p>
         <CompareLazy />
       </div>

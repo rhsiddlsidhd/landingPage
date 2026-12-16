@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const resultUrl = "/vs/doctor-vs-nurse";
+const resultUrl = "/jobs?j=doctor,nurse";
 const resultTitle = "의사 vs 간호사, AI 영향도는?";
 const scorePattern = /^(?:0|1)\.\d{2}$/;
 const complete = "공유 완료";
@@ -50,7 +50,7 @@ test("renders three job cards without horizontal overflow at 360px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto("/vs/doctor-vs-nurse-vs-software-developer");
+  await page.goto("/jobs?j=doctor,nurse,software-developer");
   await expect(page).toHaveTitle(
     "의사 vs 간호사 vs 소프트웨어 개발자, AI 영향도는?",
   );
@@ -108,17 +108,19 @@ for (const { name, share, copyFails, status, calls } of [
         Object.defineProperty(window, "__shareCalls", { value: calls });
         Object.defineProperty(navigator, "share", {
           value: share
-            ? async ({ title }: ShareData) => {
+            ? async ({ title, url }: ShareData) => {
                 calls.push("share");
                 Reflect.set(window, "__shareTitle", title);
+                Reflect.set(window, "__shareUrl", url);
                 if (share !== "resolve") throw new DOMException(share, share);
               }
             : undefined,
         });
         Object.defineProperty(navigator, "clipboard", {
           value: {
-            async writeText() {
+            async writeText(url: string) {
               calls.push("clipboard");
+              Reflect.set(window, "__shareUrl", url);
               if (copyFails) {
                 throw new DOMException("Clipboard blocked", "NotAllowedError");
               }
@@ -139,6 +141,9 @@ for (const { name, share, copyFails, status, calls } of [
     const readCalls = () =>
       page.evaluate(() => Reflect.get(window, "__shareCalls"));
     await expect.poll(readCalls).toEqual(calls);
+    expect(await page.evaluate(() => Reflect.get(window, "__shareUrl"))).toBe(
+      `https://ai-jobs-vs.vercel.app${resultUrl}`,
+    );
     if (share) {
       expect(
         await page.evaluate(() => Reflect.get(window, "__shareTitle")),

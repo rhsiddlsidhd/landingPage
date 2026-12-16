@@ -5,7 +5,7 @@
       "startServerReadyPattern": "Ready",
       "url": [
         "http://localhost:3000/",
-        "http://localhost:3000/vs/secondary-teacher-vs-software-developer"
+        "http://localhost:3000/jobs?j=secondary-teacher,software-developer"
       ],
       "numberOfRuns": 3
     },

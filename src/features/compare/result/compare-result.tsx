@@ -63,19 +63,27 @@ export function CompareResult({
   shareTitle: string;
 }) {
   const sameIscoPairs = getSameIscoPairs(jobs);
-  const columns =
-    jobs.length === 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2";
+  const single = jobs.length === 1;
+  const columns = single
+    ? "grid-cols-1"
+    : jobs.length === 3
+      ? "md:grid-cols-2 xl:grid-cols-3"
+      : "md:grid-cols-2";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 wrap-anywhere sm:px-6 sm:py-12">
-      <h1 className="text-3xl font-bold sm:text-4xl">직업별 AI 영향도 비교</h1>
+    <main
+      className={`mx-auto ${single ? "max-w-2xl" : "max-w-7xl"} px-4 py-8 wrap-anywhere sm:px-6 sm:py-12`}
+    >
+      <h1 className="text-3xl font-bold sm:text-4xl">
+        {single ? shareTitle : "직업별 AI 영향도 비교"}
+      </h1>
       <ShareActions url={shareUrl} title={shareTitle}>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Full navigation keeps the result body free of client JS. */}
         <a
           href="/#compare"
           className="inline-flex min-h-11 min-w-11 items-center rounded-lg border border-lime bg-transparent px-4 font-semibold text-lime hover:bg-lime/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime active:bg-lime/20"
         >
-          다른 직업 비교하기
+          {single ? "다른 직업 고르기" : "다른 직업 비교하기"}
         </a>
       </ShareActions>
       {sameIscoPairs.length > 0 && (

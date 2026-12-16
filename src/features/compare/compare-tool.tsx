@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { canonicalPair, isSlug } from "@/lib/pair";
+import { canonicalPair, isSlug, jobsPath } from "@/lib/pair";
 import type { JobIndexEntry } from "@/lib/types";
 import { searchJobs } from "./job-search";
 
@@ -48,7 +48,7 @@ export default function CompareTool() {
   }, [attempt]);
 
   const atLimit = selected.length === 3;
-  const canCompare = selected.length >= 2;
+  const canCompare = selected.length >= 1;
   const indexReady = Array.isArray(index);
   const selectedSlugs = useMemo(
     () => new Set(selected.map((job) => job.slug)),
@@ -336,7 +336,7 @@ export default function CompareTool() {
           {atLimit
             ? "직업은 최대 3개까지 고를 수 있어요."
             : !canCompare
-              ? "직업을 2개 이상 골라 주세요."
+              ? "직업을 1개 이상 골라 주세요."
               : ""}
         </p>
         <button
@@ -344,11 +344,11 @@ export default function CompareTool() {
           disabled={!canCompare}
           aria-describedby={!canCompare ? `${id}-selection-status` : undefined}
           onClick={() =>
-            router.push(`/vs/${canonicalPair([...selectedSlugs])}`)
+            router.push(jobsPath(canonicalPair([...selectedSlugs])))
           }
           className={`mt-2 w-full sm:w-auto ${actionButton}`}
         >
-          비교하기
+          {selected.length === 1 ? "결과 보기" : "비교하기"}
         </button>
       </div>
     </div>

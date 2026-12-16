@@ -3,7 +3,7 @@ import { canonicalPair, isSlug } from "./pair.ts";
 
 const POPULAR_JOB_COUNT = 6;
 
-export function getPopularPairs() {
+export function getPopularResults() {
   const rankedJobs: readonly { slug: string; popularRank?: number }[] =
     jobsIndex;
   const popularJobs = rankedJobs
@@ -13,9 +13,10 @@ export function getPopularPairs() {
     .sort((a, b) => a.popularRank - b.popularRank)
     .slice(0, POPULAR_JOB_COUNT);
 
-  return popularJobs.flatMap(({ slug }, index) =>
-    popularJobs.slice(index + 1).map((other) => ({
+  return popularJobs.flatMap(({ slug }, index) => [
+    { pair: slug },
+    ...popularJobs.slice(index + 1).map((other) => ({
       pair: canonicalPair([slug, other.slug]),
     })),
-  );
+  ]);
 }

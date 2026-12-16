@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import jobsIndex from "../data/jobs-index.json" with { type: "json" };
 import { parsePair } from "./pair.ts";
-import { getPopularPairs } from "./popular-pairs.ts";
+import { getPopularResults } from "./popular-results.ts";
 
-test("the six most popular jobs produce 15 distinct canonical pairs", () => {
+test("the six most popular jobs produce six singles and 15 distinct canonical pairs", () => {
   const rankedJobs: readonly { slug: string; popularRank?: number }[] =
     jobsIndex;
   const popularSlugs = new Set(
@@ -12,11 +12,15 @@ test("the six most popular jobs produce 15 distinct canonical pairs", () => {
       .filter(({ popularRank }) => popularRank != null && popularRank <= 6)
       .map(({ slug }) => slug),
   );
-  const pairs = getPopularPairs().map(({ pair }) => pair);
+  const results = getPopularResults().map(({ pair }) => pair);
 
   assert.equal(popularSlugs.size, 6);
+  assert.equal(results.length, 21);
+  assert.equal(new Set(results).size, 21);
+  const singles = results.filter((pair) => popularSlugs.has(pair));
+  assert.deepEqual(new Set(singles), popularSlugs);
+  const pairs = results.filter((pair) => !popularSlugs.has(pair));
   assert.equal(pairs.length, 15);
-  assert.equal(new Set(pairs).size, 15);
   for (const pair of pairs) {
     const parsed = parsePair(pair, popularSlugs);
     assert.ok(
