@@ -1,5 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { WebGLRenderer, type WebGLRendererParameters } from "three";
 import { HeroParticles } from "./hero-particles";
 import type { createSceneMotion, SceneMotion } from "./scene-motion";
 import { sceneStore } from "./scene-store";
@@ -9,6 +10,15 @@ type SceneCanvasProps = {
   createMotion: typeof createSceneMotion;
   iconPositions: readonly Float32Array[];
 };
+
+async function createRenderer(defaults: WebGLRendererParameters) {
+  const renderer = new WebGLRenderer({ ...defaults, antialias: false });
+  renderer.debug.onShaderError = sceneStore.fallback;
+  // R3F mounts synchronously for a synchronous factory. It owns and releases
+  // the renderer even if the root unmounts while this promise is pending.
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+  return renderer;
+}
 
 function WatchContextLoss() {
   const renderer = useThree((state) => state.gl);
@@ -26,34 +36,54 @@ function WatchContextLoss() {
 function SceneParticles({
   createMotion,
   iconPositions,
+  onReady,
   sceneVisible,
   tier,
-}: SceneCanvasProps & { sceneVisible: boolean; tier: SceneTier }) {
+}: SceneCanvasProps & {
+  onReady: (ready: boolean) => void;
+  sceneVisible: boolean;
+  tier: SceneTier;
+}) {
   const invalidate = useThree((state) => state.invalidate);
+  const get = useThree((state) => state.get);
   const motion = useRef<SceneMotion | null>(null);
 
   useLayoutEffect(() => {
     const hero = document.getElementById("hero");
     const threat = document.getElementById("threat");
     const shift = document.getElementById("shift");
-    const { tier } = sceneStore.getSnapshot();
-    if (!hero || !shift || tier === 0) return;
+    if (sceneStore.getSnapshot().tier === 0) return;
+    if (!hero || !shift) return sceneStore.fallback();
 
-    const controller = createMotion({
-      invalidate,
-      hero,
-      threat,
-      shift,
-      tier,
-      onDecline: sceneStore.decline,
-      onFallback: sceneStore.fallback,
-    });
-    motion.current = controller;
+    // Submit the shaders now. Let the driver link while the next task
+    // measures scroll ranges, before the first draw queries the program.
+    const { gl, scene, camera } = get();
+    gl.compile(scene, camera);
+    const task = window.setTimeout(() => {
+      const { tier, sceneVisible } = sceneStore.getSnapshot();
+      if (tier === 0) return;
+      try {
+        motion.current = createMotion({
+          invalidate,
+          hero,
+          threat,
+          shift,
+          tier,
+          onDecline: sceneStore.decline,
+          onFallback: sceneStore.fallback,
+        });
+        motion.current.setActive(sceneVisible);
+        onReady(true);
+      } catch {
+        sceneStore.fallback();
+      }
+    }, 0);
     return () => {
-      controller.dispose();
+      window.clearTimeout(task);
+      motion.current?.dispose();
       motion.current = null;
     };
-  }, [createMotion, invalidate]);
+  }, [createMotion, get, invalidate, onReady]);
 
   useLayoutEffect(() => {
     motion.current?.setTier(tier);
@@ -71,6 +101,7 @@ function SceneParticles({
 }
 
 export default function SceneCanvas(props: SceneCanvasProps) {
+  const [ready, setReady] = useState(false);
   const { tier, sceneVisible } = useSyncExternalStore(
     sceneStore.subscribe,
     sceneStore.getSnapshot,
@@ -86,12 +117,17 @@ export default function SceneCanvas(props: SceneCanvasProps) {
     >
       <Canvas
         dpr={dpr}
-        frameloop={sceneVisible ? "demand" : "never"}
-        gl={{ antialias: false }}
+        frameloop={sceneVisible && ready ? "demand" : "never"}
+        gl={createRenderer}
         resize={{ scroll: false }}
       >
         <WatchContextLoss />
-        <SceneParticles {...props} sceneVisible={sceneVisible} tier={tier} />
+        <SceneParticles
+          {...props}
+          onReady={setReady}
+          sceneVisible={sceneVisible}
+          tier={tier}
+        />
       </Canvas>
     </div>
   );

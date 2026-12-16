@@ -13,16 +13,21 @@ import { sceneStore } from "./scene-store";
 
 async function loadIconPositions(signal: AbortSignal) {
   const { pointCount, icons } = particleManifest;
+  const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+  const length = pointCount * 2;
   return Promise.all(
     icons.map(async ({ name, path }) => {
       const response = await fetch(path, { signal });
       if (!response.ok) throw new Error(`Could not load ${name} particles.`);
 
-      const source = new DataView(await response.arrayBuffer());
-      const positions = new Float32Array(pointCount * 2);
-      if (source.byteLength !== positions.byteLength) {
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength !== length * Float32Array.BYTES_PER_ELEMENT) {
         throw new Error(`Invalid ${name} particle data size.`);
       }
+      if (littleEndian) return new Float32Array(buffer);
+
+      const source = new DataView(buffer);
+      const positions = new Float32Array(length);
       for (let i = 0; i < positions.length; i++) {
         positions[i] = source.getFloat32(
           i * Float32Array.BYTES_PER_ELEMENT,
