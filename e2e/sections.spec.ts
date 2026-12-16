@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { serverHtml } from "./server-html.ts";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -22,12 +23,7 @@ const stats = [
 test("serves the final values, sources, and A3 chart in the landing HTML", async ({
   request,
 }) => {
-  const response = await request.get("/");
-  expect(response.ok()).toBe(true);
-  // Exclude the serialized React payload so only the HTML counts.
-  const html = (await response.text())
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
+  const html = await serverHtml(request, "/");
   for (const { value, countTo, source } of stats) {
     if (countTo === undefined) {
       expect(html).toContain(`>${value}<`);
