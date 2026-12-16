@@ -1,9 +1,9 @@
 // ADR-0025 sets the frame time budget at 16.7 ms.
-export const FRAME_BUDGET_MS = 16.7;
+const FRAME_BUDGET_MS = 16.7;
 
 // requestAnimationFrame intervals jitter around 16.67 ms even when no frame
 // is dropped, so the p95 check allows 1 ms of timer error (ADR-0025).
-export const FRAME_TIMER_TOLERANCE_MS = 1;
+const FRAME_TIMER_TOLERANCE_MS = 1;
 export const FRAME_P95_LIMIT_MS = FRAME_BUDGET_MS + FRAME_TIMER_TOLERANCE_MS;
 
 // Half of the expected 60 fps over a 10-second scroll.

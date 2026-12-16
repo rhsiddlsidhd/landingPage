@@ -92,7 +92,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/three/**", "src/motion/**"],
+    ignores: ["src/three/**"],
     rules: {
       "no-restricted-imports": [
         "error",

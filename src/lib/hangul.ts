@@ -9,8 +9,3 @@ export function toChosung(text: string): string {
     return INITIAL_CONSONANTS[Math.floor(offset / SYLLABLES_PER_INITIAL)];
   });
 }
-
-// ADR-0010: 호환 자음만 입력한 경우 직업명 초성의 연속 부분 문자열을 검색한다.
-export function matchesChosung(query: string, name: string): boolean {
-  return /^[ㄱ-ㅎ]+$/.test(query) && toChosung(name).includes(query);
-}

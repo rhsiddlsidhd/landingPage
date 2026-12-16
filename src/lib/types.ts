@@ -10,7 +10,7 @@ export interface JobIndexEntry {
   popularRank?: number;
 }
 
-export interface TaskBlock {
+interface TaskBlock {
   label: string;
   impact: number; // ADR-0020: score_2025 (0~1)
 }
