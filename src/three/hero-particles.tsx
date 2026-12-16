@@ -25,7 +25,7 @@ import {
   particleVertexShader,
 } from "./shaders/hero-particles";
 
-const CTA_GAP = 24;
+const CONTENT_GAP = 24;
 const MIN_MOBILE_RADIUS = 24;
 
 export function HeroParticles({
@@ -127,12 +127,10 @@ export function HeroParticles({
     const shift = document.getElementById("shift");
     const shiftContent = shift?.querySelector("[data-shift-content]");
     const content = hero?.querySelector("[data-hero-content]");
-    const cta = content?.querySelector('a[href="#compare"]');
     if (
       !hero ||
       !threat ||
       !content ||
-      !cta ||
       !shift ||
       !shiftContent ||
       !width ||
@@ -155,7 +153,9 @@ export function HeroParticles({
       let opacity = 0.48;
       if (!wide) {
         // The fixed canvas starts at viewport y=0. Measure the hero at scroll y=0.
-        const top = cta.getBoundingClientRect().bottom + scrollY + CTA_GAP;
+        // Start below all hero copy, including the scroll hint under the CTA.
+        const top =
+          content.getBoundingClientRect().bottom + scrollY + CONTENT_GAP;
         const bottom = Math.min(height, heroBounds.bottom + scrollY);
         const maxRadius = (bottom - top) / 2 - pointRadius;
         const minRadius = Math.min(baseRadius, MIN_MOBILE_RADIUS);
