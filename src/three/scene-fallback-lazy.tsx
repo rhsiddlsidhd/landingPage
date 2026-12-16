@@ -22,13 +22,13 @@ export function SceneFallback({
     <img
       alt=""
       aria-hidden="true"
-      className={`pointer-events-none absolute right-6 h-auto opacity-40 ${hero ? "bottom-6 w-28 sm:w-40" : "bottom-12 w-[min(70vw,24rem)]"}`}
+      className={`pointer-events-none absolute opacity-40 ${hero ? "right-6 bottom-6 h-auto w-28 sm:w-40" : "inset-0 m-auto h-full max-h-32 w-auto max-w-full object-contain md:mr-0 md:max-h-72"}`}
       src={`${path}-720.webp`}
       srcSet={`${path}-720.webp 720w, ${path}-1440.webp 1440w`}
       sizes={
         hero
           ? "(min-width: 640px) 160px, 112px"
-          : "(min-width: 549px) 384px, 70vw"
+          : "(min-width: 768px) 288px, 128px"
       }
       width={720}
       height={720}

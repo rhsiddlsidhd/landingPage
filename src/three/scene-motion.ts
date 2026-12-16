@@ -36,6 +36,7 @@ export function createSceneMotion({
   tier: SceneTier;
 }) {
   const conceptContent = concept.querySelector("[data-concept-content]");
+  const conceptStage = concept.querySelector("[data-scene-stage]");
   if (!conceptContent) throw new Error("Missing concept content");
 
   const state = {
@@ -206,6 +207,8 @@ export function createSceneMotion({
     () => {
       const bounds = concept.getBoundingClientRect();
       const text = conceptContent.getBoundingClientRect();
+      const stageBottom =
+        conceptStage?.getBoundingClientRect().bottom ?? bounds.bottom;
       const top = bounds.top + window.scrollY;
       const viewport = window.innerHeight;
       entry = top - viewport;
@@ -213,7 +216,7 @@ export function createSceneMotion({
       const placement = getBlockPlacement(
         {
           top,
-          bottom: exit,
+          bottom: Math.min(bounds.bottom, stageBottom) + window.scrollY,
           textRight: text.right,
           textBottom: text.bottom + window.scrollY,
         },

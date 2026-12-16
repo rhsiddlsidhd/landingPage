@@ -1,5 +1,9 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { particleManifest } from "../src/three/particles-manifest.ts";
+import {
+  getBlockPlacement,
+  getSplitRange,
+} from "../src/three/task-block-layout.ts";
 
 type WebGL = WebGLRenderingContext | WebGL2RenderingContext;
 type BlockDraw = {
@@ -366,15 +370,51 @@ async function gatherParticles(page: Page, offset = 0) {
     .toEqual({ count: particleManifest.pointCount, gather: 1 });
 }
 
-async function scrollConcept(page: Page, topRatio: number) {
-  const before = await page.locator("#concept").evaluate((concept, ratio) => {
-    const { blockDraws } = window.sceneTestWebGL;
-    window.scrollBy({
-      top: concept.getBoundingClientRect().top - window.innerHeight * ratio,
-      behavior: "instant",
+// Long copy can push the intact block below the nominal split start.
+async function conceptSplitPositions(page: Page) {
+  const { bounds, width, viewport, maxScroll } = await page
+    .locator("#concept")
+    .evaluate((concept) => {
+      const section = concept.getBoundingClientRect();
+      const text = concept
+        .querySelector("[data-concept-content]")!
+        .getBoundingClientRect();
+      const stage = concept
+        .querySelector("[data-scene-stage]")!
+        .getBoundingClientRect();
+      return {
+        bounds: {
+          top: section.top + window.scrollY,
+          bottom: stage.bottom + window.scrollY,
+          textRight: text.right,
+          textBottom: text.bottom + window.scrollY,
+        },
+        width: section.width,
+        viewport: window.innerHeight,
+        maxScroll: document.documentElement.scrollHeight - window.innerHeight,
+      };
     });
+  const { solidBottom } = getBlockPlacement(bounds, width, viewport);
+  const { start, end } = getSplitRange(
+    bounds.top,
+    viewport,
+    maxScroll,
+    solidBottom,
+  );
+  return {
+    before: Math.floor(start) - 1,
+    visible: Math.ceil(start) + 2,
+    middle: (start + end) / 2,
+    after: Math.ceil(end) + 1,
+  };
+}
+
+async function scrollConcept(page: Page, top: number) {
+  const before = await page.evaluate((top) => {
+    const { blockDraws } = window.sceneTestWebGL;
+    window.scrollTo({ top, behavior: "instant" });
     return blockDraws.length;
-  }, topRatio);
+  }, top);
   await expect
     .poll(() => page.evaluate(() => window.sceneTestWebGL.blockDraws.length))
     .toBeGreaterThan(before);
@@ -729,6 +769,7 @@ test.describe("landing page scene gate", () => {
   for (const [width, height] of [
     [360, 560],
     [360, 640],
+    [768, 1024],
     [1280, 800],
   ]) {
     test(`keeps the puzzle clear of shift text at ${width}x${height}`, async ({
@@ -744,41 +785,54 @@ test.describe("landing page scene gate", () => {
       );
       await gatherParticles(page);
 
-      const { section, text, puzzle } = await page.evaluate(() => {
-        const canvas = document.querySelector("canvas")!;
-        const viewport = canvas.getBoundingClientRect();
-        const { center, scale, pointSize } =
-          window.sceneTestWebGL.pointDraws.at(-1)!.particles!;
-        // The sampled icon coordinates are confined to [-1, 1]. Include the point sprite.
-        const x = viewport.left + ((1 + center[0]) * viewport.width) / 2;
-        const y = viewport.top + ((1 - center[1]) * viewport.height) / 2;
-        const rx = ((scale[0] + pointSize / canvas.width) * viewport.width) / 2;
-        const ry =
-          ((scale[1] + pointSize / canvas.height) * viewport.height) / 2;
-        return {
-          section: document
-            .getElementById("shift")!
-            .getBoundingClientRect()
-            .toJSON() as DOMRect,
-          text: document
-            .querySelector("[data-shift-content]")!
-            .getBoundingClientRect()
-            .toJSON() as DOMRect,
-          puzzle: { left: x - rx, right: x + rx, top: y - ry, bottom: y + ry },
-        };
-      });
+      const { section, text, stage, statsTop, puzzle } = await page.evaluate(
+        () => {
+          const canvas = document.querySelector("canvas")!;
+          const shift = document.getElementById("shift")!;
+          const viewport = canvas.getBoundingClientRect();
+          const { center, scale, pointSize } =
+            window.sceneTestWebGL.pointDraws.at(-1)!.particles!;
+          // The sampled icon coordinates are confined to [-1, 1]. Include the point sprite.
+          const x = viewport.left + ((1 + center[0]) * viewport.width) / 2;
+          const y = viewport.top + ((1 - center[1]) * viewport.height) / 2;
+          const rx =
+            ((scale[0] + pointSize / canvas.width) * viewport.width) / 2;
+          const ry =
+            ((scale[1] + pointSize / canvas.height) * viewport.height) / 2;
+          return {
+            section: shift.getBoundingClientRect().toJSON() as DOMRect,
+            text: shift
+              .querySelector("[data-shift-content]")!
+              .getBoundingClientRect()
+              .toJSON() as DOMRect,
+            stage: shift
+              .querySelector("[data-scene-stage]")!
+              .getBoundingClientRect()
+              .toJSON() as DOMRect,
+            statsTop: shift.querySelector("ul")!.getBoundingClientRect().top,
+            puzzle: {
+              left: x - rx,
+              right: x + rx,
+              top: y - ry,
+              bottom: y + ry,
+            },
+          };
+        },
+      );
       expect(puzzle.left).toBeGreaterThanOrEqual(section.left);
       expect(puzzle.right).toBeLessThanOrEqual(section.right);
       expect(puzzle.top).toBeGreaterThanOrEqual(section.top);
       expect(puzzle.bottom).toBeLessThanOrEqual(section.bottom);
+      expect(puzzle.bottom).toBeLessThanOrEqual(stage.bottom + 1);
+      expect(statsTop).toBeGreaterThanOrEqual(puzzle.bottom);
       if (width < 768) {
         expect(puzzle.top).toBeGreaterThanOrEqual(text.bottom + 24);
         expect((puzzle.left + puzzle.right) / 2).toBeCloseTo(width / 2);
       } else {
         expect(puzzle.left).toBeGreaterThanOrEqual(text.right);
-        expect((puzzle.top + puzzle.bottom) / 2).toBeCloseTo(
-          (section.top + section.bottom) / 2,
-        );
+        const centerY = (puzzle.top + puzzle.bottom) / 2;
+        expect(centerY).toBeGreaterThanOrEqual(section.top);
+        expect(centerY).toBeLessThanOrEqual(stage.bottom);
       }
     });
   }
@@ -796,9 +850,10 @@ test.describe("landing page scene gate", () => {
       page.evaluate(() => window.sceneTestWebGL.blockDraws.length);
     expect(await blockCount()).toBe(0);
 
-    expect((await scrollConcept(page, 0.65)).split).toBe(0);
-    expect((await scrollConcept(page, 0.35)).split).toBeCloseTo(0.5, 2);
-    expect((await scrollConcept(page, -0.05)).split).toBe(1);
+    const { before, middle, after } = await conceptSplitPositions(page);
+    expect((await scrollConcept(page, before)).split).toBe(0);
+    expect((await scrollConcept(page, middle)).split).toBeCloseTo(0.5, 2);
+    expect((await scrollConcept(page, after)).split).toBe(1);
     const still = await page.evaluate(async () => {
       const stats = window.sceneTestWebGL;
       const before = stats.draws;
@@ -818,8 +873,8 @@ test.describe("landing page scene gate", () => {
       instances: 6,
       points: 0,
     });
-    expect((await scrollConcept(page, 0.35)).split).toBeCloseTo(0.5, 2);
-    expect((await scrollConcept(page, 0.65)).split).toBe(0);
+    expect((await scrollConcept(page, middle)).split).toBeCloseTo(0.5, 2);
+    expect((await scrollConcept(page, before)).split).toBe(0);
 
     await page.evaluate(() => {
       window.sceneTestWebGL.blockDraws.length = 0;
@@ -842,7 +897,7 @@ test.describe("landing page scene gate", () => {
     [768, 1024],
     [1280, 800],
   ]) {
-    test(`fits the rendered tasks inside concept clear of its heading at ${width}x${height}`, async ({
+    test(`fits the rendered tasks inside concept clear of its text at ${width}x${height}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -850,19 +905,22 @@ test.describe("landing page scene gate", () => {
       await recordWebGL(page);
       await page.goto("/");
       await expect(page.locator("canvas[data-scene-tier]")).toBeVisible();
+      const { before, visible, after } = await conceptSplitPositions(page);
+      expect((await scrollConcept(page, before)).split).toBe(0);
       await page.evaluate(() => {
         window.sceneTestReadPixels = true;
       });
-      const solid = await scrollConcept(page, 0.61);
-      expect(solid.split).toBe(0);
+      // Sample just inside the viewport, before the columns visibly separate.
+      const solid = await scrollConcept(page, visible);
+      expect(solid.split).toBeLessThan(0.02);
       if (!solid.bounds) throw new Error("Missing intact task block readback");
       expect(solid.bounds.columns).toBe(1);
       expect(solid.bounds.top).toBeGreaterThanOrEqual(0);
       expect(solid.bounds.bottom).toBeLessThan(height);
-      const { bounds: blocks, split } = await scrollConcept(page, 0.05);
+      const { bounds: blocks, split } = await scrollConcept(page, after);
       expect(split).toBe(1);
       if (!blocks) throw new Error("Missing task block readback");
-      const { section, text } = await page.evaluate(() => {
+      const { section, text, stageBottom } = await page.evaluate(() => {
         window.sceneTestReadPixels = false;
         return {
           section: document
@@ -870,9 +928,12 @@ test.describe("landing page scene gate", () => {
             .getBoundingClientRect()
             .toJSON() as DOMRect,
           text: document
-            .getElementById("concept-heading")!
+            .querySelector("[data-concept-content]")!
             .getBoundingClientRect()
             .toJSON() as DOMRect,
+          stageBottom: document
+            .querySelector("#concept [data-scene-stage]")!
+            .getBoundingClientRect().bottom,
         };
       });
       expect(blocks.columns).toBe(3);
@@ -883,6 +944,7 @@ test.describe("landing page scene gate", () => {
       expect(blocks.right).toBeLessThanOrEqual(section.right);
       expect(blocks.top).toBeGreaterThanOrEqual(section.top);
       expect(blocks.bottom).toBeLessThanOrEqual(section.bottom);
+      expect(blocks.bottom).toBeLessThanOrEqual(stageBottom + 1);
       expect(blocks.bottom).toBeLessThan(height);
       if (width < 768) {
         expect(
@@ -907,7 +969,7 @@ test.describe("landing page scene gate", () => {
       window.addEventListener("load", () => {
         const concept = document.getElementById("concept")!;
         window.scrollBy({
-          top: concept.getBoundingClientRect().top + 10,
+          top: concept.getBoundingClientRect().bottom - window.innerHeight / 2,
           behavior: "instant",
         });
       });
@@ -946,12 +1008,29 @@ test.describe("landing page scene gate", () => {
     await recordWebGL(page, { available: false });
     await page.goto("/");
     await expect(heroFallback(page)).toBeVisible();
+    for (const section of ["shift", "concept"]) {
+      const fallback = page.locator(`#${section} [data-scene-stage] img`);
+      await expect(fallback).toBeVisible();
+      const fits = await fallback.evaluate((image) => {
+        const bounds = image.getBoundingClientRect();
+        const stage = image
+          .closest("[data-scene-stage]")!
+          .getBoundingClientRect();
+        return (
+          bounds.top >= stage.top &&
+          bounds.bottom <= stage.bottom &&
+          bounds.left >= stage.left &&
+          bounds.right <= stage.right
+        );
+      });
+      expect(fits).toBe(true);
+    }
     await expect(page.locator("canvas")).toHaveCount(0);
     for (const heading of [
       heroText,
-      "AI는 이미 일을 바꾸고 있다",
-      "AI와 함께 커지는 일도 있다",
-      "직업은 업무의 묶음이다",
+      "불안, 소문일까 숫자일까? 직접 보자.",
+      "사라지는 일보다, 바뀌는 일이 더 많아.",
+      "직업은 하나의 덩어리가 아니야.",
     ]) {
       await expect(
         page.getByRole("heading", { name: heading, exact: true }),

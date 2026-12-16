@@ -126,6 +126,7 @@ export function HeroParticles({
     const threat = document.getElementById("threat");
     const shift = document.getElementById("shift");
     const shiftContent = shift?.querySelector("[data-shift-content]");
+    const shiftStage = shift?.querySelector("[data-scene-stage]");
     const content = hero?.querySelector("[data-hero-content]");
     if (
       !hero ||
@@ -172,11 +173,12 @@ export function HeroParticles({
       const shiftBounds = shift.getBoundingClientRect();
       const textBounds = shiftContent.getBoundingClientRect();
       const shiftTop = shiftBounds.top + scrollY;
-      const shiftBottom = shiftBounds.bottom + scrollY;
+      const stageBottom =
+        shiftStage?.getBoundingClientRect().bottom ?? shiftBounds.bottom;
       const puzzle = getPuzzlePlacement({
         width,
         shiftTop,
-        shiftBottom,
+        shiftBottom: stageBottom + scrollY,
         textRight: textBounds.right,
         textBottom: textBounds.bottom + scrollY,
         baseRadius,
@@ -184,7 +186,7 @@ export function HeroParticles({
       });
       shiftLayout.current = {
         top: shiftTop,
-        bottom: shiftBottom,
+        bottom: shiftBounds.bottom + scrollY,
         puzzleY: puzzle.y,
       };
       uniforms.uPuzzleCenter.value.x = (2 * puzzle.x) / width - 1;
