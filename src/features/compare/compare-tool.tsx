@@ -3,7 +3,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { canonicalSelection, jobsPath, MAX_SELECTED_JOBS } from "@/lib/pair";
 import type { JobIndexEntry } from "@/lib/types";
-import { objectParticle, searchJobs } from "./job-search";
+import {
+  clearActive,
+  closeList,
+  escapeList,
+  initialCompareState,
+  moveActive,
+  openList,
+  toggleJob,
+  typeQuery,
+} from "./compare-state";
+import { searchJobs } from "./job-search";
 import { useJobIndex } from "./use-job-index";
 
 const focusOutline =
@@ -17,11 +27,8 @@ export default function CompareTool() {
   const popularLabelRef = useRef<HTMLParagraphElement>(null);
   const selectedLabelRef = useRef<HTMLParagraphElement>(null);
   const [index, retry] = useJobIndex();
-  const [selected, setSelected] = useState<JobIndexEntry[]>([]);
-  const [selectionAnnouncement, setSelectionAnnouncement] = useState("");
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [state, setState] = useState(initialCompareState);
+  const { selected, selectionAnnouncement, query, open, activeIndex } = state;
 
   const atLimit = selected.length === MAX_SELECTED_JOBS;
   const canCompare = selected.length >= 1;
@@ -46,31 +53,13 @@ export default function CompareTool() {
       document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [activeId]);
 
-  function closeList() {
-    setOpen(false);
-    setActiveIndex(null);
-  }
-
-  function toggleJob(job: JobIndexEntry) {
-    const removing = selectedSlugs.has(job.slug);
-    if (atLimit && !removing) return;
-
-    const next = removing
-      ? selected.filter(({ slug }) => slug !== job.slug)
-      : [...selected, job];
-    setSelected(next);
-
-    setSelectionAnnouncement(
-      `${job.name}${objectParticle(job.name)} ${removing ? "뺐어요" : "골랐어요"}. ${next.length}개 선택됨`,
-    );
-
-    if (!removing) setQuery("");
-    closeList();
+  function toggleSelectedJob(job: JobIndexEntry) {
+    setState((s) => toggleJob(s, job));
   }
 
   function selectOption(job: JobIndexEntry) {
     inputRef.current?.focus();
-    toggleJob(job);
+    toggleSelectedJob(job);
   }
 
   function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -88,13 +77,9 @@ export default function CompareTool() {
         )
           return;
         event.preventDefault();
-        const last = candidates.length - 1;
         const down = event.key === "ArrowDown";
-        setOpen(true);
-        setActiveIndex((current) => {
-          if (current === null) return down ? 0 : last;
-          return down ? Math.min(current + 1, last) : Math.max(current - 1, 0);
-        });
+        const last = candidates.length - 1;
+        setState((s) => moveActive(s, down, last));
         break;
       }
       case "Enter":
@@ -106,15 +91,14 @@ export default function CompareTool() {
       case "Escape":
         if (expanded || query) {
           event.preventDefault();
-          if (!expanded) setQuery("");
-          closeList();
+          setState((s) => escapeList(s, expanded));
         }
         break;
       case "ArrowLeft":
       case "ArrowRight":
       case "Home":
       case "End":
-        setActiveIndex(null);
+        setState(clearActive);
         break;
     }
   }
@@ -146,13 +130,12 @@ export default function CompareTool() {
             placeholder="직업명, 별칭, 초성으로 검색"
             readOnly={!indexReady || atLimit}
             value={query}
-            onFocus={() => setOpen(true)}
-            onClick={() => setOpen(true)}
-            onBlur={closeList}
+            onFocus={() => setState(openList)}
+            onClick={() => setState(openList)}
+            onBlur={() => setState(closeList)}
             onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveIndex(null);
-              setOpen(true);
+              const next = event.target.value;
+              setState((s) => typeQuery(s, next));
             }}
             onKeyDown={handleInputKey}
             className={`block min-h-11 w-full rounded-md border border-dark-secondary bg-ink px-3 placeholder:text-dark-secondary ${focusOutline}`}
@@ -234,7 +217,7 @@ export default function CompareTool() {
                       aria-disabled={unavailable}
                       onClick={(event) => {
                         event.currentTarget.focus();
-                        toggleJob(job);
+                        toggleSelectedJob(job);
                       }}
                       className={`min-h-11 w-full min-w-11 rounded-md border border-dark-secondary px-2 leading-5 break-keep hover:bg-lime/10 active:bg-lime/20 aria-disabled:opacity-50 aria-pressed:border-lime aria-pressed:bg-lime/20 ${focusOutline}`}
                     >
@@ -279,7 +262,7 @@ export default function CompareTool() {
                         ? popularLabelRef
                         : selectedLabelRef;
                     focusTarget.current?.focus();
-                    toggleJob(job);
+                    toggleSelectedJob(job);
                   }}
                 >
                   <span aria-hidden="true">×</span>

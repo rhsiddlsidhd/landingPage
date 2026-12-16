@@ -92,6 +92,7 @@ test("closes the search list on Escape and clears the query on a second Escape",
   await expect(listbox).toBeVisible();
   await search.press("Escape");
   await expect(listbox).toBeHidden();
+  await expect(search).toHaveAttribute("aria-expanded", "false");
   await expect(search).toHaveValue("간호사");
 
   await search.press("Escape");
@@ -132,6 +133,35 @@ test("caps selection at three jobs and prevents adding a fourth", async ({
   await expect(fourth).toHaveAttribute("aria-pressed", "false");
   await expect(selected.getByRole("listitem")).toHaveCount(3);
   await expect(selected.getByText("경찰관", { exact: true })).toHaveCount(0);
+  await expect(
+    compare.getByRole("status").filter({ hasText: /개 선택됨$/ }),
+  ).toHaveText("운동선수를 골랐어요. 3개 선택됨");
+});
+
+test("selects a clicked option and keeps focus in the search box", async ({
+  page,
+}) => {
+  const compare = await openCompare(page);
+  const search = compare.getByRole("combobox", {
+    name: "직업 검색",
+    exact: true,
+  });
+  const listbox = compare.getByRole("listbox", {
+    name: "직업 검색 후보",
+    exact: true,
+  });
+  const option = listbox.getByRole("option", { name: "간호사", exact: true });
+
+  await fillSearch(search, "간호사", option);
+  await option.click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(search).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    compare
+      .getByRole("list", { name: "고른 직업", exact: true })
+      .getByText("간호사", { exact: true }),
+  ).toBeVisible();
 });
 
 test("moves focus after each removal and updates the submit button", async ({
