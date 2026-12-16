@@ -5,7 +5,9 @@ import {
   clearActive,
   closeList,
   escapeList,
+  getSelectedSlugs,
   initialCompareState,
+  isAtLimit,
   moveActive,
   openList,
   toggleJob,
@@ -171,4 +173,32 @@ test("transitions that change nothing return the same state object", () => {
   assert.strictEqual(clearActive(closed), closed);
   assert.strictEqual(moveActive(opened, true, 2), opened);
   assert.strictEqual(escapeList(closed, false), closed);
+});
+
+test("isAtLimit is true only at three selected jobs", () => {
+  assert.equal(isAtLimit(initialCompareState), false);
+  assert.equal(
+    isAtLimit({ ...initialCompareState, selected: [nurse, researcher] }),
+    false,
+  );
+  assert.equal(
+    isAtLimit({
+      ...initialCompareState,
+      selected: [nurse, researcher, teacher],
+    }),
+    true,
+  );
+});
+
+test("getSelectedSlugs lists the selected slugs", () => {
+  assert.deepEqual([...getSelectedSlugs(initialCompareState)], []);
+  assert.deepEqual(
+    [
+      ...getSelectedSlugs({
+        ...initialCompareState,
+        selected: [nurse, teacher],
+      }),
+    ],
+    ["nurse", "teacher"],
+  );
 });

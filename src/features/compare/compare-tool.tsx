@@ -1,305 +1,50 @@
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-import { canonicalSelection, jobsPath, MAX_SELECTED_JOBS } from "@/lib/pair";
+import { useId, useRef, useState } from "react";
 import type { JobIndexEntry } from "@/lib/types";
-import {
-  clearActive,
-  closeList,
-  escapeList,
-  initialCompareState,
-  moveActive,
-  openList,
-  toggleJob,
-  typeQuery,
-} from "./compare-state";
-import { searchJobs } from "./job-search";
+import { CompareSearch } from "./compare-search";
+import { initialCompareState, toggleJob } from "./compare-state";
+import { CompareSubmit } from "./compare-submit";
+import { PopularJobs } from "./popular-jobs";
+import { SelectedJobs } from "./selected-jobs";
 import { useJobIndex } from "./use-job-index";
 
-const focusOutline =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime";
-const actionButton = `min-h-11 min-w-11 rounded-md bg-lime px-4 font-semibold text-ink enabled:hover:bg-lime/90 enabled:active:bg-lime/80 disabled:opacity-50 ${focusOutline}`;
-
 export default function CompareTool() {
-  const router = useRouter();
   const id = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const popularLabelRef = useRef<HTMLParagraphElement>(null);
   const selectedLabelRef = useRef<HTMLParagraphElement>(null);
   const [index, retry] = useJobIndex();
   const [state, setState] = useState(initialCompareState);
-  const { selected, selectionAnnouncement, query, open, activeIndex } = state;
+  const { selected } = state;
 
-  const atLimit = selected.length === MAX_SELECTED_JOBS;
-  const canCompare = selected.length >= 1;
-  const indexReady = Array.isArray(index);
-  const selectedSlugs = new Set(selected.map((job) => job.slug));
-  const candidates =
-    indexReady && !atLimit ? searchJobs(index, query, selectedSlugs) : [];
-  // The generated index is already sorted by popularRank.
-  const popularJobs = indexReady ? index.slice(0, 6) : [];
-  const expanded = open && candidates.length > 0;
-  const activeJob =
-    expanded && activeIndex !== null ? candidates[activeIndex] : undefined;
-  const activeId = activeJob ? `${id}-${activeJob.slug}` : undefined;
-  const noResults =
-    indexReady &&
-    !atLimit &&
-    query.trim().length > 0 &&
-    candidates.length === 0;
-
-  useEffect(() => {
-    if (activeId)
-      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
-
-  function toggleSelectedJob(job: JobIndexEntry) {
+  function removeSelectedJob(job: JobIndexEntry) {
+    const focusTarget =
+      selected.length === 1 ? popularLabelRef : selectedLabelRef;
+    focusTarget.current?.focus();
     setState((s) => toggleJob(s, job));
-  }
-
-  function selectOption(job: JobIndexEntry) {
-    inputRef.current?.focus();
-    toggleSelectedJob(job);
-  }
-
-  function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp": {
-        if (
-          !candidates.length ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey
-        )
-          return;
-        event.preventDefault();
-        const down = event.key === "ArrowDown";
-        const last = candidates.length - 1;
-        setState((s) => moveActive(s, down, last));
-        break;
-      }
-      case "Enter":
-        if (activeJob) {
-          event.preventDefault();
-          selectOption(activeJob);
-        }
-        break;
-      case "Escape":
-        if (expanded || query) {
-          event.preventDefault();
-          setState((s) => escapeList(s, expanded));
-        }
-        break;
-      case "ArrowLeft":
-      case "ArrowRight":
-      case "Home":
-      case "End":
-        setState(clearActive);
-        break;
-    }
   }
 
   return (
     <div className="space-y-3 px-4 py-5 text-dark-primary sm:px-6">
-      <div>
-        <label htmlFor={`${id}-search`} className="mb-2 block font-semibold">
-          직업 검색
-        </label>
-        <div className="relative">
-          <input
-            ref={inputRef}
-            id={`${id}-search`}
-            role="combobox"
-            aria-expanded={expanded}
-            aria-controls={`${id}-options`}
-            aria-autocomplete="list"
-            aria-activedescendant={activeId}
-            aria-busy={index === null}
-            aria-describedby={
-              atLimit
-                ? `${id}-selection-status`
-                : !indexReady
-                  ? `${id}-search-status`
-                  : undefined
-            }
-            autoComplete="off"
-            placeholder="직업명, 별칭, 초성으로 검색"
-            readOnly={!indexReady || atLimit}
-            value={query}
-            onFocus={() => setState(openList)}
-            onClick={() => setState(openList)}
-            onBlur={() => setState(closeList)}
-            onChange={(event) => {
-              const next = event.target.value;
-              setState((s) => typeQuery(s, next));
-            }}
-            onKeyDown={handleInputKey}
-            className={`block min-h-11 w-full rounded-md border border-dark-secondary bg-ink px-3 placeholder:text-dark-secondary ${focusOutline}`}
-          />
-          <ul
-            id={`${id}-options`}
-            role="listbox"
-            aria-label="직업 검색 후보"
-            hidden={!expanded}
-            onMouseDown={(event) => event.preventDefault()}
-            className="absolute inset-x-0 top-full z-10 mt-2 max-h-56 overflow-y-auto rounded-md border border-dark-secondary bg-ink shadow-lg"
-          >
-            {expanded &&
-              candidates.map((job) => (
-                <li
-                  id={`${id}-${job.slug}`}
-                  key={job.slug}
-                  role="option"
-                  aria-selected={job === activeJob}
-                  onClick={() => selectOption(job)}
-                  className="flex min-h-11 cursor-pointer items-center px-3 py-2 break-keep hover:bg-lime/10 active:bg-lime/20 aria-selected:bg-lime aria-selected:text-ink"
-                >
-                  {job.name}
-                </li>
-              ))}
-          </ul>
-        </div>
-        <p
-          id={`${id}-search-status`}
-          aria-live="polite"
-          className="min-h-6 text-dark-secondary"
-        >
-          {index === "error"
-            ? "직업 목록을 불러오지 못했어요."
-            : index === null
-              ? "직업 목록을 불러오는 중이에요."
-              : noResults
-                ? "이 직업은 아직 없어요"
-                : ""}
-        </p>
-      </div>
+      <CompareSearch id={id} state={state} setState={setState} index={index} />
 
-      <div>
-        <p
-          ref={popularLabelRef}
-          id={`${id}-popular`}
-          tabIndex={-1}
-          className="mb-2 font-semibold focus:outline-none"
-        >
-          인기 직업
-        </p>
-        <div className="min-h-37 sm:min-h-24">
-          {index === "error" && (
-            <button
-              type="button"
-              className={actionButton}
-              onClick={() => {
-                popularLabelRef.current?.focus();
-                retry();
-              }}
-            >
-              다시 시도
-            </button>
-          )}
-          {indexReady && (
-            <ul
-              role="list"
-              aria-labelledby={`${id}-popular`}
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-            >
-              {popularJobs.map((job) => {
-                const pressed = selectedSlugs.has(job.slug);
-                const unavailable = atLimit && !pressed;
-                return (
-                  <li key={job.slug}>
-                    <button
-                      type="button"
-                      aria-pressed={pressed}
-                      aria-disabled={unavailable}
-                      onClick={(event) => {
-                        event.currentTarget.focus();
-                        toggleSelectedJob(job);
-                      }}
-                      className={`min-h-11 w-full min-w-11 rounded-md border border-dark-secondary px-2 leading-5 break-keep hover:bg-lime/10 active:bg-lime/20 aria-disabled:opacity-50 aria-pressed:border-lime aria-pressed:bg-lime/20 ${focusOutline}`}
-                    >
-                      {job.name}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </div>
+      <PopularJobs
+        id={id}
+        labelRef={popularLabelRef}
+        state={state}
+        setState={setState}
+        index={index}
+        retry={retry}
+      />
 
       {selected.length > 0 && (
-        <div>
-          <p
-            ref={selectedLabelRef}
-            id={`${id}-selected`}
-            tabIndex={-1}
-            className="mb-2 font-semibold focus:outline-none"
-          >
-            고른 직업
-          </p>
-          <ul
-            role="list"
-            aria-labelledby={`${id}-selected`}
-            className="flex flex-wrap gap-2"
-          >
-            {selected.map((job) => (
-              <li
-                key={job.slug}
-                className="flex max-w-full items-center rounded-md bg-lime/10 pl-3"
-              >
-                <span className="break-keep">{job.name}</span>
-                <button
-                  type="button"
-                  aria-label={`${job.name} 제거`}
-                  className={`min-h-11 min-w-11 rounded-md text-xl hover:bg-lime/10 active:bg-lime/20 ${focusOutline}`}
-                  onClick={() => {
-                    const focusTarget =
-                      selected.length === 1
-                        ? popularLabelRef
-                        : selectedLabelRef;
-                    focusTarget.current?.focus();
-                    toggleSelectedJob(job);
-                  }}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SelectedJobs
+          id={id}
+          labelRef={selectedLabelRef}
+          selected={selected}
+          onRemove={removeSelectedJob}
+        />
       )}
 
-      <div>
-        <p role="status" className="sr-only">
-          {selectionAnnouncement}
-        </p>
-        <p
-          id={`${id}-selection-status`}
-          aria-live="polite"
-          className="min-h-6 text-dark-secondary"
-        >
-          {atLimit
-            ? "직업은 최대 3개까지 고를 수 있어요."
-            : !canCompare
-              ? "직업을 1개 이상 골라 주세요."
-              : ""}
-        </p>
-        <button
-          type="button"
-          disabled={!canCompare}
-          aria-describedby={!canCompare ? `${id}-selection-status` : undefined}
-          onClick={() =>
-            router.push(jobsPath(canonicalSelection([...selectedSlugs])))
-          }
-          className={`mt-2 w-full sm:w-auto ${actionButton}`}
-        >
-          {selected.length === 1 ? "결과 보기" : "비교하기"}
-        </button>
-      </div>
+      <CompareSubmit id={id} state={state} />
     </div>
   );
 }
