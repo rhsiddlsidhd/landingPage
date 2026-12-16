@@ -1,3 +1,5 @@
+import { getScenePlacement } from "./scene-placement.ts";
+
 export const HERO_ICON_COUNT = 5;
 const HERO_HOLD_SECONDS = 1.8;
 export const HERO_MORPH_SECONDS = 0.9;
@@ -40,29 +42,15 @@ export function getPuzzlePlacement({
   baseRadius: number;
   pointRadius: number;
 }) {
-  const gap = 24;
-  const left = Math.max(width / 2, textRight + gap);
-  const right = width - gap;
-  const sideRadius = (right - left) / 2 - pointRadius;
-  const besideText = width >= 768 && sideRadius >= 48;
-  const top = besideText ? shiftTop : textBottom + gap;
-  const radius = Math.max(
-    0,
-    Math.min(
-      baseRadius,
-      besideText ? sideRadius : width / 2 - pointRadius,
-      (shiftBottom - top) / 2 - pointRadius,
-    ),
-  );
-  const preferredX = width * (width >= 1280 ? 0.83 : 0.8);
-  return {
-    x: besideText
-      ? Math.min(
-          right - radius - pointRadius,
-          Math.max(left + radius + pointRadius, preferredX),
-        )
-      : width / 2,
-    y: (top + shiftBottom) / 2,
-    radius,
-  };
+  const placement = getScenePlacement({
+    width,
+    top: shiftTop,
+    bottom: shiftBottom,
+    textRight,
+    textBottom,
+    maxWidth: baseRadius * 2,
+    aspect: 1,
+    padding: pointRadius,
+  });
+  return { x: placement.x, y: placement.y, radius: placement.width / 2 };
 }

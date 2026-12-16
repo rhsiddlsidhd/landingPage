@@ -1,8 +1,10 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { WebGLRenderer } from "three";
 import { HeroParticles } from "./hero-particles";
 import type { createSceneMotion, SceneMotion } from "./scene-motion";
 import { sceneStore } from "./scene-store";
+import { TaskBlocks } from "./task-blocks";
 import { tierConfig, type SceneTier } from "./tier-config";
 
 type SceneCanvasProps = {
@@ -23,7 +25,7 @@ function WatchContextLoss() {
   return null;
 }
 
-function SceneParticles({
+function SceneObjects({
   createMotion,
   iconPositions,
   sceneVisible,
@@ -36,14 +38,16 @@ function SceneParticles({
     const hero = document.getElementById("hero");
     const threat = document.getElementById("threat");
     const shift = document.getElementById("shift");
+    const concept = document.getElementById("concept");
     const { tier } = sceneStore.getSnapshot();
-    if (!hero || !shift || tier === 0) return;
+    if (!hero || !shift || !concept || tier === 0) return;
 
     const controller = createMotion({
       invalidate,
       hero,
       threat,
       shift,
+      concept,
       tier,
       onDecline: sceneStore.decline,
       onFallback: sceneStore.fallback,
@@ -60,13 +64,24 @@ function SceneParticles({
     motion.current?.setActive(sceneVisible);
   }, [createMotion, invalidate, sceneVisible, tier]);
 
+  function markDrawn(renderer: WebGLRenderer) {
+    const { dataset } = renderer.domElement;
+    const { points, triangles } = renderer.info.render;
+    if (dataset.sceneTier !== String(tier) && (points > 0 || triangles > 0)) {
+      dataset.sceneTier = String(tier);
+    }
+  }
+
   return (
-    <HeroParticles
-      iconPositions={iconPositions}
-      motion={motion}
-      particleCount={tierConfig[tier].particleCount}
-      tier={tier}
-    />
+    <>
+      <HeroParticles
+        iconPositions={iconPositions}
+        motion={motion}
+        particleCount={tierConfig[tier].particleCount}
+        onDraw={markDrawn}
+      />
+      <TaskBlocks motion={motion} onDraw={markDrawn} />
+    </>
   );
 }
 
@@ -91,7 +106,7 @@ export default function SceneCanvas(props: SceneCanvasProps) {
         resize={{ scroll: false }}
       >
         <WatchContextLoss />
-        <SceneParticles {...props} sceneVisible={sceneVisible} tier={tier} />
+        <SceneObjects {...props} sceneVisible={sceneVisible} tier={tier} />
       </Canvas>
     </div>
   );

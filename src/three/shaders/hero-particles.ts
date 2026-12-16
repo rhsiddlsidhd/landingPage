@@ -14,7 +14,7 @@ export const particleVertexShader = /* glsl */ `
   uniform float uDriftPhase;
   uniform int uFieldCount;
 
-  varying float vOpacity;
+  varying vec2 vOpacity;
 
   void main() {
     float delay = aSeed.z * 0.16;
@@ -24,13 +24,14 @@ export const particleVertexShader = /* glsl */ `
     float scatter = uScatter * (2.0 - uScatter);
     float phase = uDriftPhase + aSeed.z * 6.2831853;
     vec2 field = aSeed.xy + vec2(cos(phase), sin(phase)) * uScale * 0.08;
-    float fieldOpacity = gl_VertexID < uFieldCount ? 0.28 : 0.0;
+    float fieldOpacity = gl_VertexID < uFieldCount ? 0.5 : 0.0;
 
     float gather = clamp((uGather - delay) / (1.0 - delay), 0.0, 1.0);
     vec2 puzzle = uPuzzleCenter + aTarget * uPuzzleScale;
     gl_Position = vec4(mix(mix(icon, field, scatter), puzzle, gather), 0.0, 1.0);
-    gl_PointSize = uPointSize * mix(1.0, 0.75, scatter * (1.0 - gather));
-    vOpacity = mix(uOpacity * mix(1.0, fieldOpacity, scatter), 0.9, gather);
+    gl_PointSize = uPointSize * mix(1.0, 1.5, scatter * (1.0 - gather));
+    vec2 fieldAlpha = vec2(fieldOpacity, fieldOpacity * 0.5);
+    vOpacity = mix(mix(vec2(uOpacity), fieldAlpha, scatter), vec2(0.9), gather);
   }
 `;
 
@@ -38,14 +39,15 @@ export const particleFragmentShader = /* glsl */ `
   uniform vec3 uDarkColor;
   uniform vec3 uLightColor;
   uniform float uLightBoundary;
-  varying float vOpacity;
+  varying vec2 vOpacity;
 
   void main() {
     float radius = length(gl_PointCoord - vec2(0.5));
     float alpha = 1.0 - smoothstep(0.22, 0.5, radius);
-    float opacity = vOpacity * alpha;
+    bool dark = gl_FragCoord.y > uLightBoundary;
+    float opacity = (dark ? vOpacity.x : vOpacity.y) * alpha;
     if (opacity == 0.0) discard;
-    vec3 color = gl_FragCoord.y > uLightBoundary ? uDarkColor : uLightColor;
+    vec3 color = dark ? uDarkColor : uLightColor;
     gl_FragColor = vec4(color, opacity);
     #include <colorspace_fragment>
   }

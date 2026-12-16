@@ -8,6 +8,7 @@ import {
   Vector2,
   type BufferGeometry,
   type ShaderMaterial,
+  type WebGLRenderer,
 } from "three";
 import { getPuzzlePlacement } from "./hero-particle-motion";
 import type { SceneMotion } from "./scene-motion";
@@ -15,7 +16,6 @@ import {
   particleFragmentShader,
   particleVertexShader,
 } from "./shaders/hero-particles";
-import type { SceneTier } from "./tier-config";
 
 const CTA_GAP = 24;
 const MIN_MOBILE_RADIUS = 24;
@@ -24,16 +24,15 @@ export function HeroParticles({
   iconPositions,
   motion,
   particleCount,
-  tier,
+  onDraw,
 }: {
   iconPositions: readonly Float32Array[];
   motion: RefObject<SceneMotion | null>;
   particleCount: number;
-  tier: SceneTier;
+  onDraw: (renderer: WebGLRenderer) => void;
 }) {
   const geometry = useRef<BufferGeometry>(null!);
   const material = useRef<ShaderMaterial>(null!);
-  const drawnTier = useRef<SceneTier | null>(null);
   const fromIcon = useRef(0);
   const targetIcon = useRef(1);
   const shiftLayout = useRef<{
@@ -44,7 +43,6 @@ export function HeroParticles({
   const { width, height } = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
   const canvas = useThree((state) => state.gl.domElement);
-  const invalidate = useThree((state) => state.invalidate);
   const fieldCount = Math.ceil(particleCount * 0.1);
 
   const shapes = useMemo(
@@ -179,7 +177,6 @@ export function HeroParticles({
       if (wrapper) {
         wrapper.dataset.heroCloudTop = String(centerY - radius - pointRadius);
       }
-      invalidate();
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -192,7 +189,7 @@ export function HeroParticles({
       observer.disconnect();
       if (wrapper) delete wrapper.dataset.heroCloudTop;
     };
-  }, [canvas, dpr, height, invalidate, width]);
+  }, [canvas, dpr, height, width]);
 
   useFrame(() => {
     const layout = shiftLayout.current;
@@ -236,17 +233,7 @@ export function HeroParticles({
   });
 
   return (
-    <points
-      frustumCulled={false}
-      onAfterRender={(renderer) => {
-        if (drawnTier.current === tier || renderer.info.render.points === 0) {
-          return;
-        }
-        // Expose the quality tier once its points have been drawn.
-        renderer.domElement.dataset.sceneTier = String(tier);
-        drawnTier.current = tier;
-      }}
-    >
+    <points frustumCulled={false} onAfterRender={onDraw}>
       <bufferGeometry
         ref={geometry}
         drawRange={{ start: 0, count: particleCount }}
@@ -258,6 +245,7 @@ export function HeroParticles({
         fragmentShader={particleFragmentShader}
         blending={AdditiveBlending}
         transparent
+        depthTest={false}
         depthWrite={false}
         toneMapped={false}
       />

@@ -8,6 +8,7 @@ import {
   HERO_ICON_COUNT,
   HERO_MORPH_SECONDS,
 } from "./hero-particle-motion";
+import { getBlockPlacement, getSplitRange } from "./task-block-layout";
 import type { SceneTier } from "./tier-config";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,6 +20,7 @@ export function createSceneMotion({
   hero,
   threat,
   shift,
+  concept,
   onDecline,
   onFallback,
   tier,
@@ -27,6 +29,7 @@ export function createSceneMotion({
   hero: HTMLElement;
   threat: HTMLElement | null;
   shift: HTMLElement;
+  concept: HTMLElement;
   onDecline: () => void;
   onFallback: () => void;
   tier: SceneTier;
@@ -34,6 +37,9 @@ export function createSceneMotion({
   const state = {
     scatter: 0,
     gather: 0,
+    split: 0,
+    blocksVisible: false,
+    blocks: { x: 0, y: 0, scale: 0 },
     scrollY: 0,
     from: 0,
     to: 1,
@@ -122,79 +128,119 @@ export function createSceneMotion({
     );
   }
 
-  function syncScroll(trigger: ScrollTrigger) {
-    state.scrollY = window.scrollY;
-    state.scatter = trigger.progress;
-    state.drift = trigger.progress * Math.PI * 2;
-    cycle.paused(state.scatter === 1 || state.scrollY >= heroHeight);
-    if (morphing && !cycle.paused()) startSampling();
-    render();
+  function trackScroll(
+    start: number | (() => number),
+    end: () => number,
+    sync: (trigger: ScrollTrigger) => void,
+  ) {
+    function update(trigger: ScrollTrigger) {
+      state.scrollY = window.scrollY;
+      sync(trigger);
+      render();
+    }
+
+    const trigger = ScrollTrigger.create({
+      start,
+      end,
+      scrub: true,
+      onUpdate: (trigger) => {
+        if (!active) return;
+        sampleScroll();
+        update(trigger);
+      },
+      onRefresh: (trigger) => {
+        if (!active) return;
+        // An individual refresh can leave progress stale until the next update.
+        trigger.update();
+        update(trigger);
+      },
+    });
+    trigger.disable(false);
+    return trigger;
   }
 
-  const scroll = ScrollTrigger.create({
-    start: 0,
-    end: () => {
+  const scatter = trackScroll(
+    0,
+    () => {
       heroHeight = hero.getBoundingClientRect().height;
       return heroHeight + (threat?.getBoundingClientRect().height ?? 0) * 0.5;
     },
-    scrub: true,
-    onUpdate: (trigger) => {
-      if (!active) return;
-      sampleScroll();
-      syncScroll(trigger);
+    (trigger) => {
+      state.scatter = trigger.progress;
+      state.drift = trigger.progress * Math.PI * 2;
+      cycle.paused(state.scatter === 1 || state.scrollY >= heroHeight);
+      if (morphing && !cycle.paused()) startSampling();
     },
-    onRefresh: (trigger) => {
-      if (!active) return;
-      // An individual refresh can leave progress stale until the next update.
-      trigger.update();
-      syncScroll(trigger);
-    },
-  });
-  scroll.disable(false);
+  );
+
+  function progress({ start, end }: { start: number; end: number }) {
+    if (end <= start) return state.scrollY >= end ? 1 : 0;
+    return Math.max(0, Math.min(1, (state.scrollY - start) / (end - start)));
+  }
 
   let gatherRange = { start: 0, end: 1 };
   let shiftBottom = 0;
-
-  function syncGather() {
-    state.scrollY = window.scrollY;
-    const { start, end } = gatherRange;
-    state.gather = Math.max(
-      0,
-      Math.min(1, (state.scrollY - start) / (end - start)),
-    );
-    render();
-  }
-
-  const gatherScroll = ScrollTrigger.create({
-    start: () => {
+  const gather = trackScroll(
+    () => {
       const bounds = shift.getBoundingClientRect();
       const shiftTop = bounds.top + window.scrollY;
       const viewportHeight = window.innerHeight;
       shiftBottom = bounds.bottom + window.scrollY;
-      gatherRange = getGatherRange(scroll.end, shiftTop, viewportHeight);
-      return Math.floor(Math.min(scroll.end, shiftTop - viewportHeight));
+      gatherRange = getGatherRange(scatter.end, shiftTop, viewportHeight);
+      return Math.floor(Math.min(scatter.end, shiftTop - viewportHeight));
     },
     // Keep rendering through the exit, including fractional section bounds.
-    end: () => Math.ceil(Math.max(gatherRange.end, shiftBottom)),
-    scrub: true,
-    onUpdate: () => {
-      if (!active) return;
-      sampleScroll();
-      syncGather();
+    () => Math.ceil(Math.max(gatherRange.end, shiftBottom)),
+    () => {
+      state.gather = progress(gatherRange);
     },
-    onRefresh: (trigger) => {
-      if (!active) return;
-      trigger.update();
-      syncGather();
-    },
-  });
-  gatherScroll.disable(false);
+  );
 
+  const conceptContent = concept.querySelector("[data-concept-content]")!;
+  let splitRange = { start: 0, end: 1 };
+  let entry = 0;
+  let exit = 0;
+  const split = trackScroll(
+    () => {
+      const bounds = concept.getBoundingClientRect();
+      const text = conceptContent.getBoundingClientRect();
+      const top = bounds.top + window.scrollY;
+      const viewport = window.innerHeight;
+      entry = top - viewport;
+      exit = bounds.bottom + window.scrollY;
+      const placement = getBlockPlacement(
+        {
+          top,
+          bottom: exit,
+          textRight: text.right,
+          textBottom: text.bottom + window.scrollY,
+        },
+        bounds.width,
+        viewport,
+      );
+      state.blocks = placement;
+      splitRange = getSplitRange(
+        top,
+        viewport,
+        document.documentElement.scrollHeight - viewport,
+        placement.solidBottom,
+      );
+      return Math.floor(entry);
+    },
+    () => Math.ceil(exit),
+    () => {
+      state.blocksVisible = state.scrollY > entry && state.scrollY < exit;
+      state.split = progress(splitRange);
+    },
+  );
+
+  // Gather depends on the refreshed scatter end.
+  const triggers = [scatter, gather, split];
   const resize = new ResizeObserver(() => {
-    scroll.refresh();
-    gatherScroll.refresh();
+    if (active) triggers.forEach((trigger) => trigger.refresh());
   });
   const content = hero.querySelector("[data-hero-content]");
+  const shiftContent = shift.querySelector("[data-shift-content]");
 
   return {
     state,
@@ -202,16 +248,17 @@ export function createSceneMotion({
       if (disposed || next === active) return;
       active = next;
       if (active) {
-        scroll.enable(false);
-        gatherScroll.enable(false);
+        triggers.forEach((trigger) => trigger.enable(false));
         resize.observe(hero);
         if (threat) resize.observe(threat);
         resize.observe(shift);
+        if (shiftContent) resize.observe(shiftContent);
+        resize.observe(concept);
+        resize.observe(conceptContent);
         if (content) resize.observe(content);
       } else {
         resize.disconnect();
-        scroll.disable(false);
-        gatherScroll.disable(false);
+        triggers.forEach((trigger) => trigger.disable(false));
         cycle.pause();
         lastScrollUpdate = -Infinity;
         stopSampling();
@@ -221,15 +268,13 @@ export function createSceneMotion({
       if (disposed || next === tier) return;
       tier = next;
       sampler.reset();
-      render();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       active = false;
       resize.disconnect();
-      scroll.kill();
-      gatherScroll.kill();
+      triggers.forEach((trigger) => trigger.kill());
       cycle.kill();
       stopSampling();
       document.documentElement.style.removeProperty("scroll-behavior");
