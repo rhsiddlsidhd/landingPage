@@ -228,7 +228,7 @@ test("compares a doctor and a nurse from the landing page", async ({
   await applyCpuThrottle(page, testInfo.project.name);
   await page.goto("/");
   const compare = page.getByRole("region", {
-    name: "그럼 네 진로는?",
+    name: "관심 직업 3개, 나란히 놓고 보자.",
     exact: true,
   });
   await compare.scrollIntoViewIfNeeded();

@@ -1,3 +1,4 @@
+import { CompareCta } from "@/components/ui/compare-cta";
 import {
   HERO_QUESTION_HEAD,
   HERO_QUESTION_TAIL,
@@ -25,12 +26,9 @@ export function HeroSection() {
           <span className="font-mono tabular-nums">{HERO_YEARS}</span>
           {HERO_QUESTION_TAIL}
         </h1>
-        <a
-          href="#compare"
-          className="mt-6 inline-flex min-h-[44px] items-center rounded-full border border-lime px-5 py-2 font-semibold text-lime underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime active:underline active:decoration-2"
-        >
-          바로 비교하기
-        </a>
+        <div className="mt-6">
+          <CompareCta tone="dark">바로 비교하기</CompareCta>
+        </div>
       </div>
     </section>
   );

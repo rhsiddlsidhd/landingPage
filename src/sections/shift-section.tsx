@@ -1,3 +1,4 @@
+import { CompareCta } from "@/components/ui/compare-cta";
 import { SceneFallback } from "@/three/scene-fallback-lazy";
 
 export function ShiftSection() {
@@ -16,6 +17,10 @@ export function ShiftSection() {
           >
             AI와 함께 커지는 일도 있다
           </h2>
+          {/* Inside data-shift-content so the 3D puzzle is placed below it. */}
+          <div className="mt-6">
+            <CompareCta tone="light">네 직업은 어느 쪽일까?</CompareCta>
+          </div>
         </div>
       </div>
     </section>
