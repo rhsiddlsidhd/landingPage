@@ -9,7 +9,8 @@ async function readProgress(progress: Locator, fraction: number) {
     });
 
     const transform = getComputedStyle(element).transform;
-    return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
+    // The base style is scaleX(0), so "none" means the bar lost its transform.
+    return transform === "none" ? NaN : new DOMMatrixReadOnly(transform).a;
   }, fraction);
 }
 
@@ -47,6 +48,24 @@ test("keeps landing page content readable with or without scroll-driven motion",
 
   const reveals = await page.locator(".section-reveal").all();
   expect(reveals.length).toBeGreaterThan(0);
+
+  if (supportsScrollTimeline) {
+    // Just inside the entry range (entry 0% to 120px) the reveal is still faded.
+    const entering = await reveals[reveals.length - 1].evaluate(
+      async (element) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: top - window.innerHeight + 20,
+          behavior: "instant",
+        });
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        return Number(getComputedStyle(element).opacity);
+      },
+    );
+    expect.soft(entering, "Section reveal while entering").toBeLessThan(0.99);
+  }
   for (const [index, reveal] of reveals.entries()) {
     const opacity = await reveal.evaluate(async (element) => {
       element.scrollIntoView({ block: "center", behavior: "instant" });

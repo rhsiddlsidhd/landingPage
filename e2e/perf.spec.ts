@@ -195,7 +195,12 @@ for (const { url, slug, requestedTier, hardware } of [
 
     expect.soft(reachedBottom).toBe(true);
     // SwiftShader under CPU throttling cannot represent device GPU performance (ADR-0025).
-    if (home3d) return;
+    if (home3d) {
+      // Frame stats are record-only, but the forced tier must take effect.
+      expect.soft(sceneState?.mode).toBe("3d");
+      expect.soft(sceneState?.tier).toBe(String(requestedTier));
+      return;
+    }
     expect.soft(frameStats.frames).toBeGreaterThanOrEqual(MIN_FRAMES);
     if (cpuThrottle !== null) {
       expect.soft(frameStats.p95).toBeLessThanOrEqual(FRAME_P95_LIMIT_MS);
