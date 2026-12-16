@@ -4,6 +4,8 @@ import type {
   Slug,
 } from "./types.ts";
 
+export const MAX_SELECTED_JOBS = 3;
+
 const SELECTION_SEPARATOR = "-vs-";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_TOKEN = /(?:^|-)vs(?:-|$)/;
@@ -41,7 +43,7 @@ export function parseSelection(
       ? raw.split(",").map((slug) => slug.trim())
       : raw.split(SELECTION_SEPARATOR);
   if (!slugs.every(isSlug)) return { ok: false, reason: "malformed" };
-  if (slugs.length < 1 || slugs.length > 3)
+  if (slugs.length < 1 || slugs.length > MAX_SELECTED_JOBS)
     return { ok: false, reason: "count" };
   if (new Set(slugs).size !== slugs.length)
     return { ok: false, reason: "duplicate" };

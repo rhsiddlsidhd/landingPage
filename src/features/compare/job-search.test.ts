@@ -3,12 +3,25 @@ import { test } from "node:test";
 import jobsIndex from "../../data/jobs-index.json" with { type: "json" };
 import { isSlug } from "../../lib/pair.ts";
 import type { JobIndexEntry } from "../../lib/types.ts";
-import { searchJobs } from "./job-search.ts";
+import { objectParticle, searchJobs } from "./job-search.ts";
 
 const jobs = jobsIndex.flatMap((job) =>
   isSlug(job.slug) ? [{ ...job, slug: job.slug }] : [],
 );
 const noneSelected = new Set<string>();
+
+test("chooses the object particle based on the last character", () => {
+  assert.equal(objectParticle("연구원"), "을");
+  assert.equal(objectParticle("간호사"), "를");
+  assert.equal(objectParticle("영상PD"), "를");
+});
+
+test("treats the Hangul syllable range edges and empty names like before", () => {
+  assert.equal(objectParticle("가"), "를");
+  assert.equal(objectParticle("힣"), "을");
+  assert.equal(objectParticle("요원7"), "를");
+  assert.equal(objectParticle(""), "를");
+});
 
 test("matches job names, aliases, and Hangul initials", () => {
   for (const query of ["간호", "호사", "rn", "ㄱㅎㅅ", "  ㄱ ㅎ ㅅ  "]) {
