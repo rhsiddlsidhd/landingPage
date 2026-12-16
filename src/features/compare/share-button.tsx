@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { LIME_FILLED_BUTTON } from "@/components/ui/button-styles";
 import { classifyShareOutcome } from "./share-action";
 
 const statusText = {
@@ -63,7 +64,7 @@ export function ShareActions({
           type="button"
           aria-disabled={pending}
           onClick={handleShare}
-          className="inline-flex min-h-11 min-w-11 items-center rounded-lg bg-lime px-4 font-semibold text-ink hover:bg-lime/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime active:bg-lime/80 aria-disabled:cursor-wait aria-disabled:opacity-60"
+          className={`${LIME_FILLED_BUTTON} aria-disabled:cursor-wait aria-disabled:opacity-60`}
         >
           공유하기
         </button>

@@ -1,9 +1,7 @@
 import { cacheLife } from "next/cache";
-import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { loadOgFonts } from "@/components/og/og-fonts";
 import { OG_COLORS, OG_SIZE, OgFrame } from "@/components/og/og-frame";
-import jobsIndex from "@/data/jobs-index.json";
 import { impactBarPercent } from "@/lib/impact-bar";
 import {
   formatImpact,
@@ -12,8 +10,8 @@ import {
 } from "@/lib/impact-label";
 import { getJobDetail } from "@/lib/job-data";
 import { formatResultTitle } from "@/lib/pair-title";
-import { parseSelection } from "@/lib/pair";
 import { getPopularResults } from "@/lib/popular-results";
+import { requireCanonicalSelection } from "@/lib/result-selection";
 import type { Slug } from "@/lib/types";
 
 export const size = OG_SIZE;
@@ -23,18 +21,15 @@ export function generateStaticParams() {
   return getPopularResults();
 }
 
-const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
-
 export default async function ResultImage({
   params,
 }: {
   params: Promise<{ pair: string }>;
 }) {
   const { pair: raw } = await params;
-  const selection = parseSelection(raw, knownSlugs);
-  if (!selection.ok || !selection.isCanonical) notFound();
+  const { slugs } = requireCanonicalSelection(raw);
 
-  const bytes = await renderResultPng(selection.slugs);
+  const bytes = await renderResultPng(slugs);
   return new Response(bytes, { headers: { "content-type": contentType } });
 }
 

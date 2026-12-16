@@ -1,9 +1,10 @@
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { canonicalSelection, isSlug, jobsPath } from "@/lib/pair";
+import { canonicalSelection, jobsPath, MAX_SELECTED_JOBS } from "@/lib/pair";
 import type { JobIndexEntry } from "@/lib/types";
-import { searchJobs } from "./job-search";
+import { objectParticle, searchJobs } from "./job-search";
+import { useJobIndex } from "./use-job-index";
 
 const focusOutline =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime";
@@ -15,50 +16,19 @@ export default function CompareTool() {
   const inputRef = useRef<HTMLInputElement>(null);
   const popularLabelRef = useRef<HTMLParagraphElement>(null);
   const selectedLabelRef = useRef<HTMLParagraphElement>(null);
-  const [index, setIndex] = useState<JobIndexEntry[] | "error" | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [index, retry] = useJobIndex();
   const [selected, setSelected] = useState<JobIndexEntry[]>([]);
   const [selectionAnnouncement, setSelectionAnnouncement] = useState("");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadIndex() {
-      try {
-        const { default: jobs } = await import("@/data/jobs-index.json");
-        if (active) {
-          setIndex(
-            jobs.flatMap((job) =>
-              isSlug(job.slug) ? [{ ...job, slug: job.slug }] : [],
-            ),
-          );
-        }
-      } catch {
-        if (active) setIndex("error");
-      }
-    }
-
-    void loadIndex();
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
-  const atLimit = selected.length === 3;
+  const atLimit = selected.length === MAX_SELECTED_JOBS;
   const canCompare = selected.length >= 1;
   const indexReady = Array.isArray(index);
-  const selectedSlugs = useMemo(
-    () => new Set(selected.map((job) => job.slug)),
-    [selected],
-  );
-  const candidates = useMemo(
-    () =>
-      indexReady && !atLimit ? searchJobs(index, query, selectedSlugs) : [],
-    [index, indexReady, atLimit, query, selectedSlugs],
-  );
+  const selectedSlugs = new Set(selected.map((job) => job.slug));
+  const candidates =
+    indexReady && !atLimit ? searchJobs(index, query, selectedSlugs) : [];
   // The generated index is already sorted by popularRank.
   const popularJobs = indexReady ? index.slice(0, 6) : [];
   const expanded = open && candidates.length > 0;
@@ -90,11 +60,8 @@ export default function CompareTool() {
       : [...selected, job];
     setSelected(next);
 
-    const last = job.name.charCodeAt(job.name.length - 1);
-    const hasBatchim =
-      last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0;
     setSelectionAnnouncement(
-      `${job.name}${hasBatchim ? "을" : "를"} ${removing ? "뺐어요" : "골랐어요"}. ${next.length}개 선택됨`,
+      `${job.name}${objectParticle(job.name)} ${removing ? "뺐어요" : "골랐어요"}. ${next.length}개 선택됨`,
     );
 
     if (!removing) setQuery("");
@@ -244,8 +211,7 @@ export default function CompareTool() {
               className={actionButton}
               onClick={() => {
                 popularLabelRef.current?.focus();
-                setIndex(null);
-                setAttempt((count) => count + 1);
+                retry();
               }}
             >
               다시 시도

@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import { OG_SIZE } from "@/components/og/og-frame";
-import jobsIndex from "@/data/jobs-index.json";
 import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
 import { formatResultTitle } from "@/lib/pair-title";
-import { jobsPath, parseSelection, resultsPath } from "@/lib/pair";
+import { jobsPath, resultsPath } from "@/lib/pair";
 import { getPopularResults } from "@/lib/popular-results";
+import { requireCanonicalSelection } from "@/lib/result-selection";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-
-const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
 
 // Unlisted results also serve complete HTML on their first request.
 export const ensureStatic = "navigation";
@@ -18,17 +16,11 @@ export function generateStaticParams() {
   return getPopularResults();
 }
 
-function validateSelection(raw: string) {
-  const selection = parseSelection(raw, knownSlugs);
-  if (!selection.ok || !selection.isCanonical) notFound();
-  return selection;
-}
-
 export async function generateMetadata({
   params,
 }: PageProps<"/results/[pair]">): Promise<Metadata> {
   const { pair: raw } = await params;
-  const { canonical, slugs } = validateSelection(raw);
+  const { canonical, slugs } = requireCanonicalSelection(raw);
   const url = jobsPath(canonical);
   const alternates = { canonical: url };
 
@@ -75,7 +67,7 @@ export default async function ResultPage({
   params,
 }: PageProps<"/results/[pair]">) {
   const { pair: raw } = await params;
-  const { canonical, slugs } = validateSelection(raw);
+  const { canonical, slugs } = requireCanonicalSelection(raw);
   const jobs = await Promise.all(slugs.map(getJobDetail));
   const shareUrl = new URL(jobsPath(canonical), SITE_URL).href;
   const shareTitle = formatResultTitle(jobs.map(({ name }) => name));
