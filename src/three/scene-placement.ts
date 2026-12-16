@@ -1,3 +1,11 @@
+// Horizontal bounds use client coordinates; vertical bounds include scrollY.
+export type SceneStage = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
 export function getScenePlacement({
   width,
   top,
@@ -7,6 +15,7 @@ export function getScenePlacement({
   maxWidth,
   aspect,
   padding,
+  stage,
 }: {
   width: number;
   top: number;
@@ -16,7 +25,23 @@ export function getScenePlacement({
   maxWidth: number;
   aspect: number;
   padding: number;
+  stage?: SceneStage;
 }) {
+  if (stage) {
+    return {
+      x: (stage.left + stage.right) / 2,
+      y: (stage.top + stage.bottom) / 2,
+      width: Math.max(
+        0,
+        Math.min(
+          maxWidth,
+          stage.right - stage.left - 2 * padding,
+          (stage.bottom - stage.top - 2 * padding) * aspect,
+        ),
+      ),
+    };
+  }
+
   const gap = 24;
   const left = Math.max(width / 2, textRight + gap);
   const right = width - gap;

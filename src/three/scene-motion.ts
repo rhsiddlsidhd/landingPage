@@ -36,6 +36,7 @@ export function createSceneMotion({
   tier: SceneTier;
 }) {
   const conceptContent = concept.querySelector("[data-concept-content]");
+  const conceptStage = concept.querySelector("[data-scene-stage]");
   if (!conceptContent) throw new Error("Missing concept content");
 
   const state = {
@@ -204,21 +205,29 @@ export function createSceneMotion({
   let exit = 0;
   const split = trackScroll(
     () => {
+      const scrollY = window.scrollY;
       const bounds = concept.getBoundingClientRect();
       const text = conceptContent.getBoundingClientRect();
-      const top = bounds.top + window.scrollY;
+      const stage = conceptStage?.getBoundingClientRect();
+      const top = bounds.top + scrollY;
       const viewport = window.innerHeight;
       entry = top - viewport;
-      exit = bounds.bottom + window.scrollY;
+      exit = bounds.bottom + scrollY;
       const placement = getBlockPlacement(
         {
           top,
           bottom: exit,
           textRight: text.right,
-          textBottom: text.bottom + window.scrollY,
+          textBottom: text.bottom + scrollY,
         },
         bounds.width,
         viewport,
+        stage && {
+          left: stage.left,
+          right: stage.right,
+          top: stage.top + scrollY,
+          bottom: stage.bottom + scrollY,
+        },
       );
       state.blocks = placement;
       splitRange = getSplitRange(
@@ -251,6 +260,7 @@ export function createSceneMotion({
       shiftContent,
       concept,
       conceptContent,
+      conceptStage,
       content,
     );
   }

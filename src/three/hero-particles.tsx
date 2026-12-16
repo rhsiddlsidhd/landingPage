@@ -138,6 +138,7 @@ export function HeroParticles({
     )
       return;
 
+    const shiftStage = shift.querySelector("[data-scene-stage]");
     const wrapper = canvas.closest<HTMLElement>("[data-hero-canvas]");
     const { uniforms } = material.current;
     const wide = width >= 768;
@@ -171,6 +172,7 @@ export function HeroParticles({
 
       const shiftBounds = shift.getBoundingClientRect();
       const textBounds = shiftContent.getBoundingClientRect();
+      const stageBounds = shiftStage?.getBoundingClientRect();
       const shiftTop = shiftBounds.top + scrollY;
       const shiftBottom = shiftBounds.bottom + scrollY;
       const puzzle = getPuzzlePlacement({
@@ -181,6 +183,12 @@ export function HeroParticles({
         textBottom: textBounds.bottom + scrollY,
         baseRadius,
         pointRadius,
+        stage: stageBounds && {
+          left: stageBounds.left,
+          right: stageBounds.right,
+          top: stageBounds.top + scrollY,
+          bottom: stageBounds.bottom + scrollY,
+        },
       });
       shiftLayout.current = {
         top: shiftTop,
@@ -204,6 +212,7 @@ export function HeroParticles({
       content,
       shift,
       shiftContent,
+      shiftStage,
     );
     measure();
     return () => {

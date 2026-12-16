@@ -1,4 +1,4 @@
-import { getScenePlacement } from "./scene-placement.ts";
+import { getScenePlacement, type SceneStage } from "./scene-placement.ts";
 
 export function getSplitRange(
   top: number,
@@ -80,19 +80,22 @@ export function getBlockPlacement(
   },
   width: number,
   viewport: number,
+  stage?: SceneStage,
 ) {
-  // Aim to fit the blocks in the portion revealed at the nominal split start.
-  const visibleEnd = bounds.top + viewport * 0.4;
+  // Without a stage, fit the blocks in the portion revealed at the nominal split start.
   const placement = getScenePlacement({
     ...bounds,
-    bottom: Math.min(
-      bounds.bottom,
-      Math.max(visibleEnd, bounds.textBottom + 128),
-    ),
+    bottom: stage
+      ? bounds.bottom
+      : Math.min(
+          bounds.bottom,
+          Math.max(bounds.top + viewport * 0.4, bounds.textBottom + 128),
+        ),
     width,
-    maxWidth: Math.min(384, width - 48),
+    maxWidth: stage ? 384 : Math.min(384, width - 48),
     aspect: blockBox.width / blockBox.height,
     padding: 0,
+    stage,
   });
   const scale = placement.width / blockBox.width;
   return {

@@ -22,7 +22,7 @@ function LogoMark() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 h-(--site-header-height) bg-ink">
-      <div className="mx-auto flex h-full max-w-[43rem] items-center px-6">
+      <div className="mx-auto flex h-full max-w-[43rem] items-center px-6 md:max-w-[75rem]">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Plain anchor keeps the header free of client JS; a full reload on logo click is accepted (Link measured +2.6KB on /). */}
         <a
           href="/"
