@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { setHardware } from "./scene-helpers.ts";
 
 async function readProgress(progress: Locator, fraction: number) {
   return progress.evaluate(async (element, position) => {
@@ -18,9 +19,7 @@ test("keeps landing page content readable with or without scroll-driven motion",
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "deviceMemory", { get: () => 2 });
-  });
+  await setHardware(page, 2);
   const response = await page.goto("/");
   expect(response?.ok()).toBe(true);
 

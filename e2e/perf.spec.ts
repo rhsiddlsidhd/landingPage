@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { errors, expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
 import { tierConfig } from "../src/three/tier-config.ts";
 import {
@@ -8,28 +8,13 @@ import {
   FRAME_P95_LIMIT_MS,
   MIN_FRAMES,
 } from "./frame-stats.ts";
+import { setHardware, startScene } from "./scene-helpers.ts";
 
 const SCROLL_DURATION_MS = 10_000;
 const CPU_THROTTLE_RATE = 4;
 const RESULTS_DIR = "perf-results";
 const SCENE_CANVAS = "#scene-sections canvas";
 const HERO_FALLBACK = "#hero img[src='/fallback/hero-720.webp']";
-
-async function startScene(page: Page) {
-  await page.waitForLoadState("load");
-  await page.waitForLoadState("networkidle");
-  const dispatch = () =>
-    page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
-  await dispatch();
-  try {
-    await page
-      .locator(SCENE_CANVAS)
-      .waitFor({ state: "attached", timeout: 2_000 });
-  } catch (error) {
-    if (!(error instanceof errors.TimeoutError)) throw error;
-    await dispatch();
-  }
-}
 
 async function applyCpuThrottle(page: Page, project: string) {
   if (project !== LOW_END_PROJECT) return null;
@@ -123,17 +108,10 @@ for (const { url, slug, requestedTier, hardware } of [
     if (slug === "home") {
       // Tier 0 skips the 3D chunk (ADR-0007/F-22) while CSS motion stays enabled.
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.addInitScript(() => {
-        Object.defineProperty(navigator, "deviceMemory", { value: 2 });
-      });
+      await setHardware(page, 2);
     } else if (hardware !== undefined) {
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.addInitScript((value) => {
-        Object.defineProperty(navigator, "deviceMemory", { get: () => value });
-        Object.defineProperty(navigator, "hardwareConcurrency", {
-          get: () => value,
-        });
-      }, hardware);
+      await setHardware(page, hardware, hardware);
     }
     const response = await page.goto(url, { waitUntil: "load" });
     expect(response?.ok()).toBe(true);
@@ -147,10 +125,7 @@ for (const { url, slug, requestedTier, hardware } of [
     }
 
     if (home3d) {
-      await startScene(page);
-      await page
-        .locator(SCENE_CANVAS)
-        .waitFor({ state: "attached", timeout: 15_000 });
+      await startScene(page, { waitForCanvas: true });
     }
     await settleAtTop(page);
     const { timestamps, reachedBottom } = await measureScroll(page);
