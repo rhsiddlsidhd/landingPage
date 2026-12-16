@@ -23,9 +23,13 @@ export function proxy(request: NextRequest) {
   }
 
   if (decision.kind === "redirect") {
+    const headers = new Headers({ "x-pair-check": "308" });
+    if (request.nextUrl.pathname === "/jobs") {
+      headers.set("Cache-Control", "public, max-age=3600");
+    }
     return NextResponse.redirect(new URL(decision.location, request.url), {
       status: 308,
-      headers: { "x-pair-check": "308" },
+      headers,
     });
   }
 

@@ -13,7 +13,7 @@ import {
 import { getJobDetail } from "@/lib/job-data";
 import { formatPairTitle } from "@/lib/pair-title";
 import { parsePair } from "@/lib/pair";
-import { getPopularResults } from "@/lib/popular-pairs";
+import { getPopularResults } from "@/lib/popular-results";
 import type { Slug } from "@/lib/types";
 
 export const size = OG_SIZE;

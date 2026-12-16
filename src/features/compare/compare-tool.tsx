@@ -348,7 +348,7 @@ export default function CompareTool() {
           }
           className={`mt-2 w-full sm:w-auto ${actionButton}`}
         >
-          비교하기
+          {selected.length === 1 ? "결과 보기" : "비교하기"}
         </button>
       </div>
     </div>

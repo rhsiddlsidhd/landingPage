@@ -13,10 +13,17 @@ export function decidePairRoute(
   known: ReadonlySet<string>,
 ): PairRouteDecision {
   if (pathname === "/jobs") {
-    const pair = parsePair(searchParams.get("j") ?? "", known, "query");
+    const jobs = searchParams.getAll("j");
+    const pair = parsePair(jobs[0] ?? "", known, "query");
     if (!pair.ok) return { kind: "not-found" };
-    if (!pair.isCanonical || searchParams.size !== 1) {
-      return { kind: "redirect", location: jobsPath(pair.canonical) };
+    if (!pair.isCanonical || jobs.length > 1) {
+      const rest = new URLSearchParams(searchParams);
+      rest.delete("j");
+      const query = rest.toString();
+      return {
+        kind: "redirect",
+        location: jobsPath(pair.canonical) + (query ? `&${query}` : ""),
+      };
     }
     return { kind: "rewrite", location: resultsPath(pair.canonical) };
   }

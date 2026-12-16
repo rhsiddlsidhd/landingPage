@@ -6,7 +6,7 @@ import { CompareResult } from "@/features/compare/result/compare-result";
 import { getJobDetail } from "@/lib/job-data";
 import { formatPairTitle } from "@/lib/pair-title";
 import { jobsPath, parsePair, resultsPath } from "@/lib/pair";
-import { getPopularResults } from "@/lib/popular-pairs";
+import { getPopularResults } from "@/lib/popular-results";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));

@@ -60,6 +60,7 @@ for (const path of [
 for (const [path, location] of [
   ["/jobs?j=nurse", "/results/nurse"],
   ["/jobs?j=doctor,nurse", "/results/doctor-vs-nurse"],
+  ["/jobs?j=doctor,nurse&fbclid=x", "/results/doctor-vs-nurse"],
   ["/jobs?j=doctor%2Cnurse", "/results/doctor-vs-nurse"],
   [
     "/jobs?j=doctor,nurse,software-developer",
@@ -90,9 +91,12 @@ for (const [path, location] of [
   ],
   ["/jobs?j=doctor,%20nurse", "/jobs?j=doctor,nurse"],
   ["/jobs?j=+nurse+", "/jobs?j=nurse"],
-  ["/jobs?j=nurse&ref=test", "/jobs?j=nurse"],
-  ["/jobs?ref=test&j=nurse,doctor", "/jobs?j=doctor,nurse"],
+  ["/jobs?j=nurse,doctor&utm_source=k", "/jobs?j=doctor,nurse&utm_source=k"],
   ["/jobs?j=nurse&j=doctor", "/jobs?j=nurse"],
+  [
+    "/jobs?ref=first&j=nurse&utm_source=k&j=doctor&ref=last",
+    "/jobs?j=nurse&ref=first&utm_source=k&ref=last",
+  ],
   ["/vs/nurse", "/jobs?j=nurse"],
   ["/vs/doctor-vs-nurse", "/jobs?j=doctor,nurse"],
   ["/vs/nurse-vs-doctor?ref=test", "/jobs?j=doctor,nurse"],

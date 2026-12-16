@@ -55,7 +55,7 @@ test("serves a single job with one card and a single-job description", async ({
 
 for (const [path, target] of [
   ["/jobs?j=software-developer,nurse", pairUrl],
-  ["/jobs?j=nurse,%20software-developer&ref=home", pairUrl],
+  ["/jobs?j=nurse,%20software-developer&ref=home", `${pairUrl}&ref=home`],
   ["/vs/nurse-vs-software-developer", pairUrl],
   ["/vs/nurse-vs-software-developer/opengraph-image", pairImage],
 ]) {
@@ -97,9 +97,14 @@ test("opens a single job from the landing page compare tool", async ({
   await page.goto("/");
   const compare = page.locator("#compare");
   await compare.scrollIntoViewIfNeeded();
-  const submit = compare.getByRole("button", { name: "비교하기", exact: true });
-  await expect(submit).toBeDisabled();
+  await expect(
+    compare.getByRole("button", { name: "비교하기", exact: true }),
+  ).toBeDisabled();
   await compare.getByRole("button", { name: "간호사", exact: true }).click();
+  const submit = compare.getByRole("button", {
+    name: "결과 보기",
+    exact: true,
+  });
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page).toHaveURL(singleUrl);

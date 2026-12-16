@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { jobsPath } from "@/lib/pair";
-import { getPopularResults } from "@/lib/popular-pairs";
+import { getPopularResults } from "@/lib/popular-results";
 import { SITE_URL } from "@/lib/site";
 
 // Only the landing page and the prebuilt popular results.

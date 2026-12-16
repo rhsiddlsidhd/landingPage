@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { getPopularResults } from "../src/lib/popular-pairs.ts";
+import { getPopularResults } from "../src/lib/popular-results.ts";
 
 const site = "https://ai-jobs-vs.vercel.app";
 
@@ -17,7 +17,9 @@ test("lists only the landing page and popular single and paired jobs in the site
 }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.ok()).toBe(true);
-  const urls = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
+  const body = await response.text();
+  expect(body).toContain("/jobs?j=nurse,software-developer</loc>");
+  const urls = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => decodeURIComponent(url))
     .sort();
   const expected = [

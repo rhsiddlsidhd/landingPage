@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import jobsIndex from "../data/jobs-index.json" with { type: "json" };
 import { parsePair } from "./pair.ts";
-import { getPopularResults } from "./popular-pairs.ts";
+import { getPopularResults } from "./popular-results.ts";
 
 test("the six most popular jobs produce six singles and 15 distinct canonical pairs", () => {
   const rankedJobs: readonly { slug: string; popularRank?: number }[] =
