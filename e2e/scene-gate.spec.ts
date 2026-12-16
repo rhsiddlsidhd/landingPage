@@ -94,6 +94,15 @@ async function findSceneChunks(requests: Request[]) {
   return chunks.filter(({ gsap, three }) => gsap || three);
 }
 
+function getLoadEventEnd(page: Page) {
+  return page.evaluate(() => {
+    const [navigation] = performance.getEntriesByType(
+      "navigation",
+    ) as PerformanceNavigationTiming[];
+    return performance.timeOrigin + navigation.loadEventEnd;
+  });
+}
+
 function recordGatedRequests(page: Page) {
   const requests: string[] = [];
   let loaded = false;
@@ -538,14 +547,9 @@ test.describe("landing page scene gate", () => {
           };
         }),
       )
-      .toEqual({ releasedProbes: 1, liveCanvasContexts: 1, peakLive: 1 });
+      .toEqual({ releasedProbes: 2, liveCanvasContexts: 1, peakLive: 1 });
 
-    const loadEventEnd = await page.evaluate(() => {
-      const [navigation] = performance.getEntriesByType(
-        "navigation",
-      ) as PerformanceNavigationTiming[];
-      return performance.timeOrigin + navigation.loadEventEnd;
-    });
+    const loadEventEnd = await getLoadEventEnd(page);
     const chunks = await findSceneChunks(chunkRequests);
     expect(interactionTime).toBeGreaterThanOrEqual(loadEventEnd);
     expect(chunks.some(({ gsap }) => gsap)).toBe(true);
@@ -565,9 +569,70 @@ test.describe("landing page scene gate", () => {
     }
   });
 
+  test("loads the 3D chunk promptly after remembering an interaction before load", async ({
+    page,
+  }) => {
+    const chunkRequests = recordChunkRequests(page);
+    await setHardware(page);
+    // Leave time for hydration while the test script holds the load event.
+    await page.route("**/scene-test-load-blocker.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      await route.fulfill({ contentType: "text/javascript", body: "" });
+    });
+    await page.addInitScript(() => {
+      document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+          const script = document.createElement("script");
+          script.src = "/scene-test-load-blocker.js";
+          document.head.append(script);
+        },
+        { once: true },
+      );
+    });
+
+    await page.goto("/", { waitUntil: "commit" });
+    const dispatchedBeforeLoad = await page.evaluate(() => {
+      if (document.readyState === "complete") return false;
+
+      return new Promise<boolean>((resolve) => {
+        const dispatch = () => window.dispatchEvent(new Event("pointerdown"));
+        const interval = window.setInterval(dispatch, 100);
+        window.addEventListener(
+          "load",
+          () => {
+            window.clearInterval(interval);
+            resolve(true);
+          },
+          { once: true },
+        );
+        dispatch();
+      });
+    });
+    expect(dispatchedBeforeLoad).toBe(true);
+
+    await expect(page.locator("#scene-sections canvas")).toBeAttached({
+      timeout: 15_000,
+    });
+    const loadEventEnd = await getLoadEventEnd(page);
+    const chunks = (await findSceneChunks(chunkRequests)).filter(
+      ({ three }) => three,
+    );
+    expect(chunks.length).toBeGreaterThan(0);
+    for (const { request } of chunks) {
+      expect(request.timing().startTime, request.url()).toBeGreaterThanOrEqual(
+        loadEventEnd - 50,
+      );
+      expect(request.timing().startTime, request.url()).toBeLessThan(
+        loadEventEnd + 3_000,
+      );
+    }
+  });
+
   test("replaces the pending hero image with the canvas after the delay without interaction", async ({
     page,
   }) => {
+    const chunkRequests = recordChunkRequests(page);
     await setHardware(page);
     await page.goto("/");
     const canvas = page.locator("#scene-sections canvas");
@@ -581,14 +646,15 @@ test.describe("landing page scene gate", () => {
     await expect(canvas).toBeAttached({
       timeout: SCENE_START_DELAY_MS + 8_000,
     });
-    const elapsed = await page.evaluate(() => {
-      const [navigation] = performance.getEntriesByType(
-        "navigation",
-      ) as PerformanceNavigationTiming[];
-      return performance.now() - navigation.loadEventStart;
-    });
-    expect(elapsed).toBeGreaterThanOrEqual(SCENE_START_DELAY_MS);
     await expect(heroFallback(page)).toHaveCount(0);
+    const loadEventEnd = await getLoadEventEnd(page);
+    const chunks = await findSceneChunks(chunkRequests);
+    expect(chunks.some(({ three }) => three)).toBe(true);
+    for (const { request } of chunks) {
+      expect(request.timing().startTime, request.url()).toBeGreaterThanOrEqual(
+        loadEventEnd + SCENE_START_DELAY_MS - 50,
+      );
+    }
   });
 
   test("keeps lazy chunks and particles off the network with reduced motion", async ({
@@ -1046,7 +1112,6 @@ test.describe("landing page scene gate", () => {
     const gatedRequests = recordGatedRequests(page);
     await setHardware(page, 1, 2);
     await page.goto("/");
-    await startScene(page);
     await expect(shiftFallback(page)).toBeVisible();
     await waitAfterLoad(page, 3000);
     expect(gatedRequests).toEqual([]);
@@ -1059,7 +1124,6 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page, { available: false });
     await page.goto("/");
-    await startScene(page);
     await expect(heroFallback(page)).toBeVisible();
     for (const section of ["shift", "concept"]) {
       const fallback = page.locator(`#${section} [data-scene-stage] img`);
@@ -1123,7 +1187,7 @@ test.describe("landing page scene gate", () => {
     await expect(canvas).toHaveCount(0);
     expect(didAbort).toBe(true);
     expect(await page.evaluate(() => window.sceneTestWebGL.contexts.size)).toBe(
-      1,
+      2,
     );
   });
 
@@ -1131,7 +1195,7 @@ test.describe("landing page scene gate", () => {
     page,
   }) => {
     await setHardware(page);
-    await recordWebGL(page, { failOnCall: 2 });
+    await recordWebGL(page, { failOnCall: 3 });
     await page.goto("/");
     await startScene(page);
     await expect(shiftFallback(page)).toBeVisible();
@@ -1141,7 +1205,7 @@ test.describe("landing page scene gate", () => {
       calls: window.sceneTestWebGL.calls,
       contexts: window.sceneTestWebGL.contexts.size,
     }));
-    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(calls).toBeGreaterThanOrEqual(3);
     expect(contexts).toBeGreaterThan(0);
   });
 

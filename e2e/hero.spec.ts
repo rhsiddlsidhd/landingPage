@@ -1,11 +1,23 @@
-import { expect, test, type Page } from "@playwright/test";
+import { errors, expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
 
 const subtitle = "관심 직업 3개, 3분 만에 AI 영향도를 비교해 봐.";
 const ctaName = "바로 비교하기";
 
 async function startScene(page: Page) {
-  await page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+  await page.waitForLoadState("load");
+  await page.waitForLoadState("networkidle");
+  const dispatch = () =>
+    page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+  await dispatch();
+  try {
+    await page
+      .locator("#scene-sections canvas")
+      .waitFor({ state: "attached", timeout: 2_000 });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+    await dispatch();
+  }
 }
 
 test.describe("hero copy", () => {

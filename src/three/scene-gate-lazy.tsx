@@ -76,6 +76,8 @@ export function SceneGate() {
   useEffect(() => {
     const controller = new AbortController();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let loaded = false;
+    let interactedBeforeLoad = false;
     let startTimer: number | undefined;
     let cancelIdle: (() => void) | undefined;
     let observer: IntersectionObserver | undefined;
@@ -137,8 +139,9 @@ export function SceneGate() {
 
     function clearStartTrigger() {
       window.clearTimeout(startTimer);
+      startTimer = undefined;
       for (const event of startEvents) {
-        window.removeEventListener(event, schedulePreparation);
+        window.removeEventListener(event, handleStartEvent);
       }
     }
 
@@ -147,22 +150,36 @@ export function SceneGate() {
       scheduleIdle(() => void prepareScene());
     }
 
-    function armStartTrigger() {
+    function handleStartEvent() {
+      if (loaded) {
+        schedulePreparation();
+        return;
+      }
+      interactedBeforeLoad = true;
+      clearStartTrigger();
+    }
+
+    function handleLoad() {
       if (reducedMotion.matches) {
+        clearStartTrigger();
         sceneStore.fallback();
         return;
       }
-      for (const event of startEvents) {
-        window.addEventListener(event, schedulePreparation, {
-          passive: true,
-          once: true,
-        });
+      if (detectBrowserQualityTier() === 0) {
+        clearStartTrigger();
+        sceneStore.start(0);
+        return;
+      }
+      loaded = true;
+      if (interactedBeforeLoad) {
+        schedulePreparation();
+        return;
       }
       startTimer = window.setTimeout(schedulePreparation, SCENE_START_DELAY_MS);
     }
 
     function cancelPreparation() {
-      window.removeEventListener("load", armStartTrigger);
+      window.removeEventListener("load", handleLoad);
       clearStartTrigger();
       controller.abort();
       cancelIdle?.();
@@ -177,8 +194,11 @@ export function SceneGate() {
     }
 
     reducedMotion.addEventListener("change", handleMotionChange);
-    if (document.readyState === "complete") armStartTrigger();
-    else window.addEventListener("load", armStartTrigger, { once: true });
+    for (const event of startEvents) {
+      window.addEventListener(event, handleStartEvent, { passive: true });
+    }
+    if (document.readyState === "complete") handleLoad();
+    else window.addEventListener("load", handleLoad, { once: true });
 
     return () => {
       reducedMotion.removeEventListener("change", handleMotionChange);
