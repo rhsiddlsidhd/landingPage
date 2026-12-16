@@ -11,6 +11,9 @@ import { particleManifest } from "./particles-manifest";
 import { detectBrowserQualityTier } from "./quality-tier";
 import { sceneStore } from "./scene-store";
 
+export const SCENE_START_DELAY_MS = 6_000;
+const startEvents = ["scroll", "wheel", "pointerdown", "touchstart", "keydown"];
+
 async function loadIconPositions(signal: AbortSignal) {
   const { pointCount, icons } = particleManifest;
   const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
@@ -73,6 +76,9 @@ export function SceneGate() {
   useEffect(() => {
     const controller = new AbortController();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let loaded = false;
+    let interactedBeforeLoad = false;
+    let startTimer: number | undefined;
     let cancelIdle: (() => void) | undefined;
     let observer: IntersectionObserver | undefined;
 
@@ -131,12 +137,50 @@ export function SceneGate() {
       }
     }
 
+    function clearStartTrigger() {
+      window.clearTimeout(startTimer);
+      startTimer = undefined;
+      for (const event of startEvents) {
+        window.removeEventListener(event, handleStartEvent);
+      }
+    }
+
     function schedulePreparation() {
+      clearStartTrigger();
       scheduleIdle(() => void prepareScene());
     }
 
+    function handleStartEvent() {
+      if (loaded) {
+        schedulePreparation();
+        return;
+      }
+      interactedBeforeLoad = true;
+      clearStartTrigger();
+    }
+
+    function handleLoad() {
+      if (reducedMotion.matches) {
+        clearStartTrigger();
+        sceneStore.fallback();
+        return;
+      }
+      if (detectBrowserQualityTier() === 0) {
+        clearStartTrigger();
+        sceneStore.start(0);
+        return;
+      }
+      loaded = true;
+      if (interactedBeforeLoad) {
+        schedulePreparation();
+        return;
+      }
+      startTimer = window.setTimeout(schedulePreparation, SCENE_START_DELAY_MS);
+    }
+
     function cancelPreparation() {
-      window.removeEventListener("load", schedulePreparation);
+      window.removeEventListener("load", handleLoad);
+      clearStartTrigger();
       controller.abort();
       cancelIdle?.();
       observer?.disconnect();
@@ -150,8 +194,11 @@ export function SceneGate() {
     }
 
     reducedMotion.addEventListener("change", handleMotionChange);
-    if (document.readyState === "complete") schedulePreparation();
-    else window.addEventListener("load", schedulePreparation, { once: true });
+    for (const event of startEvents) {
+      window.addEventListener(event, handleStartEvent, { passive: true });
+    }
+    if (document.readyState === "complete") handleLoad();
+    else window.addEventListener("load", handleLoad, { once: true });
 
     return () => {
       reducedMotion.removeEventListener("change", handleMotionChange);

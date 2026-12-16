@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { errors, expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
 import { tierConfig } from "../src/three/tier-config.ts";
 import {
@@ -14,6 +14,22 @@ const CPU_THROTTLE_RATE = 4;
 const RESULTS_DIR = "perf-results";
 const SCENE_CANVAS = "#scene-sections canvas";
 const HERO_FALLBACK = "#hero img[src='/fallback/hero-720.webp']";
+
+async function startScene(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForLoadState("networkidle");
+  const dispatch = () =>
+    page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+  await dispatch();
+  try {
+    await page
+      .locator(SCENE_CANVAS)
+      .waitFor({ state: "attached", timeout: 2_000 });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+    await dispatch();
+  }
+}
 
 async function applyCpuThrottle(page: Page, project: string) {
   if (project !== LOW_END_PROJECT) return null;
@@ -131,9 +147,9 @@ for (const { url, slug, requestedTier, hardware } of [
     }
 
     if (home3d) {
+      await startScene(page);
       await page
-        .locator(`${SCENE_CANVAS}, ${HERO_FALLBACK}`)
-        .first()
+        .locator(SCENE_CANVAS)
         .waitFor({ state: "attached", timeout: 15_000 });
     }
     await settleAtTop(page);

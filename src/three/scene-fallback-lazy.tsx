@@ -13,9 +13,9 @@ export function SceneFallback({
     sceneStore.getSnapshot,
     sceneStore.getServerSnapshot,
   );
-  if (mode !== "fallback") return null;
-
   const hero = section === "hero";
+  if (mode === "3d" || (mode === "pending" && !hero)) return null;
+
   const path = `/fallback/${section}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- Prebuilt WebPs have their own responsive sources.
