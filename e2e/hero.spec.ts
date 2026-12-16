@@ -1,10 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
 
 const subtitle = "관심 직업 3개, 3분 만에 AI 영향도를 비교해 봐.";
 const ctaName = "바로 비교하기";
-const scene =
-  "#scene-sections canvas, #hero img[src='/fallback/hero-720.webp']";
+
+async function startScene(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+}
 
 test.describe("hero copy", () => {
   test.use({ reducedMotion: "reduce" });
@@ -81,9 +83,16 @@ test.describe("hero performance", () => {
     expect(lcp?.tagName).not.toBe("IMG");
   });
 
-  test("keeps hero positions stable as the scene or fallback attaches", async ({
+  test("keeps hero positions stable as the canvas replaces the static image", async ({
     page,
   }, testInfo) => {
+    // Exercise canvas attachment even on runners with only two CPU cores.
+    await page.addInitScript(() => {
+      Object.defineProperties(navigator, {
+        deviceMemory: { value: 4 },
+        hardwareConcurrency: { value: 4 },
+      });
+    });
     await page.goto("/", { waitUntil: "load" });
     // Take the baseline after fonts settle so only scene attach can move it.
     await page.evaluate(async () => {
@@ -124,9 +133,9 @@ test.describe("hero performance", () => {
       };
     });
 
+    await startScene(page);
     await page
-      .locator(scene)
-      .first()
+      .locator("#scene-sections canvas")
       .waitFor({ state: "attached", timeout: 15_000 });
     await page.waitForTimeout(1_000);
 

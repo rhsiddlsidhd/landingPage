@@ -11,6 +11,9 @@ import { particleManifest } from "./particles-manifest";
 import { detectBrowserQualityTier } from "./quality-tier";
 import { sceneStore } from "./scene-store";
 
+export const SCENE_START_DELAY_MS = 6_000;
+const startEvents = ["scroll", "wheel", "pointerdown", "touchstart", "keydown"];
+
 async function loadIconPositions(signal: AbortSignal) {
   const { pointCount, icons } = particleManifest;
   const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
@@ -73,6 +76,7 @@ export function SceneGate() {
   useEffect(() => {
     const controller = new AbortController();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let startTimer: number | undefined;
     let cancelIdle: (() => void) | undefined;
     let observer: IntersectionObserver | undefined;
 
@@ -131,12 +135,35 @@ export function SceneGate() {
       }
     }
 
+    function clearStartTrigger() {
+      window.clearTimeout(startTimer);
+      for (const event of startEvents) {
+        window.removeEventListener(event, schedulePreparation);
+      }
+    }
+
     function schedulePreparation() {
+      clearStartTrigger();
       scheduleIdle(() => void prepareScene());
     }
 
+    function armStartTrigger() {
+      if (reducedMotion.matches) {
+        sceneStore.fallback();
+        return;
+      }
+      for (const event of startEvents) {
+        window.addEventListener(event, schedulePreparation, {
+          passive: true,
+          once: true,
+        });
+      }
+      startTimer = window.setTimeout(schedulePreparation, SCENE_START_DELAY_MS);
+    }
+
     function cancelPreparation() {
-      window.removeEventListener("load", schedulePreparation);
+      window.removeEventListener("load", armStartTrigger);
+      clearStartTrigger();
       controller.abort();
       cancelIdle?.();
       observer?.disconnect();
@@ -150,8 +177,8 @@ export function SceneGate() {
     }
 
     reducedMotion.addEventListener("change", handleMotionChange);
-    if (document.readyState === "complete") schedulePreparation();
-    else window.addEventListener("load", schedulePreparation, { once: true });
+    if (document.readyState === "complete") armStartTrigger();
+    else window.addEventListener("load", armStartTrigger, { once: true });
 
     return () => {
       reducedMotion.removeEventListener("change", handleMotionChange);

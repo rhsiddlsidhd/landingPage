@@ -15,6 +15,10 @@ const RESULTS_DIR = "perf-results";
 const SCENE_CANVAS = "#scene-sections canvas";
 const HERO_FALLBACK = "#hero img[src='/fallback/hero-720.webp']";
 
+async function startScene(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+}
+
 async function applyCpuThrottle(page: Page, project: string) {
   if (project !== LOW_END_PROJECT) return null;
 
@@ -131,9 +135,9 @@ for (const { url, slug, requestedTier, hardware } of [
     }
 
     if (home3d) {
+      await startScene(page);
       await page
-        .locator(`${SCENE_CANVAS}, ${HERO_FALLBACK}`)
-        .first()
+        .locator(SCENE_CANVAS)
         .waitFor({ state: "attached", timeout: 15_000 });
     }
     await settleAtTop(page);

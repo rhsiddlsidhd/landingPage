@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { particleManifest } from "../src/three/particles-manifest.ts";
+import { SCENE_START_DELAY_MS } from "../src/three/scene-gate-lazy.tsx";
 import {
   getBlockPlacement,
   getSplitRange,
@@ -53,7 +54,19 @@ declare global {
 const heroText = "네가 꿈꾸는 직업, 10년 뒤에도 있을까?";
 const heroFallback = (page: Page) =>
   page.locator("#hero img[src='/fallback/hero-720.webp']");
+const shiftFallback = (page: Page) =>
+  page.locator("#shift [data-scene-stage] img");
 const chunkPath = /^\/_next\/static\/chunks\/.*\.js$/;
+
+async function startScene(page: Page) {
+  // Allow hydration to install the listeners before sending a single event.
+  await page.waitForLoadState("networkidle");
+  return page.evaluate(() => {
+    const start = performance.timeOrigin + performance.now();
+    window.dispatchEvent(new Event("pointerdown"));
+    return start;
+  });
+}
 
 function recordChunkRequests(page: Page) {
   const requests: Request[] = [];
@@ -435,6 +448,7 @@ test.describe("landing page scene gate", () => {
       await page.setViewportSize({ width: 360, height });
       await setHardware(page);
       await page.goto("/");
+      await startScene(page);
 
       const wrapper = page.locator("[data-hero-cloud-top]");
       await expect(wrapper.locator("canvas")).toHaveAttribute(
@@ -452,7 +466,7 @@ test.describe("landing page scene gate", () => {
     });
   }
 
-  test("loads separate GSAP and 3D chunks after load and keeps one live WebGL context", async ({
+  test("loads separate GSAP and 3D chunks on the first interaction after load and keeps one live WebGL context", async ({
     page,
   }) => {
     const chunkRequests = recordChunkRequests(page);
@@ -472,6 +486,12 @@ test.describe("landing page scene gate", () => {
       };
     });
     await page.goto("/");
+    await waitAfterLoad(page, 1_500);
+    expect(await findSceneChunks(chunkRequests)).toEqual([]);
+    expect(
+      gatedRequests.filter((path) => path.startsWith("/particles/")),
+    ).toEqual([]);
+    const interactionTime = await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toHaveCount(1);
     await expect(canvas).toHaveAttribute("data-scene-tier", "3");
@@ -527,6 +547,7 @@ test.describe("landing page scene gate", () => {
       return performance.timeOrigin + navigation.loadEventEnd;
     });
     const chunks = await findSceneChunks(chunkRequests);
+    expect(interactionTime).toBeGreaterThanOrEqual(loadEventEnd);
     expect(chunks.some(({ gsap }) => gsap)).toBe(true);
     expect(chunks.some(({ three }) => three)).toBe(true);
     expect(
@@ -536,9 +557,38 @@ test.describe("landing page scene gate", () => {
     ).toEqual([]);
     for (const { request } of chunks) {
       expect(request.timing().startTime, request.url()).toBeGreaterThanOrEqual(
-        loadEventEnd,
+        interactionTime,
+      );
+      expect(request.timing().startTime, request.url()).toBeLessThan(
+        loadEventEnd + SCENE_START_DELAY_MS,
       );
     }
+  });
+
+  test("replaces the pending hero image with the canvas after the delay without interaction", async ({
+    page,
+  }) => {
+    await setHardware(page);
+    await page.goto("/");
+    const canvas = page.locator("#scene-sections canvas");
+    await expect(heroFallback(page)).toBeVisible();
+    await expect(
+      page.locator(
+        "#shift [data-scene-stage] img, #concept [data-scene-stage] img",
+      ),
+    ).toHaveCount(0);
+    await expect(canvas).toHaveCount(0);
+    await expect(canvas).toBeAttached({
+      timeout: SCENE_START_DELAY_MS + 8_000,
+    });
+    const elapsed = await page.evaluate(() => {
+      const [navigation] = performance.getEntriesByType(
+        "navigation",
+      ) as PerformanceNavigationTiming[];
+      return performance.now() - navigation.loadEventStart;
+    });
+    expect(elapsed).toBeGreaterThanOrEqual(SCENE_START_DELAY_MS);
+    await expect(heroFallback(page)).toHaveCount(0);
   });
 
   test("keeps lazy chunks and particles off the network with reduced motion", async ({
@@ -549,6 +599,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await expect(shiftFallback(page)).toBeVisible();
     await waitAfterLoad(page, 3000);
     expect(gatedRequests).toEqual([]);
     expect(await findSceneChunks(chunkRequests)).toEqual([]);
@@ -560,6 +611,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
+    await startScene(page);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     // Start once the canvas has drawn enough frames to reach the first morph.
     const start = 5;
@@ -590,6 +642,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas[data-scene-tier]");
     await expect(canvas).toBeVisible();
     await waitAfterLoad(page, 3000);
@@ -614,6 +667,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page, { trackParticles: true });
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toHaveAttribute("data-scene-tier", "3");
     await scatterParticles(page);
@@ -786,6 +840,7 @@ test.describe("landing page scene gate", () => {
       await setHardware(page);
       await recordWebGL(page, { trackParticles: true });
       await page.goto("/");
+      await startScene(page);
       await expect(page.locator("canvas")).toHaveAttribute(
         "data-scene-tier",
         "3",
@@ -842,6 +897,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page, { trackParticles: true });
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas[data-scene-tier]");
     await expect(canvas).toBeVisible();
     await scatterParticles(page);
@@ -904,6 +960,7 @@ test.describe("landing page scene gate", () => {
       await setHardware(page);
       await recordWebGL(page);
       await page.goto("/");
+      await startScene(page);
       await expect(page.locator("canvas[data-scene-tier]")).toBeVisible();
       const { before, visible, after } = await conceptSplitPositions(page);
       expect((await scrollConcept(page, before)).split).toBe(0);
@@ -967,6 +1024,7 @@ test.describe("landing page scene gate", () => {
       });
     });
     await page.goto("/");
+    await startScene(page);
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-scene-tier",
       "3",
@@ -988,6 +1046,8 @@ test.describe("landing page scene gate", () => {
     const gatedRequests = recordGatedRequests(page);
     await setHardware(page, 1, 2);
     await page.goto("/");
+    await startScene(page);
+    await expect(shiftFallback(page)).toBeVisible();
     await waitAfterLoad(page, 3000);
     expect(gatedRequests).toEqual([]);
     await expect(heroFallback(page)).toBeVisible();
@@ -999,6 +1059,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page, { available: false });
     await page.goto("/");
+    await startScene(page);
     await expect(heroFallback(page)).toBeVisible();
     for (const section of ["shift", "concept"]) {
       const fallback = page.locator(`#${section} [data-scene-stage] img`);
@@ -1037,6 +1098,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toBeVisible();
     const sceneChunks = new Set(
@@ -1055,6 +1117,8 @@ test.describe("landing page scene gate", () => {
       },
     );
     await page.reload();
+    await startScene(page);
+    await expect(shiftFallback(page)).toBeVisible();
     await expect(heroFallback(page)).toBeVisible();
     await expect(canvas).toHaveCount(0);
     expect(didAbort).toBe(true);
@@ -1069,6 +1133,8 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page, { failOnCall: 2 });
     await page.goto("/");
+    await startScene(page);
+    await expect(shiftFallback(page)).toBeVisible();
     await expect(heroFallback(page)).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(0);
     const { calls, contexts } = await page.evaluate(() => ({
@@ -1085,6 +1151,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toBeVisible();
     await expect
@@ -1110,6 +1177,7 @@ test.describe("landing page scene gate", () => {
     await setHardware(page);
     await recordWebGL(page);
     await page.goto("/");
+    await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toBeVisible();
     await expect(canvas).toHaveAttribute("data-scene-tier", "3");
