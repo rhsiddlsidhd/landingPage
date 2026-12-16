@@ -75,7 +75,8 @@ test("returns no matches for blank queries, unmatched text, and selected jobs", 
 
 test("ranks exact names and aliases ahead of prefixes and substrings, then by popularity", () => {
   const fixtures: JobIndexEntry[] = [
-    { ...jobs[0], name: "간호 상담사", aliases: [], popularRank: undefined },
+    // Least popular within the prefix tier.
+    { ...jobs[0], name: "간호 상담사", aliases: [], popularRank: 99 },
     { ...jobs[1], name: "병원 간호사", aliases: [], popularRank: 1 },
     { ...jobs[2], name: "간호", aliases: ["간호"], popularRank: 20 },
     {

@@ -17,7 +17,7 @@ import {
   SUMMARY_BASIS_NOTE,
   TASK_BLOCK_FOOTNOTE,
 } from "../src/lib/impact-label.ts";
-import { formatPairTitle } from "../src/lib/pair-title.ts";
+import { formatResultTitle } from "../src/lib/pair-title.ts";
 import { SITE_NAME } from "../src/lib/site.ts";
 
 const requirePackage = createRequire(import.meta.url);
@@ -303,8 +303,8 @@ async function main() {
     TASK_BLOCK_FOOTNOTE,
     SITE_NAME,
     ...HERO_QUESTION,
-    // Route new pair title literals through formatPairTitle so the font subset covers them.
-    formatPairTitle(jobs.slice(0, 3).map(({ name }) => name)),
+    // Route new result title literals through formatResultTitle so the font subset covers them.
+    formatResultTitle(jobs.slice(0, 3).map(({ name }) => name)),
     ...(await readImageCopy()),
     "0123456789.·: ",
   ].join(" ");

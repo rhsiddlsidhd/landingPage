@@ -1,4 +1,7 @@
 export type Slug = string & { readonly __brand: "Slug" };
+export type CanonicalSelection = string & {
+  readonly __brand: "CanonicalSelection";
+};
 
 export interface JobIndexEntry {
   slug: Slug;
@@ -7,7 +10,7 @@ export interface JobIndexEntry {
   chosung: string;
   field: string;
   isco08: string;
-  popularRank?: number;
+  popularRank: number;
 }
 
 interface TaskBlock {
@@ -24,6 +27,11 @@ export interface JobDetail {
   sameIscoSlugs: Slug[];
 }
 
-export type PairParseResult =
-  | { ok: true; slugs: Slug[]; canonical: string; isCanonical: boolean }
+export type SelectionParseResult =
+  | {
+      ok: true;
+      slugs: Slug[];
+      canonical: CanonicalSelection;
+      isCanonical: boolean;
+    }
   | { ok: false; reason: "count" | "unknown-slug" | "duplicate" | "malformed" };
