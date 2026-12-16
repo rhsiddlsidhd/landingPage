@@ -28,7 +28,7 @@ test("lists only the landing page and popular single and paired jobs in the site
       ({ pair }) => `${site}/jobs?j=${pair.replaceAll("-vs-", ",")}`,
     ),
   ].sort();
-  expect(expected).toHaveLength(22);
+  expect(expected).toHaveLength(56);
   expect(urls).toEqual(expected);
 });
 
