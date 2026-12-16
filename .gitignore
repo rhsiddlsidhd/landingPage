@@ -49,6 +49,9 @@ next-env.d.ts
 # oh-my-claudecode 런타임 상태
 .omc/
 
+# Claude Code 로컬 설정
+.claude/
+
 # lighthouse ci
 /.lighthouseci/
 
