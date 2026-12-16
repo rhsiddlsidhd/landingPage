@@ -4,6 +4,7 @@ import { WebGLRenderer, type WebGLRendererParameters } from "three";
 import { HeroParticles } from "./hero-particles";
 import type { createSceneMotion, SceneMotion } from "./scene-motion";
 import { sceneStore } from "./scene-store";
+import { TaskBlocks } from "./task-blocks";
 import { tierConfig, type SceneTier } from "./tier-config";
 
 type SceneCanvasProps = {
@@ -46,7 +47,7 @@ function WatchContextLoss() {
   return null;
 }
 
-function SceneParticles({
+function SceneObjects({
   createMotion,
   iconPositions,
   onReady,
@@ -65,8 +66,9 @@ function SceneParticles({
     const hero = document.getElementById("hero");
     const threat = document.getElementById("threat");
     const shift = document.getElementById("shift");
+    const concept = document.getElementById("concept");
     if (sceneStore.getSnapshot().tier === 0) return;
-    if (!hero || !shift) return sceneStore.fallback();
+    if (!hero || !shift || !concept) return sceneStore.fallback();
 
     // Submit the shaders now. Let the driver link while the next task
     // measures scroll ranges, before the first draw queries the program.
@@ -81,6 +83,7 @@ function SceneParticles({
           hero,
           threat,
           shift,
+          concept,
           tier,
           onDecline: sceneStore.decline,
           onFallback: sceneStore.fallback,
@@ -104,13 +107,24 @@ function SceneParticles({
     motion.current?.setActive(sceneVisible);
   }, [createMotion, invalidate, sceneVisible, tier]);
 
+  function markDrawn(renderer: WebGLRenderer) {
+    const { dataset } = renderer.domElement;
+    const { points, triangles } = renderer.info.render;
+    if (dataset.sceneTier !== String(tier) && (points > 0 || triangles > 0)) {
+      dataset.sceneTier = String(tier);
+    }
+  }
+
   return (
-    <HeroParticles
-      iconPositions={iconPositions}
-      motion={motion}
-      particleCount={tierConfig[tier].particleCount}
-      tier={tier}
-    />
+    <>
+      <HeroParticles
+        iconPositions={iconPositions}
+        motion={motion}
+        particleCount={tierConfig[tier].particleCount}
+        onDraw={markDrawn}
+      />
+      <TaskBlocks motion={motion} onDraw={markDrawn} />
+    </>
   );
 }
 
@@ -136,7 +150,7 @@ export default function SceneCanvas(props: SceneCanvasProps) {
         resize={{ scroll: false }}
       >
         <WatchContextLoss />
-        <SceneParticles
+        <SceneObjects
           {...props}
           onReady={setReady}
           sceneVisible={sceneVisible}

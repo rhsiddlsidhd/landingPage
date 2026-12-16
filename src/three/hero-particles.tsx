@@ -15,6 +15,7 @@ import {
   Vector2,
   type BufferGeometry,
   type ShaderMaterial,
+  type WebGLRenderer,
 } from "three";
 import { getPuzzlePlacement } from "./hero-particle-motion";
 import type { SceneMotion } from "./scene-motion";
@@ -23,7 +24,6 @@ import {
   particleFragmentShader,
   particleVertexShader,
 } from "./shaders/hero-particles";
-import type { SceneTier } from "./tier-config";
 
 const CTA_GAP = 24;
 const MIN_MOBILE_RADIUS = 24;
@@ -32,16 +32,15 @@ export function HeroParticles({
   iconPositions,
   motion,
   particleCount,
-  tier,
+  onDraw,
 }: {
   iconPositions: readonly Float32Array[];
   motion: RefObject<SceneMotion | null>;
   particleCount: number;
-  tier: SceneTier;
+  onDraw: (renderer: WebGLRenderer) => void;
 }) {
   const geometry = useRef<BufferGeometry>(null!);
   const material = useRef<ShaderMaterial>(null!);
-  const drawnTier = useRef<SceneTier | null>(null);
   const fromIcon = useRef(0);
   const targetIcon = useRef(1);
   const shiftLayout = useRef<{
@@ -255,17 +254,7 @@ export function HeroParticles({
   });
 
   return (
-    <points
-      frustumCulled={false}
-      onAfterRender={(renderer) => {
-        if (drawnTier.current === tier || renderer.info.render.points === 0) {
-          return;
-        }
-        // Expose the quality tier once its points have been drawn.
-        renderer.domElement.dataset.sceneTier = String(tier);
-        drawnTier.current = tier;
-      }}
-    >
+    <points frustumCulled={false} onAfterRender={onDraw}>
       <bufferGeometry
         ref={geometry}
         drawRange={{ start: 0, count: particleCount }}
@@ -277,6 +266,7 @@ export function HeroParticles({
         fragmentShader={particleFragmentShader}
         blending={AdditiveBlending}
         transparent
+        depthTest={false}
         depthWrite={false}
         toneMapped={false}
       />

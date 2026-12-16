@@ -2,12 +2,24 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 import { particleManifest } from "../src/three/particles-manifest.ts";
 
 type WebGL = WebGLRenderingContext | WebGL2RenderingContext;
+type BlockDraw = {
+  instances: number;
+  split: number;
+  bounds?: {
+    columns: number;
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+  };
+};
 type PointDraw = {
   count: number;
   time: number;
   blend: number[];
   pixels?: Uint8Array;
   particles?: {
+    scatter: number;
     gather: number;
     lightBoundary: number;
     center: Float32Array;
@@ -25,6 +37,7 @@ declare global {
       peakLive: number;
       calls: number;
       draws: number;
+      blockDraws: BlockDraw[];
       pointDraws: PointDraw[];
     };
     sceneTestReadPixels?: boolean;
@@ -117,6 +130,7 @@ async function recordWebGL(
         peakLive: 0,
         calls: 0,
         draws: 0,
+        blockDraws: [] as BlockDraw[],
         pointDraws: [] as PointDraw[],
       };
       window.sceneTestWebGL = stats;
@@ -152,6 +166,75 @@ async function recordWebGL(
               blend = [src, dst, srcAlpha, dstAlpha];
               blendFuncSeparate(src, dst, srcAlpha, dstAlpha);
             };
+            const recordBlocks = (instances: number) => {
+              stats.draws++;
+              const program = gl.getParameter(
+                gl.CURRENT_PROGRAM,
+              ) as WebGLProgram;
+              const split = gl.getUniformLocation(program, "uSplit")!;
+              const draw: BlockDraw = {
+                instances,
+                split: gl.getUniform(program, split) as number,
+              };
+              if (window.sceneTestReadPixels) {
+                // Read the opaque pass before transparent particles are drawn.
+                const canvas = gl.canvas as HTMLCanvasElement;
+                const rect = canvas.getBoundingClientRect();
+                const { width, height } = canvas;
+                const pixels = new Uint8Array(width * height * 4);
+                gl.readPixels(
+                  0,
+                  0,
+                  width,
+                  height,
+                  gl.RGBA,
+                  gl.UNSIGNED_BYTE,
+                  pixels,
+                );
+                let left = width;
+                let bottom = height;
+                let right = 0;
+                let top = 0;
+                const occupied = new Uint8Array(width);
+                for (let i = 0; i < width * height; i++) {
+                  if (!pixels[i * 4 + 3]) continue;
+                  const x = i % width;
+                  const y = Math.floor(i / width);
+                  occupied[x] = 1;
+                  left = Math.min(left, x);
+                  right = Math.max(right, x + 1);
+                  bottom = Math.min(bottom, y);
+                  top = Math.max(top, y + 1);
+                }
+                draw.bounds = {
+                  columns: occupied.filter(
+                    (value, i) => value && !occupied[i - 1],
+                  ).length,
+                  left: rect.left + (left * rect.width) / width,
+                  right: rect.left + (right * rect.width) / width,
+                  top: rect.bottom - (top * rect.height) / height,
+                  bottom: rect.bottom - (bottom * rect.height) / height,
+                };
+              }
+              stats.blockDraws.push(draw);
+            };
+            const gl2 = gl as WebGL2RenderingContext;
+            const elements = gl2.drawElementsInstanced.bind(gl2);
+            gl2.drawElementsInstanced = (
+              mode,
+              count,
+              type,
+              offset,
+              instances,
+            ) => {
+              elements(mode, count, type, offset, instances);
+              recordBlocks(instances);
+            };
+            const arrays = gl2.drawArraysInstanced.bind(gl2);
+            gl2.drawArraysInstanced = (mode, first, count, instances) => {
+              arrays(mode, first, count, instances);
+              recordBlocks(instances);
+            };
             const drawArrays = gl.drawArrays.bind(gl);
             gl.drawArrays = (mode, first, count) => {
               stats.draws++;
@@ -177,6 +260,7 @@ async function recordWebGL(
                       gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,
                     ) as WebGLBuffer | null;
                   draw.particles = {
+                    scatter: uniform("uScatter") as number,
                     gather: uniform("uGather") as number,
                     lightBoundary: uniform("uLightBoundary") as number,
                     center: uniform("uPuzzleCenter") as Float32Array,
@@ -280,6 +364,21 @@ async function gatherParticles(page: Page, offset = 0) {
       }, beforeScroll),
     )
     .toEqual({ count: particleManifest.pointCount, gather: 1 });
+}
+
+async function scrollConcept(page: Page, topRatio: number) {
+  const before = await page.locator("#concept").evaluate((concept, ratio) => {
+    const { blockDraws } = window.sceneTestWebGL;
+    window.scrollBy({
+      top: concept.getBoundingClientRect().top - window.innerHeight * ratio,
+      behavior: "instant",
+    });
+    return blockDraws.length;
+  }, topRatio);
+  await expect
+    .poll(() => page.evaluate(() => window.sceneTestWebGL.blockDraws.length))
+    .toBeGreaterThan(before);
+  return page.evaluate(() => window.sceneTestWebGL.blockDraws.at(-1)!);
 }
 
 test.describe("landing page scene gate", () => {
@@ -464,6 +563,8 @@ test.describe("landing page scene gate", () => {
   test("regroups on shift, follows scroll, rests, and restores the first hero draw", async ({
     page,
   }) => {
+    // Leave room between field points so overlapping sprites don't raise peak alpha.
+    await page.setViewportSize({ width: 1280, height: 900 });
     await setHardware(page);
     await recordWebGL(page, { trackParticles: true });
     await page.goto("/");
@@ -477,7 +578,7 @@ test.describe("landing page scene gate", () => {
     await page.locator("#shift").evaluate((shift) => {
       window.sceneTestReadPixels = true;
       window.scrollBy({
-        top: shift.getBoundingClientRect().top - window.innerHeight * 0.48,
+        top: shift.getBoundingClientRect().top - window.innerHeight * 0.5,
         behavior: "instant",
       });
     });
@@ -496,8 +597,8 @@ test.describe("landing page scene gate", () => {
       const canvasRect = element.getBoundingClientRect();
       const expectedBoundary =
         element.height - shiftTop * (element.height / canvasRect.height);
-      const light = { count: 0, red: 0, green: 0, blue: 0 };
-      const dark = { count: 0, red: 0, green: 0, blue: 0 };
+      const light = { count: 0, red: 0, green: 0, blue: 0, maxAlpha: 0 };
+      const dark = { count: 0, red: 0, green: 0, blue: 0, maxAlpha: 0 };
       // Readback starts at the bottom. Summing channels before dividing reduces
       // quantization error in the premultiplied colors of these faint points.
       for (let i = 0; i < pixels.length; i += 4) {
@@ -505,24 +606,29 @@ test.describe("landing page scene gate", () => {
         const y = Math.floor(i / (element.width * 4)) + 0.5;
         const side = y < expectedBoundary ? light : dark;
         side.count++;
+        side.maxAlpha = Math.max(side.maxAlpha, pixels[i + 3] / 255);
         side.red += pixels[i];
         side.green += pixels[i + 1];
         side.blue += pixels[i + 2];
       }
       return {
+        scatter: particles.scatter,
+        gather: particles.gather,
         boundaryError: Math.abs(particles.lightBoundary - expectedBoundary),
-        shiftTopError: Math.abs(shiftTop - window.innerHeight * 0.48),
+        shiftTopError: Math.abs(shiftTop - window.innerHeight * 0.5),
         light,
         dark,
       };
     });
+    expect(edge).toMatchObject({ scatter: 1, gather: 0 });
     expect(edge.shiftTopError).toBeLessThanOrEqual(2);
     expect(edge.boundaryError).toBeLessThanOrEqual(2);
-    for (const [side, ratio] of [
-      [edge.light, 0x52 / 0x7a],
-      [edge.dark, 0xc6 / 0xff],
+    for (const [side, ratio, alpha] of [
+      [edge.light, 0x52 / 0x7a, 0.25],
+      [edge.dark, 0xc6 / 0xff, 0.5],
     ] as const) {
       expect(side.count).toBeGreaterThan(0);
+      expect(Math.abs(side.maxAlpha - alpha)).toBeLessThan(0.06);
       expect(Math.abs(side.red / side.green - ratio)).toBeLessThan(0.04);
       expect(side.blue / side.green).toBeLessThan(0.04);
     }
@@ -676,6 +782,151 @@ test.describe("landing page scene gate", () => {
       }
     });
   }
+
+  test("scrubs the split both ways and rests on one context after the split", async ({
+    page,
+  }) => {
+    await setHardware(page);
+    await recordWebGL(page, { trackParticles: true });
+    await page.goto("/");
+    const canvas = page.locator("canvas[data-scene-tier]");
+    await expect(canvas).toBeVisible();
+    await scatterParticles(page);
+    const blockCount = () =>
+      page.evaluate(() => window.sceneTestWebGL.blockDraws.length);
+    expect(await blockCount()).toBe(0);
+
+    expect((await scrollConcept(page, 0.65)).split).toBe(0);
+    expect((await scrollConcept(page, 0.35)).split).toBeCloseTo(0.5, 2);
+    expect((await scrollConcept(page, -0.05)).split).toBe(1);
+    const still = await page.evaluate(async () => {
+      const stats = window.sceneTestWebGL;
+      const before = stats.draws;
+      await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      return {
+        draws: stats.draws - before,
+        live: [...stats.contexts].filter((gl) => !gl.isContextLost()).length,
+        peak: stats.peakLive,
+        instances: stats.blockDraws.at(-1)!.instances,
+        points: stats.pointDraws.at(-1)!.count,
+      };
+    });
+    expect(still).toEqual({
+      draws: 0,
+      live: 1,
+      peak: 1,
+      instances: 6,
+      points: 0,
+    });
+    expect((await scrollConcept(page, 0.35)).split).toBeCloseTo(0.5, 2);
+    expect((await scrollConcept(page, 0.65)).split).toBe(0);
+
+    await page.evaluate(() => {
+      window.sceneTestWebGL.blockDraws.length = 0;
+    });
+    await gatherParticles(page, -40);
+    expect(await blockCount()).toBe(0);
+    await page.locator("#concept").evaluate((concept) => {
+      window.scrollBy({
+        top: concept.getBoundingClientRect().bottom + 10,
+        behavior: "instant",
+      });
+    });
+    await expect(canvas).toHaveCSS("visibility", "hidden");
+    expect(await blockCount()).toBe(0);
+  });
+
+  for (const [width, height] of [
+    [360, 560],
+    [360, 640],
+    [768, 1024],
+    [1280, 800],
+  ]) {
+    test(`fits the rendered tasks inside concept clear of its heading at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await setHardware(page);
+      await recordWebGL(page);
+      await page.goto("/");
+      await expect(page.locator("canvas[data-scene-tier]")).toBeVisible();
+      await page.evaluate(() => {
+        window.sceneTestReadPixels = true;
+      });
+      const solid = await scrollConcept(page, 0.61);
+      expect(solid.split).toBe(0);
+      if (!solid.bounds) throw new Error("Missing intact task block readback");
+      expect(solid.bounds.columns).toBe(1);
+      expect(solid.bounds.top).toBeGreaterThanOrEqual(0);
+      expect(solid.bounds.bottom).toBeLessThan(height);
+      const { bounds: blocks, split } = await scrollConcept(page, 0.05);
+      expect(split).toBe(1);
+      if (!blocks) throw new Error("Missing task block readback");
+      const { section, text } = await page.evaluate(() => {
+        window.sceneTestReadPixels = false;
+        return {
+          section: document
+            .getElementById("concept")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          text: document
+            .getElementById("concept-heading")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+        };
+      });
+      expect(blocks.columns).toBe(3);
+      expect(solid.bounds.right - solid.bounds.left).toBeLessThan(
+        blocks.right - blocks.left,
+      );
+      expect(blocks.left).toBeGreaterThanOrEqual(section.left);
+      expect(blocks.right).toBeLessThanOrEqual(section.right);
+      expect(blocks.top).toBeGreaterThanOrEqual(section.top);
+      expect(blocks.bottom).toBeLessThanOrEqual(section.bottom);
+      expect(blocks.bottom).toBeLessThan(height);
+      if (width < 768) {
+        expect(
+          Math.abs((blocks.left + blocks.right) / 2 - width / 2),
+        ).toBeLessThan(1);
+        expect(blocks.top).toBeGreaterThanOrEqual(text.bottom);
+      } else {
+        expect(blocks.left >= text.right || blocks.top >= text.bottom).toBe(
+          true,
+        );
+      }
+    });
+  }
+
+  test("draws the split and exposes the tier on first load inside concept", async ({
+    page,
+  }) => {
+    await setHardware(page);
+    await recordWebGL(page);
+    await page.addInitScript(() => {
+      history.scrollRestoration = "manual";
+      window.addEventListener("load", () => {
+        const concept = document.getElementById("concept")!;
+        window.scrollBy({
+          top: concept.getBoundingClientRect().top + 10,
+          behavior: "instant",
+        });
+      });
+    });
+    await page.goto("/");
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "data-scene-tier",
+      "3",
+    );
+    const first = await page.evaluate(() => {
+      const { blockDraws, pointDraws } = window.sceneTestWebGL;
+      return {
+        split: blockDraws[0]?.split,
+        instances: blockDraws[0]?.instances,
+        drewParticles: pointDraws.some(({ count }) => count > 0),
+      };
+    });
+    expect(first).toEqual({ split: 1, instances: 6, drewParticles: false });
+  });
 
   test("keeps lazy chunks and particles off the network at tier 0", async ({
     page,
