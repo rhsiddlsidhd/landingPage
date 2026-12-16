@@ -1,20 +1,5 @@
 [
   {
-    "slug": "software-developer",
-    "name": "소프트웨어 개발자",
-    "aliases": [
-      "프로그래머",
-      "백엔드 개발자",
-      "SW 엔지니어",
-      "게임 개발자",
-      "AI 개발자"
-    ],
-    "chosung": "ㅅㅍㅌㅇㅇ ㄱㅂㅈ",
-    "field": "IT",
-    "isco08": "2512",
-    "popularRank": 1
-  },
-  {
     "slug": "secondary-teacher",
     "name": "중·고등 교사",
     "aliases": [
@@ -25,7 +10,7 @@
     "chosung": "ㅈ·ㄱㄷ ㄱㅅ",
     "field": "교육",
     "isco08": "2330",
-    "popularRank": 2
+    "popularRank": 1
   },
   {
     "slug": "nurse",
@@ -38,6 +23,19 @@
     "chosung": "ㄱㅎㅅ",
     "field": "보건의료",
     "isco08": "2221",
+    "popularRank": 2
+  },
+  {
+    "slug": "athlete",
+    "name": "운동선수",
+    "aliases": [
+      "프로 선수",
+      "스포츠 선수",
+      "체육인"
+    ],
+    "chosung": "ㅇㄷㅅㅅ",
+    "field": "스포츠",
+    "isco08": "3421",
     "popularRank": 3
   },
   {
@@ -55,6 +53,19 @@
     "popularRank": 4
   },
   {
+    "slug": "police-officer",
+    "name": "경찰관",
+    "aliases": [
+      "경찰",
+      "순경",
+      "경찰 공무원"
+    ],
+    "chosung": "ㄱㅊㄱ",
+    "field": "공공·복지",
+    "isco08": "5412",
+    "popularRank": 5
+  },
+  {
     "slug": "office-clerk",
     "name": "사무원",
     "aliases": [
@@ -65,19 +76,6 @@
     "chosung": "ㅅㅁㅇ",
     "field": "경영·사무",
     "isco08": "4110",
-    "popularRank": 5
-  },
-  {
-    "slug": "graphic-designer",
-    "name": "그래픽 디자이너",
-    "aliases": [
-      "시각 디자이너",
-      "UI 디자이너",
-      "편집 디자이너"
-    ],
-    "chosung": "ㄱㄹㅍ ㄷㅈㅇㄴ",
-    "field": "디자인",
-    "isco08": "2166",
     "popularRank": 6
   },
   {
@@ -94,19 +92,6 @@
     "popularRank": 7
   },
   {
-    "slug": "athlete",
-    "name": "운동선수",
-    "aliases": [
-      "프로 선수",
-      "스포츠 선수",
-      "체육인"
-    ],
-    "chosung": "ㅇㄷㅅㅅ",
-    "field": "스포츠",
-    "isco08": "3421",
-    "popularRank": 8
-  },
-  {
     "slug": "life-scientist",
     "name": "생명과학 연구원",
     "aliases": [
@@ -117,32 +102,46 @@
     "chosung": "ㅅㅁㄱㅎ ㅇㄱㅇ",
     "field": "과학·공학",
     "isco08": "2131",
+    "popularRank": 8
+  },
+  {
+    "slug": "chef",
+    "name": "요리사",
+    "aliases": [
+      "셰프",
+      "헤드 셰프",
+      "주방장"
+    ],
+    "chosung": "ㅇㄹㅅ",
+    "field": "서비스·뷰티",
+    "isco08": "3434",
     "popularRank": 9
   },
   {
-    "slug": "police-officer",
-    "name": "경찰관",
+    "slug": "chief-executive",
+    "name": "CEO·경영자",
     "aliases": [
-      "경찰",
-      "순경",
-      "경찰 공무원"
+      "CEO",
+      "최고경영자",
+      "대표이사",
+      "사업가"
     ],
-    "chosung": "ㄱㅊㄱ",
-    "field": "공공·복지",
-    "isco08": "5412",
+    "chosung": "CEO·ㄱㅇㅈ",
+    "field": "경영·사무",
+    "isco08": "1120",
     "popularRank": 10
   },
   {
-    "slug": "elementary-teacher",
-    "name": "초등 교사",
+    "slug": "graphic-designer",
+    "name": "그래픽 디자이너",
     "aliases": [
-      "초등학교 선생님",
-      "초등 교원",
-      "교대"
+      "시각 디자이너",
+      "UI 디자이너",
+      "편집 디자이너"
     ],
-    "chosung": "ㅊㄷ ㄱㅅ",
-    "field": "교육",
-    "isco08": "2341",
+    "chosung": "ㄱㄹㅍ ㄷㅈㅇㄴ",
+    "field": "디자인",
+    "isco08": "2166",
     "popularRank": 11
   },
   {
@@ -159,30 +158,44 @@
     "popularRank": 12
   },
   {
-    "slug": "accountant",
-    "name": "회계사",
+    "slug": "electronics-engineer",
+    "name": "전자공학 엔지니어",
     "aliases": [
-      "공인회계사",
-      "CPA",
-      "회계법인 회계사"
+      "반도체 엔지니어",
+      "회로 설계",
+      "전자 엔지니어"
     ],
-    "chosung": "ㅎㄱㅅ",
-    "field": "금융·법률",
-    "isco08": "2411",
+    "chosung": "ㅈㅈㄱㅎ ㅇㅈㄴㅇ",
+    "field": "과학·공학",
+    "isco08": "2152",
     "popularRank": 13
   },
   {
-    "slug": "data-analyst",
-    "name": "데이터 분석가",
+    "slug": "actor",
+    "name": "배우",
     "aliases": [
-      "데이터 사이언티스트",
-      "통계 분석가",
-      "데이터 애널리스트"
+      "연기자",
+      "탤런트",
+      "뮤지컬 배우"
     ],
-    "chosung": "ㄷㅇㅌ ㅂㅅㄱ",
-    "field": "IT",
-    "isco08": "2120",
+    "chosung": "ㅂㅇ",
+    "field": "문화·미디어",
+    "isco08": "2655",
     "popularRank": 14
+  },
+  {
+    "slug": "baker",
+    "name": "제과·제빵사",
+    "aliases": [
+      "제빵사",
+      "파티시에",
+      "제과사",
+      "베이커"
+    ],
+    "chosung": "ㅈㄱ·ㅈㅃㅅ",
+    "field": "서비스·뷰티",
+    "isco08": "7512",
+    "popularRank": 15
   },
   {
     "slug": "webtoon-artist",
@@ -195,33 +208,7 @@
     "chosung": "ㅇㅌ ㅈㄱ",
     "field": "문화·미디어",
     "isco08": "2651",
-    "popularRank": 15
-  },
-  {
-    "slug": "flight-attendant",
-    "name": "항공 승무원",
-    "aliases": [
-      "스튜어디스",
-      "객실 승무원",
-      "승무원"
-    ],
-    "chosung": "ㅎㄱ ㅅㅁㅇ",
-    "field": "서비스·뷰티",
-    "isco08": "5111",
     "popularRank": 16
-  },
-  {
-    "slug": "chef",
-    "name": "요리사",
-    "aliases": [
-      "셰프",
-      "헤드 셰프",
-      "주방장"
-    ],
-    "chosung": "ㅇㄹㅅ",
-    "field": "서비스·뷰티",
-    "isco08": "3434",
-    "popularRank": 17
   },
   {
     "slug": "pharmacist",
@@ -234,6 +221,19 @@
     "chosung": "ㅇㅅ",
     "field": "보건의료",
     "isco08": "2262",
+    "popularRank": 17
+  },
+  {
+    "slug": "video-producer",
+    "name": "영상 PD",
+    "aliases": [
+      "방송 PD",
+      "영상 감독",
+      "방송 프로듀서"
+    ],
+    "chosung": "ㅇㅅ PD",
+    "field": "문화·미디어",
+    "isco08": "2654",
     "popularRank": 18
   },
   {
@@ -250,6 +250,32 @@
     "popularRank": 19
   },
   {
+    "slug": "novelist",
+    "name": "소설가",
+    "aliases": [
+      "소설 작가",
+      "웹소설 작가",
+      "시나리오 작가"
+    ],
+    "chosung": "ㅅㅅㄱ",
+    "field": "문화·미디어",
+    "isco08": "2641",
+    "popularRank": 20
+  },
+  {
+    "slug": "flight-attendant",
+    "name": "항공 승무원",
+    "aliases": [
+      "스튜어디스",
+      "객실 승무원",
+      "승무원"
+    ],
+    "chosung": "ㅎㄱ ㅅㅁㅇ",
+    "field": "서비스·뷰티",
+    "isco08": "5111",
+    "popularRank": 21
+  },
+  {
     "slug": "architect",
     "name": "건축가",
     "aliases": [
@@ -260,7 +286,113 @@
     "chosung": "ㄱㅊㄱ",
     "field": "과학·공학",
     "isco08": "2161",
-    "popularRank": 20
+    "popularRank": 22
+  },
+  {
+    "slug": "software-developer",
+    "name": "소프트웨어 개발자",
+    "aliases": [
+      "프로그래머",
+      "백엔드 개발자",
+      "SW 엔지니어",
+      "게임 개발자",
+      "AI 개발자"
+    ],
+    "chosung": "ㅅㅍㅌㅇㅇ ㄱㅂㅈ",
+    "field": "IT",
+    "isco08": "2512",
+    "popularRank": 23
+  },
+  {
+    "slug": "radiographer",
+    "name": "방사선사",
+    "aliases": [
+      "방사선 기사",
+      "영상의학 방사선사",
+      "X선 촬영 기사"
+    ],
+    "chosung": "ㅂㅅㅅㅅ",
+    "field": "보건의료",
+    "isco08": "3211",
+    "popularRank": 24
+  },
+  {
+    "slug": "lab-technician",
+    "name": "임상병리사",
+    "aliases": [
+      "임상병리 기사",
+      "진단검사 기사",
+      "병리 검사원"
+    ],
+    "chosung": "ㅇㅅㅂㄹㅅ",
+    "field": "보건의료",
+    "isco08": "3212",
+    "popularRank": 25
+  },
+  {
+    "slug": "physicist",
+    "name": "물리학자",
+    "aliases": [
+      "물리 연구원",
+      "천문학자",
+      "물리학 연구자"
+    ],
+    "chosung": "ㅁㄹㅎㅈ",
+    "field": "과학·공학",
+    "isco08": "2111",
+    "popularRank": 26
+  },
+  {
+    "slug": "chemist",
+    "name": "화학자",
+    "aliases": [
+      "화학 연구원",
+      "화학 연구자",
+      "분석 화학자"
+    ],
+    "chosung": "ㅎㅎㅈ",
+    "field": "과학·공학",
+    "isco08": "2113",
+    "popularRank": 27
+  },
+  {
+    "slug": "elementary-teacher",
+    "name": "초등 교사",
+    "aliases": [
+      "초등학교 선생님",
+      "초등 교원",
+      "교대"
+    ],
+    "chosung": "ㅊㄷ ㄱㅅ",
+    "field": "교육",
+    "isco08": "2341",
+    "popularRank": 28
+  },
+  {
+    "slug": "accountant",
+    "name": "회계사",
+    "aliases": [
+      "공인회계사",
+      "CPA",
+      "회계법인 회계사"
+    ],
+    "chosung": "ㅎㄱㅅ",
+    "field": "금융·법률",
+    "isco08": "2411",
+    "popularRank": 29
+  },
+  {
+    "slug": "data-analyst",
+    "name": "데이터 분석가",
+    "aliases": [
+      "데이터 사이언티스트",
+      "통계 분석가",
+      "데이터 애널리스트"
+    ],
+    "chosung": "ㄷㅇㅌ ㅂㅅㄱ",
+    "field": "IT",
+    "isco08": "2120",
+    "popularRank": 30
   },
   {
     "slug": "journalist",
@@ -273,7 +405,7 @@
     "chosung": "ㄱㅈ",
     "field": "문화·미디어",
     "isco08": "2642",
-    "popularRank": 21
+    "popularRank": 31
   },
   {
     "slug": "marketer",
@@ -286,7 +418,7 @@
     "chosung": "ㅁㅋㅌ",
     "field": "경영·사무",
     "isco08": "2431",
-    "popularRank": 22
+    "popularRank": 32
   },
   {
     "slug": "bank-teller",
@@ -299,7 +431,7 @@
     "chosung": "ㅇㅎㅇ",
     "field": "금융·법률",
     "isco08": "4211",
-    "popularRank": 23
+    "popularRank": 33
   },
   {
     "slug": "social-worker",
@@ -312,7 +444,7 @@
     "chosung": "ㅅㅎㅂㅈㅅ",
     "field": "공공·복지",
     "isco08": "2635",
-    "popularRank": 24
+    "popularRank": 34
   },
   {
     "slug": "psychologist",
@@ -325,7 +457,7 @@
     "chosung": "ㅇㅅㅅㄹㅅ",
     "field": "보건의료",
     "isco08": "2634",
-    "popularRank": 25
+    "popularRank": 35
   },
   {
     "slug": "physiotherapist",
@@ -338,7 +470,7 @@
     "chosung": "ㅁㄹㅊㄹㅅ",
     "field": "보건의료",
     "isco08": "2264",
-    "popularRank": 26
+    "popularRank": 36
   },
   {
     "slug": "dentist",
@@ -351,7 +483,7 @@
     "chosung": "ㅊㄱㅇㅅ",
     "field": "보건의료",
     "isco08": "2261",
-    "popularRank": 27
+    "popularRank": 37
   },
   {
     "slug": "veterinarian",
@@ -364,7 +496,7 @@
     "chosung": "ㅅㅇㅅ",
     "field": "보건의료",
     "isco08": "2250",
-    "popularRank": 28
+    "popularRank": 38
   },
   {
     "slug": "mechanical-engineer",
@@ -377,20 +509,7 @@
     "chosung": "ㄱㄱㄱㅎ ㅇㅈㄴㅇ",
     "field": "과학·공학",
     "isco08": "2144",
-    "popularRank": 29
-  },
-  {
-    "slug": "electronics-engineer",
-    "name": "전자공학 엔지니어",
-    "aliases": [
-      "반도체 엔지니어",
-      "회로 설계",
-      "전자 엔지니어"
-    ],
-    "chosung": "ㅈㅈㄱㅎ ㅇㅈㄴㅇ",
-    "field": "과학·공학",
-    "isco08": "2152",
-    "popularRank": 30
+    "popularRank": 39
   },
   {
     "slug": "chemical-engineer",
@@ -403,7 +522,7 @@
     "chosung": "ㅎㅎㄱㅎ ㅇㅈㄴㅇ",
     "field": "과학·공학",
     "isco08": "2145",
-    "popularRank": 31
+    "popularRank": 40
   },
   {
     "slug": "security-specialist",
@@ -416,7 +535,7 @@
     "chosung": "ㅈㅂㅂㅇ ㅈㅁㄱ",
     "field": "IT",
     "isco08": "2529",
-    "popularRank": 32
+    "popularRank": 41
   },
   {
     "slug": "web-developer",
@@ -429,7 +548,7 @@
     "chosung": "ㅇ ㄱㅂㅈ",
     "field": "IT",
     "isco08": "2513",
-    "popularRank": 33
+    "popularRank": 42
   },
   {
     "slug": "translator",
@@ -442,33 +561,7 @@
     "chosung": "ㅂㅇㄱ",
     "field": "문화·미디어",
     "isco08": "2643",
-    "popularRank": 34
-  },
-  {
-    "slug": "novelist",
-    "name": "소설가",
-    "aliases": [
-      "소설 작가",
-      "웹소설 작가",
-      "시나리오 작가"
-    ],
-    "chosung": "ㅅㅅㄱ",
-    "field": "문화·미디어",
-    "isco08": "2641",
-    "popularRank": 35
-  },
-  {
-    "slug": "actor",
-    "name": "배우",
-    "aliases": [
-      "연기자",
-      "탤런트",
-      "뮤지컬 배우"
-    ],
-    "chosung": "ㅂㅇ",
-    "field": "문화·미디어",
-    "isco08": "2655",
-    "popularRank": 36
+    "popularRank": 43
   },
   {
     "slug": "singer",
@@ -483,20 +576,7 @@
     "chosung": "ㄱㅅ",
     "field": "문화·미디어",
     "isco08": "2652",
-    "popularRank": 37
-  },
-  {
-    "slug": "video-producer",
-    "name": "영상 PD",
-    "aliases": [
-      "방송 PD",
-      "영상 감독",
-      "방송 프로듀서"
-    ],
-    "chosung": "ㅇㅅ PD",
-    "field": "문화·미디어",
-    "isco08": "2654",
-    "popularRank": 38
+    "popularRank": 44
   },
   {
     "slug": "photographer",
@@ -509,7 +589,7 @@
     "chosung": "ㅅㅈㅈㄱ",
     "field": "문화·미디어",
     "isco08": "3431",
-    "popularRank": 39
+    "popularRank": 45
   },
   {
     "slug": "makeup-artist",
@@ -522,7 +602,7 @@
     "chosung": "ㅁㅇㅋㅇ ㅇㅌㅅㅌ",
     "field": "서비스·뷰티",
     "isco08": "5142",
-    "popularRank": 40
+    "popularRank": 46
   },
   {
     "slug": "fashion-designer",
@@ -535,7 +615,7 @@
     "chosung": "ㅍㅅ ㄷㅈㅇㄴ",
     "field": "디자인",
     "isco08": "2163",
-    "popularRank": 41
+    "popularRank": 47
   },
   {
     "slug": "interior-designer",
@@ -548,7 +628,7 @@
     "chosung": "ㅇㅌㄹㅇ ㄷㅈㅇㄴ",
     "field": "디자인",
     "isco08": "3432",
-    "popularRank": 42
+    "popularRank": 48
   },
   {
     "slug": "childcare-teacher",
@@ -561,7 +641,7 @@
     "chosung": "ㅂㅇㄱㅅ",
     "field": "교육",
     "isco08": "5311",
-    "popularRank": 43
+    "popularRank": 49
   },
   {
     "slug": "kindergarten-teacher",
@@ -574,7 +654,7 @@
     "chosung": "ㅇㅊㅇ ㄱㅅ",
     "field": "교육",
     "isco08": "2342",
-    "popularRank": 44
+    "popularRank": 50
   },
   {
     "slug": "customer-service-agent",
@@ -587,7 +667,7 @@
     "chosung": "ㄱㄱ ㅅㄷㅇ",
     "field": "경영·사무",
     "isco08": "4222",
-    "popularRank": 45
+    "popularRank": 51
   },
   {
     "slug": "sales-assistant",
@@ -600,7 +680,7 @@
     "chosung": "ㅍㅁㅇ",
     "field": "서비스·뷰티",
     "isco08": "5223",
-    "popularRank": 46
+    "popularRank": 52
   },
   {
     "slug": "delivery-driver",
@@ -613,7 +693,7 @@
     "chosung": "ㅂㄷ ㄱㅅ",
     "field": "운송·정비",
     "isco08": "8321",
-    "popularRank": 47
+    "popularRank": 53
   },
   {
     "slug": "firefighter",
@@ -626,7 +706,7 @@
     "chosung": "ㅅㅂㄱ",
     "field": "공공·복지",
     "isco08": "5411",
-    "popularRank": 48
+    "popularRank": 54
   },
   {
     "slug": "auto-mechanic",
@@ -639,7 +719,7 @@
     "chosung": "ㅈㄷㅊ ㅈㅂㅅ",
     "field": "운송·정비",
     "isco08": "7231",
-    "popularRank": 49
+    "popularRank": 55
   },
   {
     "slug": "announcer",
@@ -652,61 +732,7 @@
     "chosung": "ㅇㄴㅇㅅ",
     "field": "문화·미디어",
     "isco08": "2656",
-    "popularRank": 50
-  },
-  {
-    "slug": "baker",
-    "name": "제과·제빵사",
-    "aliases": [
-      "제빵사",
-      "파티시에",
-      "제과사",
-      "베이커"
-    ],
-    "chosung": "ㅈㄱ·ㅈㅃㅅ",
-    "field": "서비스·뷰티",
-    "isco08": "7512",
-    "popularRank": 51
-  },
-  {
-    "slug": "chief-executive",
-    "name": "CEO·경영자",
-    "aliases": [
-      "CEO",
-      "최고경영자",
-      "대표이사",
-      "사업가"
-    ],
-    "chosung": "CEO·ㄱㅇㅈ",
-    "field": "경영·사무",
-    "isco08": "1120",
-    "popularRank": 52
-  },
-  {
-    "slug": "radiographer",
-    "name": "방사선사",
-    "aliases": [
-      "방사선 기사",
-      "영상의학 방사선사",
-      "X선 촬영 기사"
-    ],
-    "chosung": "ㅂㅅㅅㅅ",
-    "field": "보건의료",
-    "isco08": "3211",
-    "popularRank": 53
-  },
-  {
-    "slug": "lab-technician",
-    "name": "임상병리사",
-    "aliases": [
-      "임상병리 기사",
-      "진단검사 기사",
-      "병리 검사원"
-    ],
-    "chosung": "ㅇㅅㅂㄹㅅ",
-    "field": "보건의료",
-    "isco08": "3212",
-    "popularRank": 54
+    "popularRank": 56
   },
   {
     "slug": "animal-caretaker",
@@ -720,7 +746,7 @@
     "chosung": "ㄷㅁ ㅅㅇ·ㄱㄹㅅ",
     "field": "서비스·뷰티",
     "isco08": "5164",
-    "popularRank": 55
+    "popularRank": 57
   },
   {
     "slug": "management-consultant",
@@ -733,7 +759,7 @@
     "chosung": "ㄱㅇ ㅋㅅㅌㅌ",
     "field": "경영·사무",
     "isco08": "2421",
-    "popularRank": 56
+    "popularRank": 58
   },
   {
     "slug": "financial-analyst",
@@ -746,32 +772,6 @@
     "chosung": "ㄱㅇ ㅂㅅㄱ",
     "field": "금융·법률",
     "isco08": "2413",
-    "popularRank": 57
-  },
-  {
-    "slug": "physicist",
-    "name": "물리학자",
-    "aliases": [
-      "물리 연구원",
-      "천문학자",
-      "물리학 연구자"
-    ],
-    "chosung": "ㅁㄹㅎㅈ",
-    "field": "과학·공학",
-    "isco08": "2111",
-    "popularRank": 58
-  },
-  {
-    "slug": "chemist",
-    "name": "화학자",
-    "aliases": [
-      "화학 연구원",
-      "화학 연구자",
-      "분석 화학자"
-    ],
-    "chosung": "ㅎㅎㅈ",
-    "field": "과학·공학",
-    "isco08": "2113",
     "popularRank": 59
   },
   {
