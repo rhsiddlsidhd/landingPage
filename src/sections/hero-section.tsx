@@ -26,9 +26,15 @@ export function HeroSection() {
           <span className="font-mono tabular-nums">{HERO_YEARS}</span>
           {HERO_QUESTION_TAIL}
         </h1>
+        <p className="mt-4 text-lg break-keep text-dark-secondary">
+          관심 직업 3개, 3분 만에 AI 영향도를 비교해 봐.
+        </p>
         <div className="mt-6">
           <CompareCta tone="dark">바로 비교하기</CompareCta>
         </div>
+        <p className="mt-8 text-base text-dark-secondary">
+          먼저 데이터부터 볼래? 아래로 <span aria-hidden="true">↓</span>
+        </p>
       </div>
     </section>
   );
