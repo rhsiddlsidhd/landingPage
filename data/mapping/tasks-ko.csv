@@ -1,4 +1,35 @@
 task_id,isco08,task_en,task_ko
+1120-1,1120,"Planning, directing and coordinating the general functioning of an enterprise or organization;",기업이나 조직의 전반적인 운영을 계획하고 지휘하며 조정한다
+1120-2,1120,"Reviewing the operations and results of the enterprise, or organization and reporting to boards of directors and governing bodies;",기업이나 조직의 운영과 성과를 검토하고 이사회와 의사 결정 기구에 보고한다
+1120-3,1120,"Determining objectives, strategies, policies and programmes for the enterprise or organization;","기업이나 조직의 목표와 전략, 정책, 사업 계획을 결정한다"
+1120-4,1120,Providing overall leadership and management to the enterprise or organization;,기업이나 조직을 이끌고 경영 전반을 총괄한다
+1120-5,1120,"Establishing and managing budgets, controlling expenditure and ensuring the efficient use of resources;",예산을 편성·관리하고 지출을 통제하며 자원을 효율적으로 쓰도록 한다
+1120-6,1120,"Authorising material, human and financial resources to implement organizational policies and programmes;","조직의 정책과 사업을 실행하는 데 필요한 물자와 인력, 자금의 사용을 승인한다"
+1120-7,1120,Monitoring and evaluating performance of the organization or enterprise against established objectives and policies;,정해진 목표와 정책에 비춰 조직이나 기업의 성과를 점검하고 평가한다
+1120-8,1120,Consulting with senior subordinate staff and reviewing recommendations and reports;,산하 고위 간부들과 협의하고 건의 사항과 보고서를 검토한다
+1120-9,1120,"Representing the organization at official occasions and board meetings, in negotiations, at conventions, seminars, public hearings and forums;","공식 행사와 이사회 회의, 협상, 대회, 세미나, 공청회, 토론회에서 조직을 대표한다"
+1120-10,1120,Selecting or approving the selection of senior staff;,고위 간부를 선발하거나 선발을 승인한다
+1120-11,1120,Ensuring the organization complies with relevant legislation and regulations.,조직이 관련 법률과 규정을 지키도록 한다
+2111-1,2111,"Conducting research and improving or developing concepts, theories, instrumentation, software and operational methods related to physics and astronomy;","물리학·천문학을 연구하고 관련 개념, 이론, 계측 장비, 소프트웨어, 운용 방법을 개선하거나 개발한다"
+2111-2,2111,"Conducting experiments, tests and analyses on the structure and properties of matter in fields such as mechanics, thermodynamics, electronics, communications, power generation and distribution, aerodynamics, optics and lasers, remote sensing, medicine, sonics, magnetism, and nuclear physics;",역학·열역학·전자·통신·발전·배전·공기역학·광학·레이저·원격탐사·의학·음향·자기·핵물리 등에서 물성·구조를 실험·시험·분석한다
+2111-3,2111,"Evaluating results of investigations and experiments and expressing conclusions, mainly using mathematical techniques and models;",조사와 실험 결과를 평가하고 주로 수학 기법과 모형으로 결론을 표현한다
+2111-4,2111,"Applying principles, techniques and processes to develop or improve industrial, medical, military and other practical applications of the principles and techniques of physics or astronomy;","원리와 기법, 절차를 활용해 물리학·천문학의 원리와 기법을 산업·의료·군사 등에 응용하는 방법을 개발하거나 개선한다"
+2111-5,2111,Ensuring the safe and effective delivery of radiation (ionising and non-ionising) to patients to achieve a diagnostic or therapeutic result as prescribed by a medical practitioner;,의사의 처방대로 진단·치료 효과를 얻도록 환자에게 전리·비전리 방사선이 안전하고 효과적으로 전달되도록 한다
+2111-6,2111,Ensuring the accurate measurement and characterization of physical quantities used in medical applications;,의료에 쓰이는 물리량이 정확히 측정되고 그 특성이 올바르게 파악되도록 한다
+2111-7,2111,"Testing, commissioning and evaluating equipment used in applications such as imaging, medical treatment and dosimetry;","영상 촬영, 치료, 방사선량 측정 등에 쓰는 장비를 시험하고 시운전하며 평가한다"
+2111-8,2111,Advising and consulting with medical practitioners and other health care professionals in optimizing the balance between the beneficial and deleterious effects of radiation;,방사선의 이로운 효과와 해로운 효과가 최적의 균형을 이루도록 의사 등 보건의료인과 협의하고 조언한다
+2111-9,2111,"Observing, analysing and interpreting celestial phenomena and developing methods, numerical models and techniques to extend knowledge of fields such as navigation, satellite communication, space exploration, celestial bodies and cosmic radiation;","천체 현상을 관측·분석·해석하고 항법·위성통신·우주탐사·천체·우주 방사선 등의 지식을 넓힐 방법과 수치 모형, 기법을 개발한다"
+2111-10,2111,"Developing, implementing and maintaining standards and protocols for the measurement of physical phenomena and for the use of nuclear technology in industrial and medical applications;",물리 현상 측정과 산업·의료 분야의 핵기술 이용에 관한 표준과 절차를 개발하고 시행하며 유지한다
+2111-11,2111,Preparing scientific papers and reports.,과학 논문과 보고서를 작성한다
+2113-1,2113,"Conducting research and improving or developing concepts, instruments, theories and operational methods related to chemistry;","화학을 연구하고 관련 개념, 기기, 이론과 운용 방법을 개선하거나 개발한다"
+2113-2,2113,"Conducting experiments, tests and analyses to investigate chemical composition and energy and chemical changes in various natural or synthetic substances, materials and products;","여러 천연·합성 물질과 재료, 제품의 화학 조성, 에너지 변화와 화학 변화를 조사하기 위해 실험·시험·분석을 실시한다"
+2113-3,2113,"Developing procedures for environmental control, quality control and various other procedures for manufacturers or users;",제조업체나 사용자를 위해 환경 관리와 품질 관리 등 여러 절차를 개발한다
+2113-4,2113,Conducting programmes of sample and data collection and analysis to identify and quantify environmental toxicants;,환경 유해 물질의 종류와 양을 파악하기 위해 시료와 자료를 수집·분석하는 사업을 수행한다
+2113-5,2113,"Participating in interdisciplinary research and development projects working with chemical engineers, biologists, microbiologists, agronomists, geologists or other professionals;","화학공학자, 생물학자, 미생물학자, 농학자, 지질학자 등 여러 분야의 전문가와 공동 연구개발 사업에 참여한다"
+2113-6,2113,Using micro-organisms to convert substances into new compounds;,미생물을 이용해 물질을 새로운 화합물로 전환한다
+2113-7,2113,Determining ways to strengthen or combine materials or develop new materials.,재료를 강화하거나 결합하는 방법 또는 새 재료를 개발하는 방법을 결정한다
+2113-8,2113,Reproducing and synthesizing naturally occurring substances and creating new artificial substances;,자연에 존재하는 물질을 재현·합성하고 새로운 인공 물질을 제조한다
+2113-9,2113,Preparing scientific papers and reports.,과학 논문과 보고서를 작성한다
 2120-1,2120,"Studying, improving and developing mathematical, actuarial and statistical theories and techniques;","수학, 보험계리, 통계 이론과 기법을 연구하고 개선하며 개발한다"
 2120-2,2120,"Advising on or applying mathematical principles, models and techniques to a wide range of tasks in the fields of engineering, natural, social or life sciences;","공학, 자연과학, 사회과학 또는 생명과학의 여러 업무에 수학 원리와 모형, 기법을 적용하거나 그 활용에 관해 조언한다"
 2120-3,2120,"Conducting logical analyses of management problems, especially in terms of input-output effectiveness, and formulating mathematical models of each problem usually for programmeming and solution by computer;","경영 문제를 투입 대비 산출 효과 중심으로 논리적으로 분석하고, 컴퓨터로 풀 수 있게 문제별 수학 모형을 만든다"
@@ -40,6 +71,13 @@ task_id,isco08,task_en,task_ko
 2152-6,2152,"Researching and advising on radar, telemetry and remote control systems, microwaves and other electronic equipment;","레이더, 원격 측정 및 원격 제어 시스템, 마이크로파 등 전자 장비를 연구하고 조언한다"
 2152-7,2152,Designing and developing signal processing algorithms and implementing these through appropriate choice of hardware and software;,신호 처리 알고리즘을 설계하고 개발하며 적합한 하드웨어와 소프트웨어를 골라 구현한다
 2152-8,2152,"Developing apparatus and procedures to test electronic components, circuits and systems.","전자 부품과 회로, 시스템을 시험하는 장치와 절차를 개발한다"
+2153-1,2153,"Advising on and designing telecommunications devices or components, systems, equipment and distribution centres;","통신 기기나 부품, 시스템, 장비와 분배 센터를 설계하고 조언한다"
+2153-2,2153,"Specifying production or installation methods, materials, quality and safety standards and directing production or installation work of telecommunications products and systems;","통신 제품과 시스템의 생산·설치 방법, 재료, 품질·안전 기준을 명시하고 생산이나 설치 작업을 지휘한다"
+2153-3,2153,"Organizing and directing maintenance and repair of existing telecommunication systems, motors and equipment;","기존 통신 시스템과 모터, 장비의 유지·보수 작업을 계획하고 지휘한다"
+2153-4,2153,Researching and advising on telecommunications equipment;,통신 장비를 연구하고 조언한다
+2153-5,2153,"Planning and designing communications networks based on wired, fibre optical and wireless communication media;",유선·광섬유·무선 통신 매체를 이용한 통신망을 계획하고 설계한다
+2153-6,2153,Designing and developing signal processing algorithms and implementing these through appropriate choice of hardware and software;,신호 처리 알고리즘을 설계·개발하고 알맞은 하드웨어와 소프트웨어를 선택해 구현한다
+2153-7,2153,"Designing telecommunications networks and radio and television distribution systems, including both cable and over the air.",통신망과 유선·지상파 라디오 및 텔레비전 방송 전송 시스템을 설계한다
 2161-1,2161,Developing new or improved architectural theories and methods;,새로운 건축 이론과 방법을 개발하거나 기존 이론과 방법을 개선한다
 2161-2,2161,"Inspecting sites and consulting clients, management and other stakeholders to determine type, style and size of proposed buildings and alterations to existing buildings;","현장을 점검하고 고객, 경영진, 관계자와 협의해 신축과 기존 건물 개조의 유형, 양식, 규모를 정한다"
 2161-3,2161,"Providing information regarding designs, materials and estimated building times;","설계와 재료, 예상 공사 기간에 관한 정보를 제공한다"
@@ -168,6 +206,24 @@ task_id,isco08,task_en,task_ko
 2411-6,2411,Auditing accounts and bookkeeping records;,회계 장부와 기장 기록을 감사한다
 2411-7,2411,"Conducting investigations and advising management on financial aspects of productivity, stockholdings, sales, new products, etc.;","생산성, 재고, 판매, 신제품 등의 재무 측면을 조사하고 경영진에 조언한다"
 2411-8,2411,Devising and controlling a system to determine unit cost of products and services.,제품과 서비스의 단위당 원가를 산정하는 시스템을 고안하고 관리한다
+2413-1,2413,"Analysing financial information to produce forecasts of business, industry, and economic conditions for use in making investment decisions;","투자 결정에 활용할 수 있도록 재무 정보를 분석해 기업과 산업, 경제 상황을 예측한다"
+2413-2,2413,"Maintaining knowledge and staying abreast of developments in the fields of industrial technology, business, finance, and economic theory;","산업 기술, 경영, 금융, 경제 이론 분야의 지식을 유지하고 최신 동향을 파악한다"
+2413-3,2413,"Interpreting data affecting investment programmes, such as price, yield, stability, future trends in investment risks and economic influences;","가격, 수익률, 안정성, 투자 위험의 향후 추세, 경제적 영향 등 투자 계획에 영향을 주는 자료를 해석한다"
+2413-4,2413,"Monitoring economic, industrial, and corporate developments through analysis of information obtained from financial publications and services, investment banking firms, government agencies, trade publications, company sources and personal interviews;","금융 간행물·서비스, 투자은행, 정부 기관, 업계지, 기업, 개별 면담의 정보를 분석해 경제·산업·기업 동향을 점검한다"
+2413-5,2413,"Recommending investments and investment timing to companies, investment firm staff or the investing public;","기업이나 투자회사 직원, 일반 투자자에게 투자 대상과 투자 시기를 추천한다"
+2413-6,2413,Determining the prices at which securities should be syndicated and offered to the public;,인수단을 꾸려 증권을 일반에 공모할 가격을 결정한다
+2413-7,2413,Preparing plans of action for investment based on financial analyses;,재무 분석을 바탕으로 투자 실행 계획을 수립한다
+2413-8,2413,Evaluating and comparing the relative quality of various securities in a given industry;,특정 산업에 속한 여러 증권이 상대적으로 얼마나 우량한지 평가하고 비교한다
+2413-9,2413,"Presenting oral and written reports on general economic trends, individual corporations, and entire industries.","전반적인 경제 동향과 개별 기업, 산업 전반에 관해 구두와 서면으로 보고한다"
+2421-1,2421,"Assisting and encouraging the development of objectives, strategies and plans aimed at achieving customer satisfaction and the efficient use of organizations‚Äô resources;",고객 만족과 조직의 효율적인 자원 활용을 위한 목표·전략·계획 수립을 돕고 장려한다
+2421-2,2421,Analysing and evaluating current systems and structures;,현재의 체계와 구조를 분석하고 평가한다
+2421-3,2421,Discussing current systems with staff and observing systems at all levels of organization;,현재 체계를 직원들과 논의하고 조직의 모든 계층에서 체계가 어떻게 운영되는지 관찰한다
+2421-4,2421,Directing clients towards more efficient organization and developing solutions to organizational problems;,고객이 조직을 더 효율적으로 운영하도록 안내하고 조직 문제의 해결책을 개발한다
+2421-5,2421,Undertaking and reviewing work studies by analysing existing and proposed methods and procedures such as administrative and clerical procedures;,행정·사무 절차 등 기존 방식·절차와 새로 제안된 방식·절차를 분석해 업무 연구를 수행하고 검토한다
+2421-6,2421,"Recording and analysing organizations‚Äô workflow charts, records, reports, manuals and job descriptions;","조직의 업무 흐름도, 기록물, 보고서, 지침서, 직무 기술서를 기록하고 분석한다"
+2421-7,2421,"Preparing and recommending proposals to revise methods and procedures, alter work flows, redefine job functions and resolve organizational problems;","업무 방식·절차 개정, 업무 흐름 변경, 직무 재정의, 조직 문제 해결을 위한 제안을 마련해 권고한다"
+2421-8,2421,"Assisting in implementing approved recommendations, issuing revised instructions and procedure manuals, and drafting other documentation;","승인된 권고안의 실행과 개정 지침·절차서 발행, 그 밖의 문서 초안 작성을 지원한다"
+2421-9,2421,Reviewing operating procedures and advising of departures from procedures and standards.,운영 절차를 검토하고 절차와 기준에서 벗어난 사항에 관해 조언한다
 2422-1,2422,Liaising and consulting with programme administrators and other interested parties to identify policy needs;,사업 관리자·관계자와 협력하고 협의해 필요한 정책을 파악한다
 2422-2,2422,Reviewing existing policies and legislation to identify anomalies and out-of-date provisions;,기존 정책과 법령을 검토해 앞뒤가 맞지 않거나 시대에 뒤떨어진 조항을 파악한다
 2422-3,2422,"Researching social, economic and industrial trends, and client expectations of programmes and services provided;","사회, 경제, 산업의 흐름과 제공하는 사업 및 서비스에 대한 이용자의 기대를 조사한다"
@@ -273,6 +329,12 @@ task_id,isco08,task_en,task_ko
 2652-6,2652,Playing one or more musical instruments as a soloist or as a member of an orchestra or a musical group;,독주자 또는 오케스트라나 음악 단체의 구성원으로 한 가지 이상의 악기를 연주한다
 2652-7,2652,Singing as soloists or members of vocal groups or other bands;,독창자나 보컬 그룹 또는 그 밖의 밴드 구성원으로 노래한다
 2652-8,2652,Practising and rehearsing to maintain a high standard of performance.,높은 공연 수준을 유지하기 위해 연습하고 리허설을 한다
+2653-1,2653,"Conceiving and creating dances, which often convey a story, theme, idea or mood, by a pattern of steps, movements and gestures;","발동작과 몸짓 등 움직임을 조합해 흔히 이야기나 주제, 생각, 분위기를 전하는 춤을 구상하고 창작한다"
+2653-2,2653,"Performing dances as a soloist, with a partner or as a member of a dancing group before live audiences or for film, television or other visual media;","관객 앞에서나 영화·텔레비전 등 영상 매체를 위해 혼자, 짝과 함께 또는 무용단의 일원으로 춤을 공연한다"
+2653-3,2653,"Training ,exercising and attending dance classes to maintain the required levels of ability and fitness;",필요한 수준의 기량과 체력을 유지하기 위해 훈련과 운동을 하고 무용 수업에 참여한다
+2653-4,2653,Directing and participating in rehearsals to practice dance steps and techniques required for a performance;,공연에 필요한 발동작과 기법을 연습하는 리허설을 지휘하고 직접 참여한다
+2653-5,2653,Auditioning for dance roles or for memberships in dance companies;,무용 배역을 맡거나 무용단에 들어가기 위해 오디션에 참가한다
+2653-6,2653,Coordinating the production music with the music directors.,음악 감독과 함께 공연 음악을 조정한다
 2654-1,2654,"Choosing writers, studying scripts to determine artistic interpretation, and instructing actors on acting methods;",작가를 고르고 대본을 연구해 예술적 해석 방향을 정하며 배우에게 연기 방법을 지도한다
 2654-2,2654,"Directing all aspects of dramatic productions on stage, television, radio or in motion pictures, including choice of actors, and final decisions concerning costumes, set designs, sound or lighting effects;","무대, TV, 라디오, 영화의 극 제작 전반을 연출하며 배역을 정하고 의상, 무대 디자인, 음향·조명 효과를 최종 결정한다"
 2654-3,2654,"Planning, organizing and controlling the various stages and scheduling involved in the production of presentations, motion pictures, television shows and radio programmes;","공연, 영화, TV 쇼, 라디오 프로그램의 제작 단계와 일정을 계획하고 준비하며 관리한다"
@@ -292,6 +354,31 @@ task_id,isco08,task_en,task_ko
 2656-3,2656,"Interviewing persons in public, especially on radio and television;",특히 라디오와 TV에서 사람들을 공개적으로 인터뷰한다
 2656-4,2656,Studying background information in order to prepare for programmes or interviews;,프로그램이나 인터뷰를 준비하기 위해 배경 정보를 조사한다
 2656-5,2656,"Commenting on music and other matters, such as weather or traffic conditions.","음악과 날씨, 교통 상황 등 여러 주제에 관해 설명하거나 논평한다"
+3153-1,3153,Flying and navigating aircraft in accordance with established control and operating procedures;,정해진 관제·운항 절차에 따라 항공기를 조종하고 항로를 찾아 비행한다
+3153-2,3153,Preparing and submitting flight plan or examining standard flight plan;,비행 계획서를 작성해 제출하거나 표준 비행 계획서를 검토한다
+3153-3,3153,"Controlling the operation of mechanical, electrical and electronic equipment and ensuring that all instruments and controls work properly;",기계·전기·전자 장비의 작동을 제어하고 모든 계기와 조종 장치가 제대로 작동하는지 확인한다
+3153-4,3153,Applying knowledge of principles and practices of flying in order to identify and solve problems arising in the course of their work;,비행 원리와 실무 지식을 활용해 업무 중 발생하는 문제를 파악하고 해결한다
+3153-5,3153,"Examining maintenance records and conducting inspections to ensure that aircraft are mechanically sound, maintenance has been performed and that all equipment is operational.;","정비 기록을 검토하고 기체를 검사해 기계적 결함이 없는지, 정비를 마쳤는지, 모든 장비가 작동하는지 확인한다"
+3153-6,3153,Signing necessary certificates and maintaining official records of flight;,필요한 증명서에 서명하고 공식 비행 기록을 관리한다
+3153-7,3153,Obtaining briefings and clearances before flights and maintaining contact with air traffic or flight control during flight.,비행 전 브리핑을 받고 운항 허가를 얻으며 비행 중에는 항공 교통 관제소나 비행 관제소와 연락을 유지한다
+3211-1,3211,"Operating or overseeing operation of radiologic, ultrasound and magnetic imaging equipment to produce images of the body for diagnostic purposes;",진단용 신체 영상을 얻기 위해 방사선·초음파·자기공명 영상 장비를 조작하거나 조작을 감독한다
+3211-2,3211,"Explaining procedures, observing and positioning patients, and using protection devices to ensure safety and comfort during examination, scan or treatment;",검사·촬영·치료 중 환자가 안전하고 편안하도록 절차를 설명하고 환자를 관찰하며 자세를 잡아 주고 보호 장치를 사용한다
+3211-3,3211,"Position imaging or treatment equipment, monitoring video displays, and adjusting settings and controls according to technical specifications;",촬영·치료 장비의 위치를 잡고 화면을 점검하며 기술 사양에 맞게 설정과 조작 장치를 조절한다
+3211-4,3211,"Reviewing and evaluating developed x-rays, video tape or computer generated information to determine if images are satisfactory for diagnostic purposes, and recording results of procedures;",현상한 엑스선 사진과 비디오테이프 또는 컴퓨터 생성 자료를 검토·평가해 영상이 진단에 적합한지 판단하고 검사 결과를 기록한다
+3211-5,3211,"Monitoring patients' conditions and reactions, and reporting abnormal signs to a medical practitioner;",환자의 상태와 반응의 경과를 살피고 이상 징후를 의사에게 보고한다
+3211-6,3211,"Measuring and recording radiation dosage or radiopharmaceuticals received and used for patients, following prescription issued by a medical practitioner;",의사의 처방에 따라 환자가 받은 방사선량이나 환자에게 쓴 방사성 의약품의 양을 측정하고 기록한다
+3211-7,3211,"Administering, detecting and mapping radiopharmaceuticals or radiation in patients' bodies, using radioisotope, camera or other equipment for diagnosing and treating diseases;",질병 진단·치료를 위해 방사성 동위원소·카메라 등으로 방사성 의약품이나 방사선을 투여하고 체내 분포를 검출·도식화한다
+3211-8,3211,"Recording and disposing of radioactive materials and storing radiopharmaceuticals, following radiation safety procedures.",방사선 안전 절차에 따라 방사성 물질을 기록·폐기하고 방사성 의약품을 보관한다
+3212-1,3212,"Conducting chemical analysis of body fluids, including blood, urine and spinal fluid, to determine presence of normal and abnormal components;","혈액, 소변, 뇌척수액 등 체액을 화학적으로 분석해 정상 성분과 비정상 성분이 있는지 확인한다"
+3212-2,3212,"Operating, calibrating and maintaining equipment used in quantitative and qualitative analysis, such as spectrophotometers, calorimeters, flame photometers and computer-controlled analysers;","분광광도계, 열량계, 불꽃광도계, 컴퓨터 제어 분석기 등 정량·정성 분석 장비를 운용하고 교정하며 관리한다"
+3212-3,3212,Entering data from analysis of laboratory tests and clinical results into records-keeping systems and reporting results to medical practitioners and other health professionals;,실험실 검사와 임상 결과의 분석 자료를 기록 관리 시스템에 입력하고 의사 등 보건의료인에게 결과를 보고한다
+3212-4,3212,Analysing samples of biological material for chemical content or reaction;,생물 시료의 화학 성분이나 반응을 분석한다
+3212-5,3212,"Setting up, cleaning and maintaining laboratory equipment;",실험실 장비를 설치하고 세척하며 관리한다
+3212-6,3212,Analysing laboratory findings to check the accuracy of the results;,실험실 검사에서 얻은 자료를 분석해 결과가 정확한지 확인한다
+3212-7,3212,"Establishing and monitoring programmes to ensure the accuracy of laboratory results and developing, standardizing, evaluating, and modifying procedures, techniques and tests used in the analysis of specimens;",검사 결과의 정확성을 확보할 계획을 세우고 점검하며 검체 분석에 쓰는 절차·기법·검사법을 개발·표준화·평가·수정한다
+3212-8,3212,"Obtaining specimens, cultivating, isolating and identifying microorganisms for analysis;",분석을 위해 검체를 채취하고 미생물을 배양·분리해 종류를 확인한다
+3212-9,3212,Examining cells stained with dye to locate abnormalities;,염료로 염색한 세포를 검사해 이상이 있는 부분을 확인한다
+3212-10,3212,"Inoculating fertilized eggs, broths or other bacteriological media with organisms.","수정란, 액체 배지 또는 그 밖의 세균 배양용 배지에 미생물을 접종한다"
 3421-1,3421,Participating in competitive sporting events;,스포츠 경기 대회에 참가한다
 3421-2,3421,Participating in regular practice and training sessions and undertaking private training to maintain the required standard of fitness and skill;,필요한 체력과 기술 수준을 유지하기 위해 정기 연습과 훈련에 참여하고 개인 훈련도 한다
 3421-3,3421,Undertaking sports promotional activities and media interviews;,스포츠 홍보 활동과 언론 인터뷰를 한다
@@ -300,6 +387,17 @@ task_id,isco08,task_en,task_ko
 3421-6,3421,Assessing other competitors and conditions at venues;,다른 참가자와 경기장 여건을 평가한다
 3421-7,3421,Competing in sporting events;,스포츠 경기에 출전한다
 3421-8,3421,Adhering to the rules and regulations associated with a specific sport.,특정 종목의 규칙과 규정을 준수한다
+3422-1,3422,Identifying strengths and weaknesses of athletes or teams;,선수나 팀의 강점과 약점을 파악한다
+3422-2,3422,"Planning, developing and implementing training and practice sessions;",훈련과 연습을 계획하고 세부 내용을 개발해 실시한다
+3422-3,3422,"Developing, planning and co-ordinating competitive schedules and programmes;",대회 일정과 프로그램을 구상하고 계획하며 조정한다
+3422-4,3422,Motivating and preparing athletes or teams for competitive events or games;,선수나 팀에 동기를 부여하고 대회나 경기를 준비하도록 한다
+3422-5,3422,"Formulating competitive strategy, developing game plans and directing athletes and players during games or athletic events;",경기 전략을 세우고 작전을 짜며 경기나 대회 중에 선수들을 지휘한다
+3422-6,3422,Analysing and evaluating athletes' or teams' performances and modifying training programmes;,선수나 팀의 경기력을 분석·평가하고 훈련 프로그램을 수정한다
+3422-7,3422,"Monitoring and analysing technique and performance, and determining how future improvements can be made;",기술과 경기력을 점검하고 분석해 앞으로의 개선 방법을 결정한다
+3422-8,3422,Officiating at sporting events or athletic competitions to maintain standards of play and to ensure that game rules and safety regulations are observed;,스포츠 행사나 대회에서 경기 수준을 유지하고 경기 규칙과 안전 규정을 지키도록 심판 역할을 한다
+3422-9,3422,Recording lapsed time and keeping score during events or competitions;,경기나 대회 중에 경과 시간과 점수를 기록한다
+3422-10,3422,"Judging the performance of competitors, awarding points, imposing penalties for infractions and determining results;",참가자의 기량을 심사해 점수를 주고 규칙 위반에 벌칙을 부과하며 결과를 결정한다
+3422-11,3422,Compiling scores and other athletic records.,점수와 그 밖의 경기 기록을 집계한다
 3431-1,3431,"Taking photographs for advertising, or other commercial, industrial or scientific purposes and to illustrate stories and articles in newspapers, magazines and other publications;","광고나 그 밖의 상업·산업·과학 목적으로, 그리고 신문과 잡지 등 간행물의 이야기와 기사에 실을 사진을 촬영한다"
 3431-2,3431,Taking portrait photographs of persons and groups of persons;,개인이나 단체의 인물 사진을 촬영한다
 3431-3,3431,"Studying requirements of a particular assignment and decide on type of camera, film, lighting and background accessories to be used;","촬영 의뢰의 요구사항을 검토해 카메라, 필름, 조명, 배경 소품의 종류를 결정한다"
@@ -375,6 +473,15 @@ task_id,isco08,task_en,task_ko
 5142-6,5142,"Using waxing, sugaring and depilation techniques to remove unwanted bodily hair;",왁싱과 슈가링 등 제모 기법으로 고객이 원하지 않는 체모를 제거한다
 5142-7,5142,Advising clients on diet and exercise to assist in weight loss and slimming;,체중을 줄이고 몸매를 가꾸는 데 도움이 되도록 식단과 운동에 관해 고객에게 조언한다
 5142-8,5142,Arranging appointments and collecting payments.,예약을 잡고 요금을 받는다
+5164-1,5164,Bathing and feeding animals;,동물을 목욕시키고 먹이를 제공한다
+5164-2,5164,Leading or carrying animals to treatment room and holding them during treatment;,동물을 진료실로 이끌거나 옮기고 치료 중에는 동물을 붙잡아 고정한다
+5164-3,5164,Cleaning and sterilising veterinary surgical instruments;,동물 수술 기구를 세척하고 멸균한다
+5164-4,5164,"Labelling drugs, chemicals and other pharmaceutical preparations and replenishing stock;","약품과 화학 물질, 그 밖의 의약품에 라벨을 붙이고 재고를 보충한다"
+5164-5,5164,"Sterilising bottles, beakers and other equipment;",병과 비커 등 기구를 멸균한다
+5164-6,5164,"Cleaning, organizing, and disinfecting animal quarters such as pens, stables, cages and yards, and animal equipment such as saddles and bridles;",우리·마구간·케이지·마당 등 동물 생활 공간과 안장·굴레 등 동물용 장비를 청소하고 정리하며 소독한다
+5164-7,5164,"Collecting and recording animal information such as weight, size, physical condition, treatments received, medications given and food intake;","동물의 체중, 크기, 몸 상태, 받은 치료, 투여한 약, 먹이 섭취량 등의 정보를 수집하고 기록한다"
+5164-8,5164,"Training animals to develop and maintain desired behaviours for competition, entertainment, obedience, security, riding and other activities;",대회·공연·복종·경비·승마 등 활동에 필요한 행동을 익히고 유지하도록 동물을 훈련한다
+5164-9,5164,"Grooming animals by performing tasks such as washing, brushing, clipping, and trimming coats, cutting nails and cleaning ears.",동물의 털을 씻고 빗고 깎고 다듬으며 발톱을 자르고 귀를 청소하는 등 미용 관리를 한다
 5223-1,5223,"Determining customer requirements and advising on product range, price, delivery, warranties and product use and care;","고객이 원하는 것을 파악하고 상품 종류, 가격, 배송, 보증, 사용법과 관리법에 관해 조언한다"
 5223-2,5223,Demonstrating and explaining to customers the establishment's goods and services;,매장의 상품과 서비스를 고객에게 설명하고 시연한다
 5223-3,5223,"Selling goods and services, accepting payment by a variety of payment methods, preparing sales invoices and recording sales using cash registers;",상품과 서비스를 판매하고 여러 방식으로 결제를 받으며 판매 청구서를 작성하고 금전등록기로 판매 내역을 기록한다
@@ -406,6 +513,14 @@ task_id,isco08,task_en,task_ko
 7231-6,7231,"Installing, adjusting, servicing and replacing mechatronics components of motor vehicles;",자동차의 메카트로닉스 부품을 설치하고 조정하며 정비하고 교체한다
 7231-7,7231,"Performing scheduled maintenance services, such as oil changes, lubrications and engine tune-ups, to achieve smoother running of vehicles and ensure compliance with pollution regulations;","차량이 부드럽게 작동하고 배출가스 규정을 지키도록 오일 교환, 윤활, 엔진 조정 등 정기 정비를 한다"
 7231-8,7231,Reassembling engines and parts after being repaired.,수리가 끝난 엔진과 부품을 다시 조립한다
+7512-1,7512,"Making bread, cakes, biscuits, pastries, pies and other flour products;","빵, 케이크, 비스킷, 페이스트리, 파이 등 밀가루 제품을 제조한다"
+7512-2,7512,"Making handmade confectionery from mixtures of sugar, chocolate and other ingredients using hand tools and some machines;","설탕, 초콜릿 등 재료를 섞어 수공구와 일부 기계로 수제 과자를 제조한다"
+7512-3,7512,"Combining measured ingredients in bowls of mixing, blending or cooking machinery;","계량한 재료를 혼합기, 배합기 또는 조리 기계의 용기에 넣고 혼합한다"
+7512-4,7512,Checking the quality of raw materials to ensure that standards and specifications are met;,원재료의 품질을 검사해 기준과 규격에 맞는지 확인한다
+7512-5,7512,"Applying glazes, icings or other toppings to baked goods, using spatulas or brushes;",주걱이나 붓으로 구운 제품에 글레이즈나 아이싱 등 토핑을 입힌다
+7512-6,7512,Checking the cleanliness of equipment and operation of premises before production runs to ensure compliance with occupational health and safety regulations;,생산 전 장비의 청결과 작업장 운영 상태를 확인해 산업 안전 보건 규정을 지키도록 한다
+7512-7,7512,Monitoring oven temperatures and product appearance to determine baking times;,굽는 시간을 정하기 위해 오븐 온도와 제품의 겉모습을 점검한다
+7512-8,7512,"Coordinating the forming, loading, baking, unloading, de-panning and cooling of batches of bread, rolls, pastry and confectionary products.","빵·롤빵·페이스트리·과자류의 생산 단위별로 성형, 오븐에 넣기, 굽기, 꺼내기, 틀에서 빼기, 냉각 작업을 조정한다"
 8321-1,8321,"Driving and tending motorcycles or motorized tricycles to transport materials, goods and passengers;","오토바이나 동력 삼륜차를 운전하고 관리하며 자재와 상품, 승객을 운송한다"
 8321-2,8321,Observing traffic rules and signals;,교통 법규와 신호를 준수한다
 8321-3,8321,Cleaning and washing vehicles as well as performing maintenance and minor repairs;,차량을 청소하고 세차하며 정비와 간단한 수리를 한다
