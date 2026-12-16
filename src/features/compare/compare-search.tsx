@@ -13,6 +13,7 @@ import {
   typeQuery,
   type CompareState,
 } from "./compare-state";
+import type { JobIndexState } from "./use-job-index";
 import { focusOutline } from "./compare-styles";
 import { searchJobs } from "./job-search";
 
@@ -20,7 +21,7 @@ interface CompareSearchProps {
   id: string;
   state: CompareState;
   setState: Dispatch<SetStateAction<CompareState>>;
-  index: readonly JobIndexEntry[] | "error" | null;
+  index: JobIndexState;
 }
 
 export function CompareSearch({

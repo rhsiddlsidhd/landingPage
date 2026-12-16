@@ -15,8 +15,7 @@ interface CompareSubmitProps {
 export function CompareSubmit({ id, state }: CompareSubmitProps) {
   const router = useRouter();
   const { selected, selectionAnnouncement } = state;
-  const selectedCount = selected.length;
-  const canCompare = selectedCount >= 1;
+  const canCompare = selected.length >= 1;
   const atLimit = isAtLimit(state);
 
   return (
@@ -46,7 +45,7 @@ export function CompareSubmit({ id, state }: CompareSubmitProps) {
         }
         className={`mt-2 w-full sm:w-auto ${actionButton}`}
       >
-        {selectedCount === 1 ? "결과 보기" : "비교하기"}
+        {selected.length === 1 ? "결과 보기" : "비교하기"}
       </button>
     </div>
   );

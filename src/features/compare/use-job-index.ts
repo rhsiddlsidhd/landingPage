@@ -4,8 +4,10 @@ import type { JobIndexEntry } from "@/lib/types";
 
 // The index JSON stays in its own chunk (ADR-0022). Resetting to null retries;
 // call retry only after a failed load.
+export type JobIndexState = JobIndexEntry[] | "error" | null;
+
 export function useJobIndex() {
-  const [index, setIndex] = useState<JobIndexEntry[] | "error" | null>(null);
+  const [index, setIndex] = useState<JobIndexState>(null);
 
   useEffect(() => {
     if (index !== null) return;

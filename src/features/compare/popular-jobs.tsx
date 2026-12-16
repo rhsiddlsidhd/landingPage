@@ -1,5 +1,4 @@
 import type { Dispatch, RefObject, SetStateAction } from "react";
-import type { JobIndexEntry } from "@/lib/types";
 import {
   getSelectedSlugs,
   isAtLimit,
@@ -7,13 +6,14 @@ import {
   type CompareState,
 } from "./compare-state";
 import { actionButton, focusOutline } from "./compare-styles";
+import type { JobIndexState } from "./use-job-index";
 
 interface PopularJobsProps {
   id: string;
   labelRef: RefObject<HTMLParagraphElement | null>;
   state: CompareState;
   setState: Dispatch<SetStateAction<CompareState>>;
-  index: readonly JobIndexEntry[] | "error" | null;
+  index: JobIndexState;
   retry: () => void;
 }
 
