@@ -18,9 +18,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # AGENTS.md
 
-AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취준생과 학생이 관심 직업 2~3개의 AI 영향도를 비교하고 공유한다.
+AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취준생과 학생이 관심 직업 1~3개의 AI 영향도를 보고 비교하며 공유한다.
 
 ## 규칙과 결정의 위치
 
 - `planning/`은 별도 private 저장소이고 `.gitignore`로 제외한다. 그 내용을 이 저장소에 커밋하지 않는다.
 - 성능이 1순위다. PR은 번들 예산(`npm run budget`)과 모바일 Lighthouse CI(`npm run lhci`)를 통과해야 한다.
+- `main`의 필수 검사는 `budget-and-lighthouse`, `code-quality`, `data-diff`, `perf-qa`다. workflow에 path 필터를 넣으면 필수 검사가 돌지 않아 PR이 막히므로 함께 확인한다.
