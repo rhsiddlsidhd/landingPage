@@ -35,13 +35,15 @@ function SceneParticles({
   useLayoutEffect(() => {
     const hero = document.getElementById("hero");
     const threat = document.getElementById("threat");
+    const shift = document.getElementById("shift");
     const { tier } = sceneStore.getSnapshot();
-    if (!hero || tier === 0) return;
+    if (!hero || !shift || tier === 0) return;
 
     const controller = createMotion({
       invalidate,
       hero,
       threat,
+      shift,
       tier,
       onDecline: sceneStore.decline,
       onFallback: sceneStore.fallback,

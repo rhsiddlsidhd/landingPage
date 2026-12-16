@@ -2,7 +2,21 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 import { particleManifest } from "../src/three/particles-manifest.ts";
 
 type WebGL = WebGLRenderingContext | WebGL2RenderingContext;
-type PointDraw = { count: number; time: number };
+type PointDraw = {
+  count: number;
+  time: number;
+  blend: number[];
+  pixels?: Uint8Array;
+  particles?: {
+    gather: number;
+    lightBoundary: number;
+    center: Float32Array;
+    scale: Float32Array;
+    pointSize: number;
+    position: WebGLBuffer | null;
+    target: WebGLBuffer | null;
+  };
+};
 
 declare global {
   interface Window {
@@ -13,6 +27,7 @@ declare global {
       draws: number;
       pointDraws: PointDraw[];
     };
+    sceneTestReadPixels?: boolean;
     sceneTestSlowFrames: boolean;
     sceneTestLcp: string | null;
   }
@@ -88,10 +103,15 @@ async function recordWebGL(
   {
     available = true,
     failOnCall,
-  }: { available?: boolean; failOnCall?: number } = {},
+    trackParticles = false,
+  }: {
+    available?: boolean;
+    failOnCall?: number;
+    trackParticles?: boolean;
+  } = {},
 ) {
   await page.addInitScript(
-    ({ available, failOnCall }) => {
+    ({ available, failOnCall, trackParticles }) => {
       const stats = {
         contexts: new Set<WebGL>(),
         peakLive: 0,
@@ -121,13 +141,68 @@ async function recordWebGL(
         if (context && isWebGL) {
           const gl = context as WebGL;
           if (type === "webgl2" && !stats.contexts.has(gl)) {
+            let blend: number[] = [];
+            const blendFunc = gl.blendFunc.bind(gl);
+            const blendFuncSeparate = gl.blendFuncSeparate.bind(gl);
+            gl.blendFunc = (src, dst) => {
+              blend = [src, dst];
+              blendFunc(src, dst);
+            };
+            gl.blendFuncSeparate = (src, dst, srcAlpha, dstAlpha) => {
+              blend = [src, dst, srcAlpha, dstAlpha];
+              blendFuncSeparate(src, dst, srcAlpha, dstAlpha);
+            };
             const drawArrays = gl.drawArrays.bind(gl);
             gl.drawArrays = (mode, first, count) => {
               stats.draws++;
-              if (mode === gl.POINTS) {
-                stats.pointDraws.push({ count, time: performance.now() });
-              }
               drawArrays(mode, first, count);
+              if (mode === gl.POINTS) {
+                const draw: PointDraw = {
+                  count,
+                  time: performance.now(),
+                  blend,
+                };
+                if (trackParticles) {
+                  const program = gl.getParameter(
+                    gl.CURRENT_PROGRAM,
+                  ) as WebGLProgram;
+                  const uniform = (name: string): unknown =>
+                    gl.getUniform(
+                      program,
+                      gl.getUniformLocation(program, name)!,
+                    );
+                  const buffer = (name: string) =>
+                    gl.getVertexAttrib(
+                      gl.getAttribLocation(program, name),
+                      gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,
+                    ) as WebGLBuffer | null;
+                  draw.particles = {
+                    gather: uniform("uGather") as number,
+                    lightBoundary: uniform("uLightBoundary") as number,
+                    center: uniform("uPuzzleCenter") as Float32Array,
+                    scale: uniform("uPuzzleScale") as Float32Array,
+                    pointSize: uniform("uPointSize") as number,
+                    position: buffer("position"),
+                    target: buffer("aTarget"),
+                  };
+                }
+                if (window.sceneTestReadPixels && count > 0) {
+                  const { drawingBufferWidth, drawingBufferHeight } = gl;
+                  draw.pixels = new Uint8Array(
+                    drawingBufferWidth * drawingBufferHeight * 4,
+                  );
+                  gl.readPixels(
+                    0,
+                    0,
+                    drawingBufferWidth,
+                    drawingBufferHeight,
+                    gl.RGBA,
+                    gl.UNSIGNED_BYTE,
+                    draw.pixels,
+                  );
+                }
+                stats.pointDraws.push(draw);
+              }
             };
           }
           stats.contexts.add(gl);
@@ -137,7 +212,7 @@ async function recordWebGL(
         return context;
       } as typeof getContext;
     },
-    { available, failOnCall },
+    { available, failOnCall, trackParticles },
   );
 }
 
@@ -182,6 +257,29 @@ async function scatterParticles(page: Page) {
       }, beforeScroll),
     )
     .toBe(Math.ceil(particleManifest.pointCount * 0.1));
+}
+
+async function gatherParticles(page: Page, offset = 0) {
+  const beforeScroll = await page
+    .locator("#shift")
+    .evaluate((shift, offset) => {
+      const { pointDraws } = window.sceneTestWebGL;
+      window.scrollBy({
+        top: shift.getBoundingClientRect().top + offset,
+        behavior: "instant",
+      });
+      return pointDraws.length;
+    }, offset);
+  await expect
+    .poll(() =>
+      page.evaluate((previous) => {
+        const { pointDraws } = window.sceneTestWebGL;
+        if (pointDraws.length <= previous) return null;
+        const draw = pointDraws.at(-1)!;
+        return { count: draw.count, gather: draw.particles?.gather };
+      }, beforeScroll),
+    )
+    .toEqual({ count: particleManifest.pointCount, gather: 1 });
 }
 
 test.describe("landing page scene gate", () => {
@@ -362,6 +460,222 @@ test.describe("landing page scene gate", () => {
     expect(drawsWhileStill).toBe(0);
     await expect(canvas).toBeVisible();
   });
+
+  test("regroups on shift, follows scroll, rests, and restores the first hero draw", async ({
+    page,
+  }) => {
+    await setHardware(page);
+    await recordWebGL(page, { trackParticles: true });
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    await expect(canvas).toHaveAttribute("data-scene-tier", "3");
+    await scatterParticles(page);
+    const fieldDraw = await page.evaluate(
+      () => window.sceneTestWebGL.pointDraws.length - 1,
+    );
+
+    await page.locator("#shift").evaluate((shift) => {
+      window.sceneTestReadPixels = true;
+      window.scrollBy({
+        top: shift.getBoundingClientRect().top - window.innerHeight * 0.48,
+        behavior: "instant",
+      });
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => !!window.sceneTestWebGL.pointDraws.at(-1)?.pixels),
+      )
+      .toBe(true);
+    const edge = await canvas.evaluate((element: HTMLCanvasElement) => {
+      window.sceneTestReadPixels = false;
+      const { pixels, particles } = window.sceneTestWebGL.pointDraws.at(-1)!;
+      if (!pixels || !particles) throw new Error("Missing particle readback");
+      const shiftTop = document
+        .getElementById("shift")!
+        .getBoundingClientRect().top;
+      const canvasRect = element.getBoundingClientRect();
+      const expectedBoundary =
+        element.height - shiftTop * (element.height / canvasRect.height);
+      const light = { count: 0, red: 0, green: 0, blue: 0 };
+      const dark = { count: 0, red: 0, green: 0, blue: 0 };
+      // Readback starts at the bottom. Summing channels before dividing reduces
+      // quantization error in the premultiplied colors of these faint points.
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 12) continue;
+        const y = Math.floor(i / (element.width * 4)) + 0.5;
+        const side = y < expectedBoundary ? light : dark;
+        side.count++;
+        side.red += pixels[i];
+        side.green += pixels[i + 1];
+        side.blue += pixels[i + 2];
+      }
+      return {
+        boundaryError: Math.abs(particles.lightBoundary - expectedBoundary),
+        shiftTopError: Math.abs(shiftTop - window.innerHeight * 0.48),
+        light,
+        dark,
+      };
+    });
+    expect(edge.shiftTopError).toBeLessThanOrEqual(2);
+    expect(edge.boundaryError).toBeLessThanOrEqual(2);
+    for (const [side, ratio] of [
+      [edge.light, 0x52 / 0x7a],
+      [edge.dark, 0xc6 / 0xff],
+    ] as const) {
+      expect(side.count).toBeGreaterThan(0);
+      expect(Math.abs(side.red / side.green - ratio)).toBeLessThan(0.04);
+      expect(side.blue / side.green).toBeLessThan(0.04);
+    }
+
+    await gatherParticles(page);
+    const shift = await page.evaluate(() => {
+      const { contexts, peakLive, pointDraws } = window.sceneTestWebGL;
+      const context = [...contexts].find((gl) => !gl.isContextLost())!;
+      const [top] = pointDraws;
+      const puzzle = pointDraws.at(-1)!;
+      return {
+        live: [...contexts].filter((gl) => !gl.isContextLost()).length,
+        peakLive,
+        additive: top.blend[1] === context.ONE,
+        normal: puzzle.blend[1] === context.ONE_MINUS_SRC_ALPHA,
+        y: puzzle.particles!.center[1],
+        scrollY: window.scrollY,
+      };
+    });
+    expect(shift).toMatchObject({
+      live: 1,
+      peakLive: 1,
+      additive: true,
+      normal: true,
+    });
+    await expect(canvas).toHaveCount(1);
+
+    await gatherParticles(page, 40);
+    const moved = await canvas.evaluate((element) => ({
+      y: window.sceneTestWebGL.pointDraws.at(-1)!.particles!.center[1],
+      scrollY: window.scrollY,
+      canvasCssHeight: element.getBoundingClientRect().height,
+    }));
+    const deltaScroll = moved.scrollY - shift.scrollY;
+    expect(deltaScroll).toBeGreaterThan(0);
+    expect(
+      Math.abs(moved.y - shift.y - (2 * deltaScroll) / moved.canvasCssHeight),
+    ).toBeLessThan(0.002);
+    const drawsWhileStill = await page.evaluate(async () => {
+      const before = window.sceneTestWebGL.draws;
+      await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      return window.sceneTestWebGL.draws - before;
+    });
+    expect(drawsWhileStill).toBe(0);
+
+    const beforeExit = await page.locator("#shift").evaluate((shift) => {
+      const { pointDraws } = window.sceneTestWebGL;
+      window.scrollBy({
+        top: shift.getBoundingClientRect().bottom + 10,
+        behavior: "instant",
+      });
+      return pointDraws.length;
+    });
+    await expect
+      .poll(() =>
+        page.evaluate((previous) => {
+          const { pointDraws } = window.sceneTestWebGL;
+          return pointDraws.length > previous ? pointDraws.at(-1)!.count : null;
+        }, beforeExit),
+      )
+      .toBe(0);
+
+    const beforeReturn = await page.evaluate(() => {
+      const { pointDraws } = window.sceneTestWebGL;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return pointDraws.length;
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          ({ fieldDraw, beforeExit, beforeReturn }) => {
+            const { pointDraws } = window.sceneTestWebGL;
+            const field = pointDraws[fieldDraw].particles!;
+            const puzzle = pointDraws[beforeExit - 1].particles!;
+            const returned = pointDraws[beforeReturn];
+            if (!returned?.particles) return null;
+            return {
+              count: returned.count,
+              gather: returned.particles.gather,
+              restored:
+                returned.particles.position === field.position &&
+                returned.particles.target === field.target &&
+                returned.particles.target !== puzzle.target,
+              additive: returned.blend[1] === pointDraws[0].blend[1],
+            };
+          },
+          { fieldDraw, beforeExit, beforeReturn },
+        ),
+      )
+      .toEqual({
+        count: particleManifest.pointCount,
+        gather: 0,
+        restored: true,
+        additive: true,
+      });
+  });
+
+  for (const [width, height] of [
+    [360, 560],
+    [360, 640],
+    [1280, 800],
+  ]) {
+    test(`keeps the puzzle clear of shift text at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await setHardware(page);
+      await recordWebGL(page, { trackParticles: true });
+      await page.goto("/");
+      await expect(page.locator("canvas")).toHaveAttribute(
+        "data-scene-tier",
+        "3",
+      );
+      await gatherParticles(page);
+
+      const { section, text, puzzle } = await page.evaluate(() => {
+        const canvas = document.querySelector("canvas")!;
+        const viewport = canvas.getBoundingClientRect();
+        const { center, scale, pointSize } =
+          window.sceneTestWebGL.pointDraws.at(-1)!.particles!;
+        // The sampled icon coordinates are confined to [-1, 1]. Include the point sprite.
+        const x = viewport.left + ((1 + center[0]) * viewport.width) / 2;
+        const y = viewport.top + ((1 - center[1]) * viewport.height) / 2;
+        const rx = ((scale[0] + pointSize / canvas.width) * viewport.width) / 2;
+        const ry =
+          ((scale[1] + pointSize / canvas.height) * viewport.height) / 2;
+        return {
+          section: document
+            .getElementById("shift")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          text: document
+            .querySelector("[data-shift-content]")!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          puzzle: { left: x - rx, right: x + rx, top: y - ry, bottom: y + ry },
+        };
+      });
+      expect(puzzle.left).toBeGreaterThanOrEqual(section.left);
+      expect(puzzle.right).toBeLessThanOrEqual(section.right);
+      expect(puzzle.top).toBeGreaterThanOrEqual(section.top);
+      expect(puzzle.bottom).toBeLessThanOrEqual(section.bottom);
+      if (width < 768) {
+        expect(puzzle.top).toBeGreaterThanOrEqual(text.bottom + 24);
+        expect((puzzle.left + puzzle.right) / 2).toBeCloseTo(width / 2);
+      } else {
+        expect(puzzle.left).toBeGreaterThanOrEqual(text.right);
+        expect((puzzle.top + puzzle.bottom) / 2).toBeCloseTo(
+          (section.top + section.bottom) / 2,
+        );
+      }
+    });
+  }
 
   test("keeps lazy chunks and particles off the network at tier 0", async ({
     page,

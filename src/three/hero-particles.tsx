@@ -4,12 +4,12 @@ import {
   AdditiveBlending,
   BufferAttribute,
   Color,
+  NormalBlending,
   Vector2,
-  type Blending,
   type BufferGeometry,
-  type ColorRepresentation,
   type ShaderMaterial,
 } from "three";
+import { getPuzzlePlacement } from "./hero-particle-motion";
 import type { SceneMotion } from "./scene-motion";
 import {
   particleFragmentShader,
@@ -25,23 +25,26 @@ export function HeroParticles({
   motion,
   particleCount,
   tier,
-  blending = AdditiveBlending,
-  color = "#c6ff00",
 }: {
   iconPositions: readonly Float32Array[];
   motion: RefObject<SceneMotion | null>;
   particleCount: number;
   tier: SceneTier;
-  blending?: Blending;
-  color?: ColorRepresentation;
 }) {
   const geometry = useRef<BufferGeometry>(null!);
   const material = useRef<ShaderMaterial>(null!);
   const drawnTier = useRef<SceneTier | null>(null);
   const fromIcon = useRef(0);
+  const targetIcon = useRef(1);
+  const shiftLayout = useRef<{
+    top: number;
+    bottom: number;
+    puzzleY: number;
+  } | null>(null);
   const { width, height } = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
   const canvas = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
   const fieldCount = Math.ceil(particleCount * 0.1);
 
   const shapes = useMemo(
@@ -65,13 +68,18 @@ export function HeroParticles({
   }, [shapes]);
   const initialUniforms = useMemo(
     () => ({
-      uColor: { value: new Color() },
+      uDarkColor: { value: new Color("#c6ff00") },
+      uLightColor: { value: new Color("#527a00") },
+      uLightBoundary: { value: 0 },
       uCenter: { value: new Vector2() },
       uScale: { value: new Vector2() },
+      uPuzzleCenter: { value: new Vector2() },
+      uPuzzleScale: { value: new Vector2() },
       uPointSize: { value: 1 },
       uOpacity: { value: 0 },
       uMorph: { value: 0 },
       uScatter: { value: 0 },
+      uGather: { value: 0 },
       uDriftPhase: { value: 0 },
       uFieldCount: { value: 0 },
     }),
@@ -79,15 +87,12 @@ export function HeroParticles({
   );
 
   useLayoutEffect(() => {
-    material.current.uniforms.uColor.value.set(color);
-  }, [color]);
-
-  useLayoutEffect(() => {
     const particleGeometry = geometry.current;
     particleGeometry.setAttribute("position", shapes[0]);
     particleGeometry.setAttribute("aTarget", shapes[1]);
     particleGeometry.setAttribute("aSeed", seeds);
     fromIcon.current = 0;
+    targetIcon.current = 1;
     return () => {
       // Disposal releases attached attributes, including cached morph shapes.
       shapes.forEach((shape, index) => {
@@ -103,9 +108,21 @@ export function HeroParticles({
   useLayoutEffect(() => {
     const hero = document.getElementById("hero");
     const threat = document.getElementById("threat");
+    const shift = document.getElementById("shift");
+    const shiftContent = shift?.querySelector("[data-shift-content]");
     const content = hero?.querySelector("[data-hero-content]");
     const cta = content?.querySelector('a[href="#compare"]');
-    if (!hero || !threat || !content || !cta || !width || !height) return;
+    if (
+      !hero ||
+      !threat ||
+      !content ||
+      !cta ||
+      !shift ||
+      !shiftContent ||
+      !width ||
+      !height
+    )
+      return;
 
     const wrapper = canvas.closest<HTMLElement>("[data-hero-canvas]");
     const { uniforms } = material.current;
@@ -115,15 +132,15 @@ export function HeroParticles({
     const pointRadius = Math.ceil(pointSize / 2);
     const centerX = wide ? (width >= 1280 ? 0.83 : 0.8) : 0.5;
     const measure = () => {
+      const scrollY = window.scrollY;
       const heroBounds = hero.getBoundingClientRect();
       let radius = baseRadius;
       let centerY = height * (width >= 1280 ? 0.56 : 0.74);
       let opacity = 0.48;
       if (!wide) {
         // The fixed canvas starts at viewport y=0. Measure the hero at scroll y=0.
-        const top =
-          cta.getBoundingClientRect().bottom + window.scrollY + CTA_GAP;
-        const bottom = Math.min(height, heroBounds.bottom + window.scrollY);
+        const top = cta.getBoundingClientRect().bottom + scrollY + CTA_GAP;
+        const bottom = Math.min(height, heroBounds.bottom + scrollY);
         const maxRadius = (bottom - top) / 2 - pointRadius;
         const minRadius = Math.min(baseRadius, MIN_MOBILE_RADIUS);
         radius = Math.min(baseRadius, Math.max(minRadius, maxRadius));
@@ -135,37 +152,85 @@ export function HeroParticles({
       uniforms.uScale.value.set((2 * radius) / width, (2 * radius) / height);
       uniforms.uPointSize.value = pointSize * dpr;
       uniforms.uOpacity.value = opacity;
+
+      const shiftBounds = shift.getBoundingClientRect();
+      const textBounds = shiftContent.getBoundingClientRect();
+      const shiftTop = shiftBounds.top + scrollY;
+      const shiftBottom = shiftBounds.bottom + scrollY;
+      const puzzle = getPuzzlePlacement({
+        width,
+        shiftTop,
+        shiftBottom,
+        textRight: textBounds.right,
+        textBottom: textBounds.bottom + scrollY,
+        baseRadius,
+        pointRadius,
+      });
+      shiftLayout.current = {
+        top: shiftTop,
+        bottom: shiftBottom,
+        puzzleY: puzzle.y,
+      };
+      uniforms.uPuzzleCenter.value.x = (2 * puzzle.x) / width - 1;
+      uniforms.uPuzzleScale.value.set(
+        (2 * puzzle.radius) / width,
+        (2 * puzzle.radius) / height,
+      );
       if (wrapper) {
         wrapper.dataset.heroCloudTop = String(centerY - radius - pointRadius);
       }
+      invalidate();
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(hero);
     observer.observe(threat);
     observer.observe(content);
+    observer.observe(shift);
+    observer.observe(shiftContent);
     return () => {
       observer.disconnect();
       if (wrapper) delete wrapper.dataset.heroCloudTop;
     };
-  }, [canvas, dpr, height, width]);
+  }, [canvas, dpr, height, invalidate, width]);
 
   useFrame(() => {
-    if (!motion.current) return;
-    const { scatter, from, to, morph, drift } = motion.current.state;
-    const { uniforms } = material.current;
+    const layout = shiftLayout.current;
+    if (!motion.current || !layout) return;
+    const { scatter, gather, scrollY, from, to, morph, drift } =
+      motion.current.state;
+    const shader = material.current;
+    const { uniforms } = shader;
+    const shiftTop = layout.top - scrollY;
+    const shiftPassed = scrollY >= layout.bottom;
+    const lightVisible = shiftTop < height && !shiftPassed;
+    const blending = lightVisible ? NormalBlending : AdditiveBlending;
+    if (shader.blending !== blending) shader.blending = blending;
+    // gl_FragCoord counts framebuffer pixels from the bottom of the canvas.
+    uniforms.uLightBoundary.value = canvas.height - shiftTop * dpr;
+    uniforms.uPuzzleCenter.value.y =
+      1 - (2 * (layout.puzzleY - scrollY)) / height;
     uniforms.uScatter.value = scatter;
+    uniforms.uGather.value = gather;
     uniforms.uDriftPhase.value = drift;
     uniforms.uFieldCount.value = fieldCount;
-    const drawCount = scatter === 1 ? fieldCount : particleCount;
+    const drawCount = shiftPassed
+      ? 0
+      : scatter === 1 && gather === 0
+        ? fieldCount
+        : particleCount;
     if (geometry.current.drawRange.count !== drawCount) {
       geometry.current.setDrawRange(0, drawCount);
     }
     if (from !== fromIcon.current) {
-      // Two vertex inputs per draw. Three caches each shape's static GPU buffer.
       geometry.current.setAttribute("position", shapes[from]);
-      geometry.current.setAttribute("aTarget", shapes[to]);
       fromIcon.current = from;
+    }
+    // The icon target is unused once the particles start gathering.
+    const target = gather > 0 ? shapes.length - 1 : to;
+    if (target !== targetIcon.current) {
+      geometry.current.setAttribute("aTarget", shapes[target]);
+      targetIcon.current = target;
     }
     uniforms.uMorph.value = morph;
   });
@@ -191,7 +256,7 @@ export function HeroParticles({
         uniforms={initialUniforms}
         vertexShader={particleVertexShader}
         fragmentShader={particleFragmentShader}
-        blending={blending}
+        blending={AdditiveBlending}
         transparent
         depthWrite={false}
         toneMapped={false}

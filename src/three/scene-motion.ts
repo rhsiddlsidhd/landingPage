@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createFrameSampler } from "./frame-sampler";
 import {
   easeHeroMorph,
+  getGatherRange,
   getHeroMorphStep,
   HERO_ICON_COUNT,
   HERO_MORPH_SECONDS,
@@ -17,6 +18,7 @@ export function createSceneMotion({
   invalidate,
   hero,
   threat,
+  shift,
   onDecline,
   onFallback,
   tier,
@@ -24,11 +26,20 @@ export function createSceneMotion({
   invalidate: () => void;
   hero: HTMLElement;
   threat: HTMLElement | null;
+  shift: HTMLElement;
   onDecline: () => void;
   onFallback: () => void;
   tier: SceneTier;
 }) {
-  const state = { scatter: 0, from: 0, to: 1, morph: 0, drift: 0 };
+  const state = {
+    scatter: 0,
+    gather: 0,
+    scrollY: 0,
+    from: 0,
+    to: 1,
+    morph: 0,
+    drift: 0,
+  };
   const sampler = createFrameSampler();
   const cycle = gsap.timeline({ paused: true, repeat: -1 });
   let active = false;
@@ -73,6 +84,11 @@ export function createSceneMotion({
     if (active) invalidate();
   }
 
+  function sampleScroll() {
+    lastScrollUpdate = performance.now();
+    startSampling();
+  }
+
   for (let from = 0; from < HERO_ICON_COUNT; from++) {
     const { to, start } = getHeroMorphStep(from);
     const tween = { morph: 0 };
@@ -107,9 +123,10 @@ export function createSceneMotion({
   }
 
   function syncScroll(trigger: ScrollTrigger) {
+    state.scrollY = window.scrollY;
     state.scatter = trigger.progress;
     state.drift = trigger.progress * Math.PI * 2;
-    cycle.paused(state.scatter === 1 || window.scrollY >= heroHeight);
+    cycle.paused(state.scatter === 1 || state.scrollY >= heroHeight);
     if (morphing && !cycle.paused()) startSampling();
     render();
   }
@@ -123,8 +140,7 @@ export function createSceneMotion({
     scrub: true,
     onUpdate: (trigger) => {
       if (!active) return;
-      lastScrollUpdate = performance.now();
-      startSampling();
+      sampleScroll();
       syncScroll(trigger);
     },
     onRefresh: (trigger) => {
@@ -136,7 +152,48 @@ export function createSceneMotion({
   });
   scroll.disable(false);
 
-  const resize = new ResizeObserver(() => scroll.refresh());
+  let gatherRange = { start: 0, end: 1 };
+  let shiftBottom = 0;
+
+  function syncGather() {
+    state.scrollY = window.scrollY;
+    const { start, end } = gatherRange;
+    state.gather = Math.max(
+      0,
+      Math.min(1, (state.scrollY - start) / (end - start)),
+    );
+    render();
+  }
+
+  const gatherScroll = ScrollTrigger.create({
+    start: () => {
+      const bounds = shift.getBoundingClientRect();
+      const shiftTop = bounds.top + window.scrollY;
+      const viewportHeight = window.innerHeight;
+      shiftBottom = bounds.bottom + window.scrollY;
+      gatherRange = getGatherRange(scroll.end, shiftTop, viewportHeight);
+      return Math.floor(Math.min(scroll.end, shiftTop - viewportHeight));
+    },
+    // Keep rendering through the exit, including fractional section bounds.
+    end: () => Math.ceil(Math.max(gatherRange.end, shiftBottom)),
+    scrub: true,
+    onUpdate: () => {
+      if (!active) return;
+      sampleScroll();
+      syncGather();
+    },
+    onRefresh: (trigger) => {
+      if (!active) return;
+      trigger.update();
+      syncGather();
+    },
+  });
+  gatherScroll.disable(false);
+
+  const resize = new ResizeObserver(() => {
+    scroll.refresh();
+    gatherScroll.refresh();
+  });
   const content = hero.querySelector("[data-hero-content]");
 
   return {
@@ -146,12 +203,15 @@ export function createSceneMotion({
       active = next;
       if (active) {
         scroll.enable(false);
+        gatherScroll.enable(false);
         resize.observe(hero);
         if (threat) resize.observe(threat);
+        resize.observe(shift);
         if (content) resize.observe(content);
       } else {
         resize.disconnect();
         scroll.disable(false);
+        gatherScroll.disable(false);
         cycle.pause();
         lastScrollUpdate = -Infinity;
         stopSampling();
@@ -169,6 +229,7 @@ export function createSceneMotion({
       active = false;
       resize.disconnect();
       scroll.kill();
+      gatherScroll.kill();
       cycle.kill();
       stopSampling();
       document.documentElement.style.removeProperty("scroll-behavior");
