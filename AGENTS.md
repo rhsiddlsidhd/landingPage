@@ -22,7 +22,5 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 
 ## 규칙과 결정의 위치
 
-프로젝트 규칙, 아키텍처 결정(ADR), 성능 기준, 용어집, 리뷰 체크리스트는 저장소 밖의 로컬 메모리에 있다. 작업 전에 색인 `~/.claude/projects/C--dev-projects-landingPage/memory/MEMORY.md`를 읽고, 작업에 맞는 파일을 연다. 이 파일에 규칙을 다시 쓰지 않는다.
-
 - `planning/`은 별도 private 저장소이고 `.gitignore`로 제외한다. 그 내용을 이 저장소에 커밋하지 않는다.
 - 성능이 1순위다. PR은 번들 예산(`npm run budget`)과 모바일 Lighthouse CI(`npm run lhci`)를 통과해야 한다.
