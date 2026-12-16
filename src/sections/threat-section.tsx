@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/count-up";
 import { StatCard } from "@/components/ui/stat-card";
 import { threatStats } from "./section-stats";
 
@@ -25,6 +26,7 @@ export function ThreatSection() {
           그런데 숫자는 이쪽만 있는 게 아니야.
         </p>
       </div>
+      <CountUp scope="#threat" />
     </section>
   );
 }

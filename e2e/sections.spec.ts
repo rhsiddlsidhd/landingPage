@@ -8,8 +8,8 @@ const stats = [
     value: "약 4명 중 1명",
     source: "ILO Working Paper 140, p.43–44",
   },
-  { id: "A3", value: "51%", source: "제2025-2호" },
-  { id: "A4", value: "94%", source: "제2026-19호" },
+  { id: "A3", value: "51%", countTo: 51, source: "제2025-2호" },
+  { id: "A4", value: "94%", countTo: 94, source: "제2026-19호" },
   { id: "B1", value: "+7,800만", source: "Future of Jobs Report 2025, p.18" },
   {
     id: "B2",
@@ -19,19 +19,36 @@ const stats = [
   { id: "B5", value: "+24.7만", source: "제2026-25호" },
 ];
 
-test("serves the final values and sources in the landing HTML", async ({
+test("serves the final values, sources, and A3 chart in the landing HTML", async ({
   request,
 }) => {
   const response = await request.get("/");
   expect(response.ok()).toBe(true);
   // Exclude the serialized React payload so only the HTML counts.
-  const html = (await response.text()).replace(
-    /<script\b[^>]*>[\s\S]*?<\/script>/gi,
-    "",
-  );
-  for (const { value, source } of stats) {
-    expect(html).toContain(`>${value}<`);
+  const html = (await response.text())
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  for (const { value, countTo, source } of stats) {
+    if (countTo === undefined) {
+      expect(html).toContain(`>${value}<`);
+    } else {
+      expect(html).toMatch(
+        new RegExp(
+          `<span[^>]* data-count-to="${countTo}"[^>]*>${countTo}</span>%</p>`,
+        ),
+      );
+    }
     expect(html).toContain(source);
+  }
+
+  const segments = [
+    "AI가 일을 도와줄 여지가 큰 일자리 24%",
+    "도와줄 여지가 작은 일자리 27%",
+    "그 밖의 일자리 49%",
+  ];
+  expect(html).toContain(`role="img" aria-label="${segments.join(", ")}"`);
+  for (const segment of segments) {
+    expect(html).toContain(`>${segment}<`);
   }
 });
 
@@ -47,6 +64,58 @@ test("cites each stat and explains 업무 블록", async ({ page }) => {
     "Gmyrek 외(2025), ILO Working Paper 140, p.44",
   );
   await expect(page.locator("#concept")).toContainText("업무 블록");
+});
+
+test("keeps both final percentages visible with reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const samples = await page.locator("#threat").evaluate(async (section) => {
+    const a3 = section.querySelector('[data-stat-id="A3"] p');
+    const a4 = section.querySelector('[data-stat-id="A4"] p');
+    const values = new Set<string>();
+    const sample = () => values.add(`${a3?.textContent}|${a4?.textContent}`);
+
+    sample();
+    section.scrollIntoView();
+    const end = performance.now() + 1000;
+    do {
+      await new Promise<number>(requestAnimationFrame);
+      sample();
+    } while (performance.now() < end);
+
+    return [...values];
+  });
+  expect(samples).toEqual(["51%|94%"]);
+});
+
+test.describe("with motion enabled", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("counts up when A3 enters view without changing the card height", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const card = page.locator('#threat [data-stat-id="A3"]');
+    const number = card.locator("[data-count-to]");
+    await expect(number).toHaveText("0");
+    const initialHeight = await card.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+
+    await card.evaluate((element) =>
+      element.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    await expect(number).toHaveText("51", { timeout: 3000 });
+    const finalHeight = await card.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+    expect(finalHeight).toBe(initialHeight);
+  });
 });
 
 test.describe("without JavaScript", () => {

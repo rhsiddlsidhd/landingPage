@@ -11,8 +11,21 @@ export const threatStats = [
   {
     id: "A3",
     value: "51%",
+    countTo: 51,
+    suffix: "%",
     description:
       "국내 일자리의 51%가 AI 도입에 큰 영향을 받아요. AI가 일을 도와줄 여지가 큰 일자리 24%와, 그 여지가 작은 일자리 27%를 합친 숫자예요.",
+    bar: {
+      segments: [
+        {
+          label: "AI가 일을 도와줄 여지가 큰 일자리",
+          value: 24,
+          pattern: "solid",
+        },
+        { label: "도와줄 여지가 작은 일자리", value: 27, pattern: "stripes" },
+        { label: "그 밖의 일자리", value: 49, pattern: "none" },
+      ],
+    },
     caveat: "두 그룹은 결과가 달라요. 51%가 모두 줄어든다는 뜻은 아니에요.",
     source:
       "오삼일 외, 「AI와 한국경제」, 한국은행 BOK 이슈노트 제2025-2호(2025), p.6",
@@ -20,6 +33,8 @@ export const threatStats = [
   {
     id: "A4",
     value: "94%",
+    countTo: 94,
+    suffix: "%",
     description:
       "2022년 6월부터 2026년 6월까지 청년(15~29세) 일자리가 28.5만 개 줄었어요. 그중 26.8만 개가 AI 노출이 큰 업종에서 줄었어요.",
     caveat:
