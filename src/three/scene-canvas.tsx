@@ -13,7 +13,20 @@ type SceneCanvasProps = {
 
 async function createRenderer(defaults: WebGLRendererParameters) {
   const renderer = new WebGLRenderer({ ...defaults, antialias: false });
-  renderer.debug.onShaderError = sceneStore.fallback;
+  renderer.debug.onShaderError = (
+    gl,
+    program,
+    vertexShader,
+    fragmentShader,
+  ) => {
+    console.error(
+      "Scene shader error",
+      gl.getProgramInfoLog(program),
+      gl.getShaderInfoLog(vertexShader),
+      gl.getShaderInfoLog(fragmentShader),
+    );
+    sceneStore.fallback();
+  };
   // R3F mounts synchronously for a synchronous factory. It owns and releases
   // the renderer even if the root unmounts while this promise is pending.
   await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
@@ -74,7 +87,8 @@ function SceneParticles({
         });
         motion.current.setActive(sceneVisible);
         onReady(true);
-      } catch {
+      } catch (error) {
+        console.error("Scene motion setup failed", error);
         sceneStore.fallback();
       }
     }, 0);

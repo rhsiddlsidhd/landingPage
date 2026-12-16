@@ -1,5 +1,7 @@
+const initialSizeTolerance = 0.05;
+
 // ResizeObserver reports the initial size even if nothing changed. Compare
-// that delivery with the synchronous layout, including fractional CSS pixels.
+// with the synchronous layout, allowing for rounding at fractional DPRs.
 export function observeSceneResize(
   onResize: () => void,
   ...elements: (Element | null)[]
@@ -14,8 +16,10 @@ export function observeSceneResize(
       if (
         !before ||
         !size ||
-        before.width !== size.inlineSize ||
-        before.height !== size.blockSize
+        size.inlineSize < before.width - initialSizeTolerance ||
+        size.inlineSize > before.width + initialSizeTolerance ||
+        size.blockSize < before.height - initialSizeTolerance ||
+        size.blockSize > before.height + initialSizeTolerance
       ) {
         changed = true;
       }

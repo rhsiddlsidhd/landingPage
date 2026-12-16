@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { observeSceneResize } from "./scene-resize.ts";
 
 function section() {
@@ -15,7 +15,7 @@ function entry(target: Element, height = 640.5) {
   return { target, borderBoxSize } as ResizeObserverEntry;
 }
 
-test("ignores only unchanged initial sizes, even across separate deliveries", (t) => {
+function stubResizeObserver(t: TestContext) {
   const original = globalThis.ResizeObserver;
   t.after(() => {
     globalThis.ResizeObserver = original;
@@ -29,7 +29,12 @@ test("ignores only unchanged initial sizes, even across separate deliveries", (t
     unobserve() {}
     disconnect() {}
   };
+  return (entries: ResizeObserverEntry[], observer: ResizeObserver) =>
+    deliver!(entries, observer);
+}
 
+test("ignores only unchanged initial sizes, even across separate deliveries", (t) => {
+  const deliver = stubResizeObserver(t);
   const hero = section();
   const shift = section();
   const content = section();
@@ -41,14 +46,37 @@ test("ignores only unchanged initial sizes, even across separate deliveries", (t
     shift,
     content,
   );
-  deliver!([entry(hero)], observer);
+  deliver([entry(hero)], observer);
   assert.equal(refreshes, 0);
 
   // A font loaded before the first notification for these two sections.
-  deliver!([entry(shift, 641), entry(content, 651)], observer);
+  deliver([entry(shift, 641), entry(content, 651)], observer);
   assert.equal(refreshes, 1);
 
   // Returning to the original dimensions is also a real resize.
-  deliver!([entry(shift), entry(content)], observer);
+  deliver([entry(shift), entry(content)], observer);
   assert.equal(refreshes, 2);
+});
+
+test("ignores rounding noise only on the first delivery", (t) => {
+  const deliver = stubResizeObserver(t);
+  const hero = section();
+  let refreshes = 0;
+  const observer = observeSceneResize(() => refreshes++, hero);
+
+  deliver([entry(hero, 640.5001)], observer);
+  assert.equal(refreshes, 0);
+
+  deliver([entry(hero, 640.5001)], observer);
+  assert.equal(refreshes, 1);
+});
+
+test("refreshes for a half-pixel change on the first delivery", (t) => {
+  const deliver = stubResizeObserver(t);
+  const hero = section();
+  let refreshes = 0;
+  const observer = observeSceneResize(() => refreshes++, hero);
+
+  deliver([entry(hero, 641)], observer);
+  assert.equal(refreshes, 1);
 });
