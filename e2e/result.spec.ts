@@ -68,7 +68,7 @@ test("renders three job cards without horizontal overflow at 360px", async ({
   expect(scrollWidth).toBeLessThanOrEqual(360);
 });
 
-// All 50 jobs in jobs-index.json have distinct ISCO-08 codes, so no real result URL exercises the same-ISCO note.
+// Only webtoon-artist and visual-artist share an ISCO-08 code (2651) among the 64 jobs; same-isco-pairs.test.ts covers the note logic.
 
 for (const { name, share, copyFails, status, calls } of [
   {

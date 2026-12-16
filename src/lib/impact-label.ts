@@ -13,7 +13,7 @@ export const IMPACT_LABELS = [
   "영향도 매우 높음",
 ] as const;
 
-export type ImpactLabel = (typeof IMPACT_LABELS)[number];
+type ImpactLabel = (typeof IMPACT_LABELS)[number];
 
 export function formatImpact(v: number): string {
   return (Math.floor(v * 100 + 1e-9) / 100).toFixed(2);

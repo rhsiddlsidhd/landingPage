@@ -8,7 +8,7 @@ import { isSlug } from "../src/lib/pair.ts";
 const repositoryData = new URL("../data/", import.meta.url);
 const defaultOutput = fileURLToPath(new URL("../src/data/", import.meta.url));
 
-export interface MappedJob {
+interface MappedJob {
   slug: string;
   name: string;
   aliases: string[];
@@ -19,7 +19,7 @@ export interface MappedJob {
 
 export type JobIdentity = Omit<MappedJob, "popularRank">;
 
-export interface RawTask {
+interface RawTask {
   isco08: string;
   taskId: string;
   text: string;
@@ -27,7 +27,7 @@ export interface RawTask {
   summaryImpact: number;
 }
 
-export interface Translation {
+interface Translation {
   id: string;
   isco08: string;
   text: string;

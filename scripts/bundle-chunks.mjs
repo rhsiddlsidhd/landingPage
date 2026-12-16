@@ -37,7 +37,7 @@ export function chunkNames(paths) {
   return names;
 }
 
-export function referencedChunks(source) {
+function referencedChunks(source) {
   return chunkNames(
     Array.from(
       source.matchAll(/(["'])([^"'\\\s]*static\/chunks\/[^"'\\]+)\1/g),
