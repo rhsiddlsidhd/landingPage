@@ -67,8 +67,8 @@ function SceneObjects({
     const threat = document.getElementById("threat");
     const shift = document.getElementById("shift");
     const concept = document.getElementById("concept");
-    if (!hero || !shift || !concept) return sceneStore.fallback();
     if (sceneStore.getSnapshot().tier === 0) return;
+    if (!hero || !shift || !concept) return sceneStore.fallback();
 
     // Submit the shaders now. Let the driver link while the next task
     // measures scroll ranges, before the first draw queries the program.
