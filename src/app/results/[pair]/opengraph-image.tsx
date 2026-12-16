@@ -11,8 +11,8 @@ import {
   SUMMARY_BASIS_NOTE,
 } from "@/lib/impact-label";
 import { getJobDetail } from "@/lib/job-data";
-import { formatPairTitle } from "@/lib/pair-title";
-import { parsePair } from "@/lib/pair";
+import { formatResultTitle } from "@/lib/pair-title";
+import { parseSelection } from "@/lib/pair";
 import { getPopularResults } from "@/lib/popular-results";
 import type { Slug } from "@/lib/types";
 
@@ -25,26 +25,26 @@ export function generateStaticParams() {
 
 const knownSlugs = new Set(jobsIndex.map(({ slug }) => slug));
 
-export default async function PairImage({
+export default async function ResultImage({
   params,
 }: {
   params: Promise<{ pair: string }>;
 }) {
   const { pair: raw } = await params;
-  const pair = parsePair(raw, knownSlugs);
-  if (!pair.ok || !pair.isCanonical) notFound();
+  const selection = parseSelection(raw, knownSlugs);
+  if (!selection.ok || !selection.isCanonical) notFound();
 
-  const bytes = await renderPairPng(pair.slugs);
+  const bytes = await renderResultPng(selection.slugs);
   return new Response(bytes, { headers: { "content-type": contentType } });
 }
 
-async function renderPairPng(slugs: readonly Slug[]) {
+async function renderResultPng(slugs: readonly Slug[]) {
   "use cache";
   cacheLife("max");
 
   const jobs = await Promise.all(slugs.map(getJobDetail));
   const threeJobs = jobs.length === 3;
-  const title = formatPairTitle(jobs.map(({ name }) => name));
+  const title = formatResultTitle(jobs.map(({ name }) => name));
 
   const image = new ImageResponse(
     <OgFrame sourcePrefix={`${SUMMARY_BASIS_NOTE} · `}>

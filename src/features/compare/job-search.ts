@@ -42,10 +42,6 @@ export function searchJobs(
   }
 
   return matches
-    .sort(
-      (a, b) =>
-        a.rank - b.rank ||
-        (a.job.popularRank ?? Infinity) - (b.job.popularRank ?? Infinity),
-    )
+    .sort((a, b) => a.rank - b.rank || a.job.popularRank - b.job.popularRank)
     .map(({ job }) => job);
 }

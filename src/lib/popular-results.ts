@@ -1,22 +1,20 @@
 import jobsIndex from "../data/jobs-index.json" with { type: "json" };
-import { canonicalPair, isSlug } from "./pair.ts";
+import { canonicalSelection, isSlug } from "./pair.ts";
 
 const POPULAR_JOB_COUNT = 10;
 
 export function getPopularResults() {
-  const rankedJobs: readonly { slug: string; popularRank?: number }[] =
-    jobsIndex;
-  const popularJobs = rankedJobs
+  const popularJobs = jobsIndex
     .flatMap(({ slug, popularRank }) =>
-      popularRank !== undefined && isSlug(slug) ? [{ slug, popularRank }] : [],
+      isSlug(slug) ? [{ slug, popularRank }] : [],
     )
     .sort((a, b) => a.popularRank - b.popularRank)
     .slice(0, POPULAR_JOB_COUNT);
 
   return popularJobs.flatMap(({ slug }, index) => [
-    { pair: slug },
+    { pair: canonicalSelection([slug]) },
     ...popularJobs.slice(index + 1).map((other) => ({
-      pair: canonicalPair([slug, other.slug]),
+      pair: canonicalSelection([slug, other.slug]),
     })),
   ]);
 }

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  canonicalPair,
+  canonicalSelection,
   isSlug,
   jobsPath,
-  parsePair,
+  parseSelection,
   resultsPath,
 } from "./pair.ts";
 
@@ -17,39 +17,44 @@ for (const slugs of [
   ["developer", "nurse", "web-designer"],
 ]) {
   const raw = slugs.join("-vs-");
-  test(`parsePair accepts ${slugs.length} known slugs in canonical order`, () => {
-    assert.deepEqual(parsePair(raw, known), {
+  test(`parseSelection accepts ${slugs.length} known slugs in canonical order`, () => {
+    const selection = parseSelection(raw, known);
+    assert.ok(selection.ok);
+    assert.deepEqual(selection, {
       ok: true,
       slugs,
       canonical: raw,
       isCanonical: true,
     });
     const query = slugs.join(",");
-    assert.deepEqual(parsePair(query, known, "query"), parsePair(raw, known));
-    assert.equal(jobsPath(raw), `/jobs?j=${query}`);
-    assert.equal(resultsPath(raw), `/results/${raw}`);
+    assert.deepEqual(parseSelection(query, known, "query"), selection);
+    assert.equal(jobsPath(selection.canonical), `/jobs?j=${query}`);
+    assert.equal(resultsPath(selection.canonical), `/results/${raw}`);
   });
 }
 
-test("parsePair returns the canonical internal segment for either format", () => {
-  assert.deepEqual(parsePair(" nurse, developer ", known, "query"), {
+test("parseSelection returns the canonical internal segment for either format", () => {
+  assert.deepEqual(parseSelection(" nurse, developer ", known, "query"), {
     ok: true,
     slugs: ["nurse", "developer"],
     canonical: "developer-vs-nurse",
     isCanonical: false,
   });
-  assert.deepEqual(parsePair("nurse-vs-developer", known), {
+  assert.deepEqual(parseSelection("nurse-vs-developer", known), {
     ok: true,
     slugs: ["nurse", "developer"],
     canonical: "developer-vs-nurse",
     isCanonical: false,
   });
-  assert.deepEqual(parsePair("nurse-vs-developer-vs-web-designer", known), {
-    ok: true,
-    slugs: ["nurse", "developer", "web-designer"],
-    canonical: "developer-vs-nurse-vs-web-designer",
-    isCanonical: false,
-  });
+  assert.deepEqual(
+    parseSelection("nurse-vs-developer-vs-web-designer", known),
+    {
+      ok: true,
+      slugs: ["nurse", "developer", "web-designer"],
+      canonical: "developer-vs-nurse-vs-web-designer",
+      isCanonical: false,
+    },
+  );
 });
 
 for (const [raw, reason] of [
@@ -71,8 +76,8 @@ for (const [raw, reason] of [
   ["vs-vs-nurse", "malformed"],
   ["developer-vs-nurse-vs-writer-vs-Bad", "malformed"],
 ]) {
-  test(`parsePair rejects ${JSON.stringify(raw)} as ${reason}`, () => {
-    assert.deepEqual(parsePair(raw, known), { ok: false, reason });
+  test(`parseSelection rejects ${JSON.stringify(raw)} as ${reason}`, () => {
+    assert.deepEqual(parseSelection(raw, known), { ok: false, reason });
   });
 }
 
@@ -85,7 +90,10 @@ for (const [raw, reason] of [
   ["missing", "unknown-slug"],
 ]) {
   test(`rejects query ${JSON.stringify(raw)} as ${reason}`, () => {
-    assert.deepEqual(parsePair(raw, known, "query"), { ok: false, reason });
+    assert.deepEqual(parseSelection(raw, known, "query"), {
+      ok: false,
+      reason,
+    });
   });
 }
 
@@ -98,8 +106,8 @@ test("isSlug reserves only whole vs tokens", () => {
   }
 });
 
-test("canonicalPair sorts by code unit without changing the input", () => {
+test("canonicalSelection sorts by code unit without changing the input", () => {
   const slugs = ["job-2", "job-10", "2d-artist"].filter(isSlug);
-  assert.equal(canonicalPair(slugs), "2d-artist-vs-job-10-vs-job-2");
+  assert.equal(canonicalSelection(slugs), "2d-artist-vs-job-10-vs-job-2");
   assert.deepEqual(slugs, ["job-2", "job-10", "2d-artist"]);
 });

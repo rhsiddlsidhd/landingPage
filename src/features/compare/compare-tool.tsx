@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { canonicalPair, isSlug, jobsPath } from "@/lib/pair";
+import { canonicalSelection, isSlug, jobsPath } from "@/lib/pair";
 import type { JobIndexEntry } from "@/lib/types";
 import { searchJobs } from "./job-search";
 
@@ -344,7 +344,7 @@ export default function CompareTool() {
           disabled={!canCompare}
           aria-describedby={!canCompare ? `${id}-selection-status` : undefined}
           onClick={() =>
-            router.push(jobsPath(canonicalPair([...selectedSlugs])))
+            router.push(jobsPath(canonicalSelection([...selectedSlugs])))
           }
           className={`mt-2 w-full sm:w-auto ${actionButton}`}
         >

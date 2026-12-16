@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decidePairRoute } from "./pair-route.ts";
+import { decideResultRoute } from "./pair-route.ts";
 
 const known = new Set(["doctor", "nurse", "software-developer", "hairdresser"]);
 
 function decide(path: string) {
-  return decidePairRoute(new URL(path, "https://example.com"), known);
+  return decideResultRoute(new URL(path, "https://example.com"), known);
 }
 
 for (const path of [

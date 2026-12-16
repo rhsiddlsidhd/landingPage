@@ -4,7 +4,8 @@ import { OG_COLORS, OG_SIZE, OgFrame } from "@/components/og/og-frame";
 import jobsIndex from "@/data/jobs-index.json";
 import { HERO_QUESTION } from "@/lib/hero-question";
 
-// The landing image uses the hero question as alt text. Title formatting is pair-only.
+// The landing image uses the hero question as alt text.
+// Among OG images, only result images use formatResultTitle.
 export const alt = HERO_QUESTION.join(" ");
 export const size = OG_SIZE;
 export const contentType = "image/png";
