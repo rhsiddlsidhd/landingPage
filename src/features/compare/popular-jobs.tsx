@@ -1,30 +1,37 @@
-import type { RefObject } from "react";
+import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { JobIndexEntry } from "@/lib/types";
+import {
+  getSelectedSlugs,
+  isAtLimit,
+  toggleJob,
+  type CompareState,
+} from "./compare-state";
 import { actionButton, focusOutline } from "./compare-styles";
 
 interface PopularJobsProps {
   id: string;
   labelRef: RefObject<HTMLParagraphElement | null>;
-  indexError: boolean;
-  indexReady: boolean;
-  popularJobs: readonly JobIndexEntry[];
-  selectedSlugs: ReadonlySet<string>;
-  atLimit: boolean;
-  onRetry: () => void;
-  onToggle: (job: JobIndexEntry) => void;
+  state: CompareState;
+  setState: Dispatch<SetStateAction<CompareState>>;
+  index: readonly JobIndexEntry[] | "error" | null;
+  retry: () => void;
 }
 
 export function PopularJobs({
   id,
   labelRef,
-  indexError,
-  indexReady,
-  popularJobs,
-  selectedSlugs,
-  atLimit,
-  onRetry,
-  onToggle,
+  state,
+  setState,
+  index,
+  retry,
 }: PopularJobsProps) {
+  const indexError = index === "error";
+  const indexReady = Array.isArray(index);
+  // The generated index is already sorted by popularRank.
+  const popularJobs = indexReady ? index.slice(0, 6) : [];
+  const selectedSlugs = getSelectedSlugs(state);
+  const atLimit = isAtLimit(state);
+
   return (
     <div>
       <p
@@ -37,7 +44,14 @@ export function PopularJobs({
       </p>
       <div className="min-h-37 sm:min-h-24">
         {indexError && (
-          <button type="button" className={actionButton} onClick={onRetry}>
+          <button
+            type="button"
+            className={actionButton}
+            onClick={() => {
+              labelRef.current?.focus();
+              retry();
+            }}
+          >
             다시 시도
           </button>
         )}
@@ -58,7 +72,7 @@ export function PopularJobs({
                     aria-disabled={unavailable}
                     onClick={(event) => {
                       event.currentTarget.focus();
-                      onToggle(job);
+                      setState((s) => toggleJob(s, job));
                     }}
                     className={`min-h-11 w-full min-w-11 rounded-md border border-dark-secondary px-2 leading-5 break-keep hover:bg-lime/10 active:bg-lime/20 aria-disabled:opacity-50 aria-pressed:border-lime aria-pressed:bg-lime/20 ${focusOutline}`}
                   >

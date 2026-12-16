@@ -1,22 +1,24 @@
+import { useRouter } from "next/navigation";
+import { canonicalSelection, jobsPath } from "@/lib/pair";
+import {
+  getSelectedSlugs,
+  isAtLimit,
+  type CompareState,
+} from "./compare-state";
 import { actionButton } from "./compare-styles";
 
 interface CompareSubmitProps {
   id: string;
-  selectionAnnouncement: string;
-  atLimit: boolean;
-  canCompare: boolean;
-  selectedCount: number;
-  onSubmit: () => void;
+  state: CompareState;
 }
 
-export function CompareSubmit({
-  id,
-  selectionAnnouncement,
-  atLimit,
-  canCompare,
-  selectedCount,
-  onSubmit,
-}: CompareSubmitProps) {
+export function CompareSubmit({ id, state }: CompareSubmitProps) {
+  const router = useRouter();
+  const { selected, selectionAnnouncement } = state;
+  const selectedCount = selected.length;
+  const canCompare = selectedCount >= 1;
+  const atLimit = isAtLimit(state);
+
   return (
     <div>
       <p role="status" className="sr-only">
@@ -37,7 +39,11 @@ export function CompareSubmit({
         type="button"
         disabled={!canCompare}
         aria-describedby={!canCompare ? `${id}-selection-status` : undefined}
-        onClick={onSubmit}
+        onClick={() =>
+          router.push(
+            jobsPath(canonicalSelection([...getSelectedSlugs(state)])),
+          )
+        }
         className={`mt-2 w-full sm:w-auto ${actionButton}`}
       >
         {selectedCount === 1 ? "결과 보기" : "비교하기"}

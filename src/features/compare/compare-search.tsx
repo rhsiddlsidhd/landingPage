@@ -1,50 +1,60 @@
-import type { Dispatch, KeyboardEvent, RefObject, SetStateAction } from "react";
+import { useEffect, useRef } from "react";
+import type { Dispatch, KeyboardEvent, SetStateAction } from "react";
 import type { JobIndexEntry } from "@/lib/types";
 import {
   clearActive,
   closeList,
   escapeList,
+  getSelectedSlugs,
+  isAtLimit,
   moveActive,
   openList,
+  toggleJob,
   typeQuery,
   type CompareState,
 } from "./compare-state";
 import { focusOutline } from "./compare-styles";
+import { searchJobs } from "./job-search";
 
 interface CompareSearchProps {
   id: string;
-  inputRef: RefObject<HTMLInputElement | null>;
-  index: readonly JobIndexEntry[] | "error" | null;
-  indexReady: boolean;
-  atLimit: boolean;
-  query: string;
-  candidates: readonly JobIndexEntry[];
-  expanded: boolean;
-  activeJob: JobIndexEntry | undefined;
-  activeId: string | undefined;
-  noResults: boolean;
+  state: CompareState;
   setState: Dispatch<SetStateAction<CompareState>>;
-  onToggle: (job: JobIndexEntry) => void;
+  index: readonly JobIndexEntry[] | "error" | null;
 }
 
 export function CompareSearch({
   id,
-  inputRef,
-  index,
-  indexReady,
-  atLimit,
-  query,
-  candidates,
-  expanded,
-  activeJob,
-  activeId,
-  noResults,
+  state,
   setState,
-  onToggle,
+  index,
 }: CompareSearchProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { query, open, activeIndex } = state;
+  const atLimit = isAtLimit(state);
+  const indexReady = Array.isArray(index);
+  const candidates =
+    indexReady && !atLimit
+      ? searchJobs(index, query, getSelectedSlugs(state))
+      : [];
+  const expanded = open && candidates.length > 0;
+  const activeJob =
+    expanded && activeIndex !== null ? candidates[activeIndex] : undefined;
+  const activeId = activeJob ? `${id}-${activeJob.slug}` : undefined;
+  const noResults =
+    indexReady &&
+    !atLimit &&
+    query.trim().length > 0 &&
+    candidates.length === 0;
+
+  useEffect(() => {
+    if (activeId)
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
+
   function selectOption(job: JobIndexEntry) {
     inputRef.current?.focus();
-    onToggle(job);
+    setState((s) => toggleJob(s, job));
   }
 
   function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {

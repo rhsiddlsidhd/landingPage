@@ -18,12 +18,20 @@ export const initialCompareState: CompareState = {
   activeIndex: null,
 };
 
+export function isAtLimit(state: CompareState): boolean {
+  return state.selected.length === MAX_SELECTED_JOBS;
+}
+
+export function getSelectedSlugs(state: CompareState) {
+  return new Set(state.selected.map((job) => job.slug));
+}
+
 export function toggleJob(
   state: CompareState,
   job: JobIndexEntry,
 ): CompareState {
   const removing = state.selected.some(({ slug }) => slug === job.slug);
-  if (!removing && state.selected.length === MAX_SELECTED_JOBS) return state;
+  if (!removing && isAtLimit(state)) return state;
 
   const next = removing
     ? state.selected.filter(({ slug }) => slug !== job.slug)
