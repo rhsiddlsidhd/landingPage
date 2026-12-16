@@ -9,7 +9,27 @@ const knownSlugs = new Set(jobs.map(({ slug }) => slug));
 // Never create a route at this path.
 const PAIR_NOT_FOUND_PATH = "/pair-not-found";
 
+// SPIKE (#query-url): serve /jobs?j=a,b from the prerendered /vs/a-vs-b.
+function jobsQuery(request: NextRequest) {
+  const j = request.nextUrl.searchParams.get("j") ?? "";
+  const raw = j.split(",").join("-vs-");
+  const decision = decidePairRoute(`/vs/${raw}`, knownSlugs);
+  if (decision.kind === "not-found") {
+    return NextResponse.rewrite(new URL(PAIR_NOT_FOUND_PATH, request.url));
+  }
+  if (decision.kind === "redirect") {
+    const target = request.nextUrl.clone();
+    target.search = `?j=${decision.location.slice(4).split("-vs-").join(",")}`;
+    return NextResponse.redirect(target, 308);
+  }
+  const target = request.nextUrl.clone();
+  target.pathname = `/vs/${raw}`;
+  target.search = "";
+  return NextResponse.rewrite(target);
+}
+
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/jobs") return jobsQuery(request);
   const decision = decidePairRoute(request.nextUrl.pathname, knownSlugs);
 
   if (decision.kind === "not-found") {
@@ -31,4 +51,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: "/vs/:path*" };
+export const config = { matcher: ["/vs/:path*", "/jobs"] };
