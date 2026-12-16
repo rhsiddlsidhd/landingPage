@@ -8,6 +8,7 @@ import {
   HERO_ICON_COUNT,
   HERO_MORPH_SECONDS,
 } from "./hero-particle-motion";
+import { observeSceneResize } from "./scene-resize";
 import { getBlockPlacement, getSplitRange } from "./task-block-layout";
 import type { SceneTier } from "./tier-config";
 
@@ -34,6 +35,9 @@ export function createSceneMotion({
   onFallback: () => void;
   tier: SceneTier;
 }) {
+  const conceptContent = concept.querySelector("[data-concept-content]");
+  if (!conceptContent) throw new Error("Missing concept content");
+
   const state = {
     scatter: 0,
     gather: 0,
@@ -48,7 +52,8 @@ export function createSceneMotion({
   };
   const sampler = createFrameSampler();
   const cycle = gsap.timeline({ paused: true, repeat: -1 });
-  let active = false;
+  // Non-timeline triggers refresh synchronously in create(), including onRefresh.
+  let active = true;
   let disposed = false;
   let morphing = false;
   let sampling = false;
@@ -139,7 +144,7 @@ export function createSceneMotion({
       render();
     }
 
-    const trigger = ScrollTrigger.create({
+    return ScrollTrigger.create({
       start,
       end,
       scrub: true,
@@ -155,8 +160,6 @@ export function createSceneMotion({
         update(trigger);
       },
     });
-    trigger.disable(false);
-    return trigger;
   }
 
   const scatter = trackScroll(
@@ -196,7 +199,6 @@ export function createSceneMotion({
     },
   );
 
-  const conceptContent = concept.querySelector("[data-concept-content]")!;
   let splitRange = { start: 0, end: 1 };
   let entry = 0;
   let exit = 0;
@@ -236,11 +238,23 @@ export function createSceneMotion({
 
   // Gather depends on the refreshed scatter end.
   const triggers = [scatter, gather, split];
-  const resize = new ResizeObserver(() => {
-    if (active) triggers.forEach((trigger) => trigger.refresh());
-  });
   const content = hero.querySelector("[data-hero-content]");
   const shiftContent = shift.querySelector("[data-shift-content]");
+  function observe() {
+    return observeSceneResize(
+      () => {
+        if (active) triggers.forEach((trigger) => trigger.refresh());
+      },
+      hero,
+      threat,
+      shift,
+      shiftContent,
+      concept,
+      conceptContent,
+      content,
+    );
+  }
+  let resize = observe();
 
   return {
     state,
@@ -249,13 +263,7 @@ export function createSceneMotion({
       active = next;
       if (active) {
         triggers.forEach((trigger) => trigger.enable(false));
-        resize.observe(hero);
-        if (threat) resize.observe(threat);
-        resize.observe(shift);
-        if (shiftContent) resize.observe(shiftContent);
-        resize.observe(concept);
-        resize.observe(conceptContent);
-        if (content) resize.observe(content);
+        resize = observe();
       } else {
         resize.disconnect();
         triggers.forEach((trigger) => trigger.disable(false));
@@ -268,6 +276,7 @@ export function createSceneMotion({
       if (disposed || next === tier) return;
       tier = next;
       sampler.reset();
+      render();
     },
     dispose() {
       if (disposed) return;
