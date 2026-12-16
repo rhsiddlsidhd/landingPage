@@ -4,23 +4,23 @@ import jobsIndex from "../data/jobs-index.json" with { type: "json" };
 import { parsePair } from "./pair.ts";
 import { getPopularResults } from "./popular-results.ts";
 
-test("the six most popular jobs produce six singles and 15 distinct canonical pairs", () => {
+test("the ten most popular jobs produce ten singles and 45 distinct canonical pairs", () => {
   const rankedJobs: readonly { slug: string; popularRank?: number }[] =
     jobsIndex;
   const popularSlugs = new Set(
     rankedJobs
-      .filter(({ popularRank }) => popularRank != null && popularRank <= 6)
+      .filter(({ popularRank }) => popularRank != null && popularRank <= 10)
       .map(({ slug }) => slug),
   );
   const results = getPopularResults().map(({ pair }) => pair);
 
-  assert.equal(popularSlugs.size, 6);
-  assert.equal(results.length, 21);
-  assert.equal(new Set(results).size, 21);
+  assert.equal(popularSlugs.size, 10);
+  assert.equal(results.length, 55);
+  assert.equal(new Set(results).size, 55);
   const singles = results.filter((pair) => popularSlugs.has(pair));
   assert.deepEqual(new Set(singles), popularSlugs);
   const pairs = results.filter((pair) => !popularSlugs.has(pair));
-  assert.equal(pairs.length, 15);
+  assert.equal(pairs.length, 45);
   for (const pair of pairs) {
     const parsed = parsePair(pair, popularSlugs);
     assert.ok(

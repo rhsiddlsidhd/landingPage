@@ -1,7 +1,7 @@
 import jobsIndex from "../data/jobs-index.json" with { type: "json" };
 import { canonicalPair, isSlug } from "./pair.ts";
 
-const POPULAR_JOB_COUNT = 6;
+const POPULAR_JOB_COUNT = 10;
 
 export function getPopularResults() {
   const rankedJobs: readonly { slug: string; popularRank?: number }[] =
