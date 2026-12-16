@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { serverHtml } from "./server-html.ts";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -18,13 +19,7 @@ const sourceUrls = [
 test("serves the citations, disclaimer and methodology in the landing HTML", async ({
   request,
 }) => {
-  const response = await request.get("/");
-  expect(response.ok()).toBe(true);
-  // Exclude the serialized React payload so only the HTML counts.
-  const html = (await response.text()).replace(
-    /<script\b[^>]*>[\s\S]*?<\/script>/gi,
-    "",
-  );
+  const html = await serverHtml(request, "/");
 
   for (const text of [
     "Gmyrek",

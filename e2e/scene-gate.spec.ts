@@ -24,6 +24,7 @@ type PointDraw = {
   blend: number[];
   pixels?: Uint8Array;
   particles?: {
+    morph: number;
     scatter: number;
     gather: number;
     lightBoundary: number;
@@ -40,8 +41,9 @@ declare global {
     sceneTestWebGL: {
       contexts: Set<WebGL>;
       peakLive: number;
-      calls: number;
+      rendererContextFailed: boolean;
       draws: number;
+      lastDrawAt: number;
       blockDraws: BlockDraw[];
       pointDraws: PointDraw[];
     };
@@ -57,6 +59,17 @@ const heroFallback = (page: Page) =>
 const shiftFallback = (page: Page) =>
   page.locator("#shift [data-scene-stage] img");
 const chunkPath = /^\/_next\/static\/chunks\/.*\.js$/;
+// Expected tier-3 draw counts for the icon and the scattered field.
+const TIER_3_PARTICLE_COUNT = 3_400;
+const TIER_3_FIELD_COUNT = 340;
+const REST_WINDOW_MS = 1_500;
+const DRAW_SETTLE_MS = 300;
+// The scene must stop drawing this soon after the motion that triggered it.
+const REST_SETTLE_TIMEOUT_MS = 3_000;
+// hero-particle-motion.ts holds each icon for 1.8s and morphs for 0.9s.
+const HERO_HOLD_MS = 1_800;
+const HERO_MORPH_MS = 900;
+const HERO_HOLD_TOLERANCE_MS = 250;
 
 async function startScene(page: Page) {
   // Allow hydration to install the listeners before sending a single event.
@@ -66,6 +79,22 @@ async function startScene(page: Page) {
     window.dispatchEvent(new Event("pointerdown"));
     return start;
   });
+}
+
+async function tryStartingBlockedScene(page: Page) {
+  await startScene(page);
+  // Cover both start paths: the interaction above and the delayed start
+  // (SCENE_START_DELAY_MS after load, then an idle callback capped at 2s).
+  await waitAfterLoad(page, SCENE_START_DELAY_MS + 2_000);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        // Let the preparation callback and its requests run if the gate leaked.
+        window.requestIdleCallback(() => window.setTimeout(resolve, 100), {
+          timeout: 2_000,
+        });
+      }),
+  );
 }
 
 function recordChunkRequests(page: Page) {
@@ -103,20 +132,11 @@ function getLoadEventEnd(page: Page) {
   });
 }
 
-function recordGatedRequests(page: Page) {
+function recordParticleRequests(page: Page) {
   const requests: string[] = [];
-  let loaded = false;
-  page.on("load", () => {
-    loaded = true;
-  });
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
-    if (
-      pathname.startsWith("/particles/") ||
-      (loaded && chunkPath.test(pathname))
-    ) {
-      requests.push(pathname);
-    }
+    if (pathname.startsWith("/particles/")) requests.push(pathname);
   });
   return requests;
 }
@@ -141,25 +161,30 @@ async function recordWebGL(
   page: Page,
   {
     available = true,
-    failOnCall,
+    failRenderer = false,
     trackParticles = false,
   }: {
     available?: boolean;
-    failOnCall?: number;
+    failRenderer?: boolean;
     trackParticles?: boolean;
   } = {},
 ) {
   await page.addInitScript(
-    ({ available, failOnCall, trackParticles }) => {
+    ({ available, failRenderer, trackParticles }) => {
       const stats = {
         contexts: new Set<WebGL>(),
         peakLive: 0,
-        calls: 0,
+        rendererContextFailed: false,
         draws: 0,
+        lastDrawAt: 0,
         blockDraws: [] as BlockDraw[],
         pointDraws: [] as PointDraw[],
       };
       window.sceneTestWebGL = stats;
+      const recordDraw = () => {
+        stats.draws++;
+        stats.lastDrawAt = performance.now();
+      };
       const getContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (
         this: HTMLCanvasElement,
@@ -170,8 +195,15 @@ async function recordWebGL(
           type,
         );
         if (isWebGL) {
-          stats.calls++;
-          if (!available || stats.calls === failOnCall) return null;
+          if (!available) return null;
+          if (
+            failRenderer &&
+            this.isConnected &&
+            this.closest("[data-hero-canvas]")
+          ) {
+            stats.rendererContextFailed = true;
+            return null;
+          }
         }
         const context: RenderingContext | null = Reflect.apply(
           getContext,
@@ -193,7 +225,7 @@ async function recordWebGL(
               blendFuncSeparate(src, dst, srcAlpha, dstAlpha);
             };
             const recordBlocks = (instances: number) => {
-              stats.draws++;
+              recordDraw();
               const program = gl.getParameter(
                 gl.CURRENT_PROGRAM,
               ) as WebGLProgram;
@@ -263,7 +295,7 @@ async function recordWebGL(
             };
             const drawArrays = gl.drawArrays.bind(gl);
             gl.drawArrays = (mode, first, count) => {
-              stats.draws++;
+              recordDraw();
               drawArrays(mode, first, count);
               if (mode === gl.POINTS) {
                 const draw: PointDraw = {
@@ -286,6 +318,7 @@ async function recordWebGL(
                       gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,
                     ) as WebGLBuffer | null;
                   draw.particles = {
+                    morph: uniform("uMorph") as number,
                     scatter: uniform("uScatter") as number,
                     gather: uniform("uGather") as number,
                     lightBoundary: uniform("uLightBoundary") as number,
@@ -322,8 +355,49 @@ async function recordWebGL(
         return context;
       } as typeof getContext;
     },
-    { available, failOnCall, trackParticles },
+    { available, failRenderer, trackParticles },
   );
+}
+
+function webGLContexts(page: Page) {
+  return page.evaluate(() => {
+    const { contexts, peakLive, rendererContextFailed } = window.sceneTestWebGL;
+    const attached = (context: WebGL) =>
+      context.canvas instanceof HTMLCanvasElement && context.canvas.isConnected;
+    const detached = [...contexts].filter((context) => !attached(context));
+    return {
+      hasDetachedProbe: detached.length > 0,
+      liveDetachedContexts: detached.filter(
+        (context) => !context.isContextLost(),
+      ).length,
+      liveCanvasContexts: [...contexts].filter(
+        (context) => attached(context) && !context.isContextLost(),
+      ).length,
+      peakLive,
+      rendererContextFailed,
+    };
+  });
+}
+
+async function expectCanvasAtRest(page: Page) {
+  const drawCount = await page
+    .waitForFunction(
+      (settleMs) => {
+        const { draws, lastDrawAt } = window.sceneTestWebGL;
+        return performance.now() - lastDrawAt >= settleMs && draws;
+      },
+      DRAW_SETTLE_MS,
+      { timeout: REST_SETTLE_TIMEOUT_MS },
+    )
+    .catch(() => {
+      throw new Error(`canvas did not rest within ${REST_SETTLE_TIMEOUT_MS}ms`);
+    });
+  const before = await drawCount.jsonValue();
+  const after = await page.evaluate(async (restMs) => {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, restMs));
+    return window.sceneTestWebGL.draws;
+  }, REST_WINDOW_MS);
+  expect(after).toBe(before);
 }
 
 async function waitAfterLoad(page: Page, milliseconds: number) {
@@ -366,7 +440,7 @@ async function scatterParticles(page: Page) {
         return pointDraws.length > previous ? pointDraws.at(-1)?.count : 0;
       }, beforeScroll),
     )
-    .toBe(Math.ceil(particleManifest.pointCount * 0.1));
+    .toBe(TIER_3_FIELD_COUNT);
 }
 
 async function gatherParticles(page: Page, offset = 0) {
@@ -389,7 +463,7 @@ async function gatherParticles(page: Page, offset = 0) {
         return { count: draw.count, gather: draw.particles?.gather };
       }, beforeScroll),
     )
-    .toEqual({ count: particleManifest.pointCount, gather: 1 });
+    .toEqual({ count: TIER_3_PARTICLE_COUNT, gather: 1 });
 }
 
 // Long copy can push the intact block below the nominal split start.
@@ -479,7 +553,7 @@ test.describe("landing page scene gate", () => {
     page,
   }) => {
     const chunkRequests = recordChunkRequests(page);
-    const gatedRequests = recordGatedRequests(page);
+    const particleRequests = recordParticleRequests(page);
     await setHardware(page);
     await recordWebGL(page);
     await page.addInitScript(() => {
@@ -497,9 +571,7 @@ test.describe("landing page scene gate", () => {
     await page.goto("/");
     await waitAfterLoad(page, 1_500);
     expect(await findSceneChunks(chunkRequests)).toEqual([]);
-    expect(
-      gatedRequests.filter((path) => path.startsWith("/particles/")),
-    ).toEqual([]);
+    expect(particleRequests).toEqual([]);
     const interactionTime = await startScene(page);
     const canvas = page.locator("canvas");
     await expect(canvas).toHaveCount(1);
@@ -510,9 +582,9 @@ test.describe("landing page scene gate", () => {
     }));
     expect(size.width).toBeGreaterThan(0);
     expect(size.height).toBeGreaterThan(0);
-    expect(
-      gatedRequests.filter((path) => path.startsWith("/particles/")).sort(),
-    ).toEqual(particleManifest.icons.map(({ path }) => path).sort());
+    expect(particleRequests.sort()).toEqual(
+      particleManifest.icons.map(({ path }) => path).sort(),
+    );
 
     await page.evaluate(() => {
       window.sceneTestSlowFrames = true;
@@ -530,24 +602,13 @@ test.describe("landing page scene gate", () => {
       .toBeLessThan(size.width);
 
     await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const { contexts, peakLive } = window.sceneTestWebGL;
-          const attached = (context: WebGL) =>
-            context.canvas instanceof HTMLCanvasElement &&
-            context.canvas.isConnected;
-          return {
-            releasedProbes: [...contexts].filter(
-              (context) => !attached(context) && context.isContextLost(),
-            ).length,
-            liveCanvasContexts: [...contexts].filter(
-              (context) => attached(context) && !context.isContextLost(),
-            ).length,
-            peakLive,
-          };
-        }),
-      )
-      .toEqual({ releasedProbes: 2, liveCanvasContexts: 1, peakLive: 1 });
+      .poll(() => webGLContexts(page))
+      .toMatchObject({
+        hasDetachedProbe: true,
+        liveDetachedContexts: 0,
+        liveCanvasContexts: 1,
+        peakLive: 1,
+      });
 
     const loadEventEnd = await getLoadEventEnd(page);
     const chunks = await findSceneChunks(chunkRequests);
@@ -661,45 +722,74 @@ test.describe("landing page scene gate", () => {
     page,
   }) => {
     const chunkRequests = recordChunkRequests(page);
-    const gatedRequests = recordGatedRequests(page);
+    const particleRequests = recordParticleRequests(page);
     await setHardware(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(shiftFallback(page)).toBeVisible();
-    await waitAfterLoad(page, 3000);
-    expect(gatedRequests).toEqual([]);
+    await tryStartingBlockedScene(page);
     expect(await findSceneChunks(chunkRequests)).toEqual([]);
+    expect(particleRequests).toEqual([]);
     await expect(heroFallback(page)).toBeVisible();
+    await expect(shiftFallback(page)).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator("#hero-heading")).toHaveText(heroText);
   });
 
   test("holds the hero icons between morphs at the top", async ({ page }) => {
     await setHardware(page);
-    await recordWebGL(page);
+    await recordWebGL(page, { trackParticles: true });
     await page.goto("/");
     await startScene(page);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    // Start once the canvas has drawn enough frames to reach the first morph.
-    const start = 5;
-    await expect
-      .poll(() => page.evaluate(() => window.sceneTestWebGL.pointDraws.length))
-      .toBeGreaterThan(start);
+    const cycle = await page.waitForFunction(
+      () => {
+        const { pointDraws } = window.sceneTestWebGL;
+        const inProgress = ({ particles }: PointDraw) =>
+          particles && particles.morph > 0 && particles.morph < 1;
+        const firstMorph = pointDraws.findIndex(inProgress);
+        if (firstMorph === -1) return false;
 
-    const times = await page.evaluate(async (start) => {
-      const { pointDraws } = window.sceneTestWebGL;
-      const end = pointDraws[start].time + 4000;
-      await new Promise<void>((resolve) =>
-        window.setTimeout(resolve, Math.max(0, end - performance.now())),
-      );
-      return pointDraws
-        .slice(start)
-        .filter(({ time }) => time <= end)
-        .map(({ time }) => time);
-    }, start);
-    expect(times.length).toBeGreaterThan(1);
-    expect(
-      times.slice(1).some((time, index) => time - times[index] >= 1000),
-    ).toBe(true);
+        const completed = pointDraws.findIndex(
+          ({ particles }, index) =>
+            index > firstMorph && particles?.morph === 1,
+        );
+        if (completed === -1) return false;
+        const held = pointDraws[completed];
+        const following = pointDraws.slice(completed + 1);
+        const changed = following.find(
+          ({ particles }) =>
+            particles &&
+            (particles.morph !== 1 ||
+              particles.position !== held.particles!.position ||
+              particles.target !== held.particles!.target),
+        );
+        if (!changed?.particles) return false;
+        const resumed = following.find(
+          (draw) =>
+            draw.particles?.target === changed.particles!.target &&
+            inProgress(draw),
+        );
+        if (!resumed) return false;
+
+        return {
+          holdMs: changed.time - held.time,
+          targetChanged: changed.particles.target !== held.particles!.target,
+          progressAfterMs: resumed.time - changed.time,
+        };
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+    const observed = await cycle.jsonValue();
+    if (!observed) throw new Error("Missing completed hero morph and hold");
+    const { holdMs, targetChanged, progressAfterMs } = observed;
+    expect(holdMs).toBeGreaterThanOrEqual(
+      HERO_HOLD_MS - HERO_HOLD_TOLERANCE_MS,
+    );
+    expect(holdMs).toBeLessThanOrEqual(HERO_HOLD_MS + HERO_MORPH_MS);
+    expect(targetChanged).toBe(true);
+    expect(progressAfterMs).toBeLessThanOrEqual(HERO_MORPH_MS);
   });
 
   test("rests the visible canvas when the particles are fully scattered", async ({
@@ -711,18 +801,24 @@ test.describe("landing page scene gate", () => {
     await startScene(page);
     const canvas = page.locator("canvas[data-scene-tier]");
     await expect(canvas).toBeVisible();
-    await waitAfterLoad(page, 3000);
 
     await scatterParticles(page);
-
-    await page.waitForTimeout(300);
-    const drawsWhileStill = await page.evaluate(async () => {
-      const before = window.sceneTestWebGL.draws;
-      await new Promise((resolve) => window.setTimeout(resolve, 1500));
-      return window.sceneTestWebGL.draws - before;
-    });
-    expect(drawsWhileStill).toBe(0);
+    await expectCanvasAtRest(page);
     await expect(canvas).toBeVisible();
+
+    const beforeReturn = await page.evaluate(() => {
+      const { pointDraws } = window.sceneTestWebGL;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return pointDraws.length;
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (index) => window.sceneTestWebGL.pointDraws[index]?.count,
+          beforeReturn,
+        ),
+      )
+      .toBe(TIER_3_PARTICLE_COUNT);
   });
 
   test("regroups on shift, follows scroll, rests, and restores the first hero draw", async ({
@@ -833,12 +929,7 @@ test.describe("landing page scene gate", () => {
     expect(
       Math.abs(moved.y - shift.y - (2 * deltaScroll) / moved.canvasCssHeight),
     ).toBeLessThan(0.002);
-    const drawsWhileStill = await page.evaluate(async () => {
-      const before = window.sceneTestWebGL.draws;
-      await new Promise((resolve) => window.setTimeout(resolve, 1500));
-      return window.sceneTestWebGL.draws - before;
-    });
-    expect(drawsWhileStill).toBe(0);
+    await expectCanvasAtRest(page);
 
     const beforeExit = await page.locator("#shift").evaluate((shift) => {
       const { pointDraws } = window.sceneTestWebGL;
@@ -885,7 +976,7 @@ test.describe("landing page scene gate", () => {
         ),
       )
       .toEqual({
-        count: particleManifest.pointCount,
+        count: TIER_3_PARTICLE_COUNT,
         gather: 0,
         restored: true,
         additive: true,
@@ -975,12 +1066,10 @@ test.describe("landing page scene gate", () => {
     expect((await scrollConcept(page, before)).split).toBe(0);
     expect((await scrollConcept(page, middle)).split).toBeCloseTo(0.5, 2);
     expect((await scrollConcept(page, after)).split).toBe(1);
-    const still = await page.evaluate(async () => {
+    await expectCanvasAtRest(page);
+    const still = await page.evaluate(() => {
       const stats = window.sceneTestWebGL;
-      const before = stats.draws;
-      await new Promise((resolve) => window.setTimeout(resolve, 1500));
       return {
-        draws: stats.draws - before,
         live: [...stats.contexts].filter((gl) => !gl.isContextLost()).length,
         peak: stats.peakLive,
         instances: stats.blockDraws.at(-1)!.instances,
@@ -988,7 +1077,6 @@ test.describe("landing page scene gate", () => {
       };
     });
     expect(still).toEqual({
-      draws: 0,
       live: 1,
       peak: 1,
       instances: 6,
@@ -1109,13 +1197,17 @@ test.describe("landing page scene gate", () => {
   test("keeps lazy chunks and particles off the network at tier 0", async ({
     page,
   }) => {
-    const gatedRequests = recordGatedRequests(page);
+    const chunkRequests = recordChunkRequests(page);
+    const particleRequests = recordParticleRequests(page);
     await setHardware(page, 1, 2);
     await page.goto("/");
     await expect(shiftFallback(page)).toBeVisible();
-    await waitAfterLoad(page, 3000);
-    expect(gatedRequests).toEqual([]);
+    await tryStartingBlockedScene(page);
+    expect(await findSceneChunks(chunkRequests)).toEqual([]);
+    expect(particleRequests).toEqual([]);
     await expect(heroFallback(page)).toBeVisible();
+    await expect(shiftFallback(page)).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
   });
 
   test("shows fallback and retains the headings when WebGL is unavailable", async ({
@@ -1186,27 +1278,33 @@ test.describe("landing page scene gate", () => {
     await expect(heroFallback(page)).toBeVisible();
     await expect(canvas).toHaveCount(0);
     expect(didAbort).toBe(true);
-    expect(await page.evaluate(() => window.sceneTestWebGL.contexts.size)).toBe(
-      2,
-    );
+    await expect
+      .poll(() => webGLContexts(page))
+      .toMatchObject({
+        hasDetachedProbe: true,
+        liveDetachedContexts: 0,
+        liveCanvasContexts: 0,
+      });
   });
 
   test("shows fallback when the renderer fails after a successful WebGL probe", async ({
     page,
   }) => {
     await setHardware(page);
-    await recordWebGL(page, { failOnCall: 3 });
+    await recordWebGL(page, { failRenderer: true });
     await page.goto("/");
     await startScene(page);
     await expect(shiftFallback(page)).toBeVisible();
     await expect(heroFallback(page)).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(0);
-    const { calls, contexts } = await page.evaluate(() => ({
-      calls: window.sceneTestWebGL.calls,
-      contexts: window.sceneTestWebGL.contexts.size,
-    }));
-    expect(calls).toBeGreaterThanOrEqual(3);
-    expect(contexts).toBeGreaterThan(0);
+    await expect
+      .poll(() => webGLContexts(page))
+      .toMatchObject({
+        rendererContextFailed: true,
+        hasDetachedProbe: true,
+        liveDetachedContexts: 0,
+        liveCanvasContexts: 0,
+      });
   });
 
   test("unmounts the canvas and shows fallback when its context is lost", async ({
@@ -1263,7 +1361,7 @@ test.describe("landing page scene gate", () => {
       .poll(() =>
         page.evaluate(() => window.sceneTestWebGL.pointDraws[0]?.count),
       )
-      .toBe(particleManifest.pointCount);
+      .toBe(TIER_3_PARTICLE_COUNT);
     await expect(canvas).toHaveCount(1);
   });
 

@@ -1,5 +1,6 @@
 import { errors, expect, test, type Page } from "@playwright/test";
 import { LOW_END_PROJECT } from "../playwright.config.ts";
+import { serverHtml } from "./server-html.ts";
 
 const subtitle = "관심 직업 3개, 3분 만에 AI 영향도를 비교해 봐.";
 const ctaName = "바로 비교하기";
@@ -26,7 +27,7 @@ test.describe("hero copy", () => {
   test("renders the heading, subtitle, and CTA in the server HTML", async ({
     request,
   }) => {
-    const html = await (await request.get("/")).text();
+    const html = await serverHtml(request, "/");
 
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain(subtitle);
