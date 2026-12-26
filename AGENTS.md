@@ -22,7 +22,7 @@ AI와 일자리를 다루는 스크롤 스토리텔링 랜딩페이지다. 취�
 
 ## 규칙과 결정의 위치
 
+- 코드 규칙과 작업 skill은 git에 올리지 않고 로컬 `.claude/rules/`, `.claude/skills/`에 둔다. `.claude/rules/`가 없으면 작업 전에 사용자에게 복원을 요청한다.
 - 기술 결정과 근거는 `docs/adr/`에 있다. 구조, 의존성, 성능 기준을 바꾸기 전에 `docs/adr/README.md` 목차에서 관련 ADR을 찾아 읽는다.
-- `planning/`은 별도 private 저장소이고 `.gitignore`로 제외한다. 그 내용을 이 저장소에 커밋하지 않는다.
 - 성능이 1순위다. PR은 번들 예산(`npm run budget`)과 모바일 Lighthouse CI(`npm run lhci`)를 통과해야 한다.
 - `main`의 필수 검사 목록은 ruleset `protect-main`이 원본이다. workflow에 path 필터를 넣으면 필수 검사가 돌지 않아 PR이 막히므로 함께 확인한다.

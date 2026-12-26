@@ -14,7 +14,7 @@ export function CompareLazy() {
       <NearViewport
         loadComponent={loadCompareTool}
         rootMargin={compareRootMargin}
-        // Reserve the initial tool height at 360px viewport width (F-08).
+        // Reserve the initial tool height at 360px viewport width (ADR-0005).
         minHeight={420}
         statusText={{
           loading: "비교 도구를 다시 불러오는 중이에요.",

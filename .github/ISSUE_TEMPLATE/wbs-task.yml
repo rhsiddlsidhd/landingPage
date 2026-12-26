@@ -10,12 +10,6 @@ body:
       placeholder: "2.3"
     validations:
       required: true
-  - type: input
-    id: features
-    attributes:
-      label: 기능 ID
-      description: 이 작업이 맡는 기능 ID. 인프라나 공통 작업이면 비운다.
-      placeholder: "F-15, F-16"
   - type: textarea
     id: outcome
     attributes:
@@ -36,8 +30,8 @@ body:
     id: refs
     attributes:
       label: 근거
-      description: ADR과 리스크 ID만 적는다. 기획 문서 본문은 옮기지 않는다.
-      placeholder: "ADR-0019, R-T05"
+      description: 관련 ADR 번호를 적는다. 본문은 옮기지 않는다.
+      placeholder: "ADR-0019"
   - type: markdown
     attributes:
       value: 선행 작업은 본문에 쓰지 않고 Relationships의 "blocked by"로 연결한다.

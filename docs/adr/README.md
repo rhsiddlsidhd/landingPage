@@ -42,3 +42,4 @@
 - [0028 직업 매핑 기준](0028-job-mapping-criteria.md)
 - [0029 Hero 아이콘과 정지 이미지](0029-hero-icons-and-fallback.md)
 - [0030 섹션 3 정적 대체 조건](0030-concept-static-fallback.md)
+- [0031 통계 인용 조건](0031-statistics-citation.md)
