@@ -61,6 +61,12 @@ npm run dev
 
 환경변수 없이 `http://localhost:3000`에서 실행됩니다.
 
+커밋할 때 staged 파일을 검사하려면 pre-commit 훅을 켭니다(선택).
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ### 검사
 
 ```bash

@@ -43,7 +43,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# 기획 문서는 planning/ 안의 별도 private 저장소로 관리한다
+# 비공개 기획 문서를 로컬에 두더라도 커밋하지 않는다
 /planning/
 
 # oh-my-claudecode 런타임 상태
