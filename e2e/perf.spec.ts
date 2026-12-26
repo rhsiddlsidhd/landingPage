@@ -106,7 +106,7 @@ for (const { url, slug, requestedTier, hardware } of [
     await mkdir(RESULTS_DIR, { recursive: true });
 
     if (slug === "home") {
-      // Tier 0 skips the 3D chunk (ADR-0007/F-22) while CSS motion stays enabled.
+      // Tier 0 skips the 3D chunk (ADR-0025) while CSS motion stays enabled.
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await setHardware(page, 2);
     } else if (hardware !== undefined) {

@@ -3,7 +3,6 @@
 /out/
 /build/
 /coverage/
-/planning/
 /data/raw/
 /src/data/
 /next-env.d.ts
